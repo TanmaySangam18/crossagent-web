@@ -156,21 +156,43 @@ export default function Dashboard() {
             </div>
           </div>
 
-          {/* Protocol overview */}
+          {/* Workflow patterns */}
           <div className="card">
             <div className="card-header">
-              <span className="card-label">How to use</span>
+              <span className="card-label">Workflow patterns</span>
+              <span style={{ fontSize: 11, color: 'var(--gray-400)', fontFamily: 'var(--font-mono)' }}>copy & paste</span>
             </div>
             <div className="card-body" style={{ paddingBottom: 8 }}>
               {[
-                { step: '01', text: 'Open ChatGPT, Claude, or Gemini in Chrome.' },
-                { step: '02', text: 'Type @gemini, @claude, or @chatgpt anywhere in the input.' },
-                { step: '03', text: 'Press Enter. The tagged AI responds in the same thread with full context.' },
-                { step: '04', text: 'Every interaction is stored in memory. Ask your AI about it later.' },
+                {
+                  label: 'Research + synthesize',
+                  cmd: '@all What are the best AI coding assistants in 2025?',
+                  desc: 'Asks every agent simultaneously. Claude synthesizes the best answer.',
+                },
+                {
+                  label: 'Peer review',
+                  cmd: '@claude review what chatgpt just said and point out any gaps.',
+                  desc: 'Claude reads the current conversation thread and critiques the last response.',
+                },
+                {
+                  label: 'Chain delegation',
+                  cmd: '@gemini find 3 recent studies on sleep. @claude summarize them.',
+                  desc: 'Gemini researches, then the reply auto-chains to Claude for synthesis.',
+                },
+                {
+                  label: 'Assign roles',
+                  cmd: 'Open the panel → Roles tab → set Claude = Researcher, ChatGPT = Coder.',
+                  desc: 'Every message to that agent gets prefixed with the role context automatically.',
+                },
               ].map(s => (
-                <div key={s.step} style={{ display: 'flex', gap: 16, marginBottom: 20 }}>
-                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--gray-400)', flexShrink: 0, paddingTop: 2 }}>{s.step}</span>
-                  <p style={{ fontSize: 14, color: 'var(--gray-700, #3f3f46)', lineHeight: 1.6 }}>{s.text}</p>
+                <div key={s.label} style={{ marginBottom: 20 }}>
+                  <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', marginBottom: 5 }}>
+                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--gray-400)', flexShrink: 0, paddingTop: 3, textTransform: 'uppercase', letterSpacing: '0.08em' }}>{s.label}</span>
+                  </div>
+                  <div style={{ background: 'var(--gray-50)', border: '1px solid var(--gray-200)', borderRadius: 8, padding: '8px 12px', fontFamily: 'var(--font-mono)', fontSize: 13, color: 'var(--gray-800)', marginBottom: 5 }}>
+                    {s.cmd}
+                  </div>
+                  <p style={{ fontSize: 13, color: 'var(--gray-500)', lineHeight: 1.5 }}>{s.desc}</p>
                 </div>
               ))}
             </div>

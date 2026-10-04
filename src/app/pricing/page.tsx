@@ -8,13 +8,15 @@ const plans = [
     name: 'Free',
     price: '$0',
     period: 'forever',
-    desc: 'Try the protocol.',
+    desc: 'Your accounts. Your AIs. Unlimited.',
     planKey: null,
     features: [
-      '25 cross-agent interactions/month',
-      '3 agents (Claude, Gemini, ChatGPT)',
-      'Shared memory across agents',
-      'Community support',
+      'Native routing — uses your own accounts',
+      'Unlimited cross-agent calls (no API proxy)',
+      '7 platforms: Claude, ChatGPT, Gemini, Grok, Perplexity, Mistral, Copilot',
+      '200 memory API calls/month',
+      '@all broadcast + synthesis',
+      'Agent roles (Writer, Coder, Researcher…)',
     ],
     cta: 'Get started',
     highlight: false,
@@ -23,14 +25,14 @@ const plans = [
     name: 'Pro',
     price: '$9',
     period: '/month',
-    desc: 'For power users.',
+    desc: 'Power users who want persistence.',
     planKey: 'pro',
     features: [
-      'Unlimited interactions',
-      'All agents + priority routing',
+      'Everything in Free',
+      'Unlimited memory API calls',
+      'Web dashboard + memory browser',
       'Email receipts for every interaction',
       'Full memory history & search',
-      'Supermemory.ai integration',
       'Priority support',
     ],
     cta: 'Start Pro',
@@ -45,9 +47,9 @@ const plans = [
     features: [
       'Everything in Pro',
       'Up to 5 seats',
+      'Shared team memory',
       'API access',
       'Custom agent integrations',
-      'Shared team memory',
       'Dedicated support',
     ],
     cta: 'Contact us',
@@ -202,10 +204,10 @@ export default function Pricing() {
             <h2 style={{ fontSize: 24, fontWeight: 700, marginBottom: 32, letterSpacing: '-0.02em' }}>Common questions</h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 0, border: '1px solid var(--gray-200)', borderRadius: 12, overflow: 'hidden' }}>
               {[
-                { q: 'What counts as an interaction?', a: 'Every time you tag @claude, @gemini, or @chatgpt and it responds. Reading a reply back is not an interaction.' },
-                { q: 'Can I use my own Supermemory.ai account?', a: 'Yes — on Pro and Team plans you can bring your own Supermemory API key for richer memory features including vector search and time-aware retrieval.' },
-                { q: 'Is there a free trial for Pro?', a: 'The Free plan gives you 25 interactions to test the full protocol. No credit card needed.' },
-                { q: 'What are email receipts?', a: 'Every interaction sends you an email with proof of which AI responded, what it said, and when. Verifiable record of your cross-agent sessions.' },
+                { q: 'How is native routing different from an API proxy?', a: 'Native routing sends your message directly to the AI\'s actual website using your own account — Claude sees it as your real message, ChatGPT uses your own free/paid tier, Gemini runs under your Google account. No API key needed, no usage limits, no markup on tokens. It\'s your existing subscriptions, bridged.' },
+                { q: 'What counts as a memory API call?', a: 'Only when Crossagent stores or retrieves memories from the backend (for the web dashboard and cross-session recall). Native routing between tabs never touches the API and has no limit.' },
+                { q: 'Is there a free trial for Pro?', a: 'The Free plan gives you everything core — unlimited native routing, all 7 agents, roles, @all — with 200 memory API calls/month. Upgrade to Pro only when you need the web dashboard or unlimited persistent memory.' },
+                { q: 'What are email receipts?', a: 'Every API-routed interaction sends you an email with proof of which AI responded, what it said, and when. Verifiable record of your cross-agent sessions.' },
               ].map((item, i, arr) => (
                 <div key={i} style={{ padding: '24px 28px', borderBottom: i < arr.length - 1 ? '1px solid var(--gray-200)' : 'none' }}>
                   <p style={{ fontWeight: 600, marginBottom: 8, fontSize: 15 }}>{item.q}</p>
