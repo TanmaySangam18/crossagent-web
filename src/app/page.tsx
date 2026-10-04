@@ -26,16 +26,8 @@ const AGENTS = [
   { name: '@copilot',    color: '#0078d4' },
 ]
 
-const REPOS = [
-  { name: 'crossagent',     desc: 'Tag any AI from any AI’s chat. Native routing — your accounts, zero API key.' },
-  { name: 'competitor-inc', desc: '56-role autonomous AI company. Ships real software. Every irreversible action needs a human.' },
-  { name: 'blip',           desc: 'UWB-verified proximity dating. Physics-confirmed meetings, not GPS-spoofable. iOS/SwiftUI.' },
-  { name: 'fleetmind',      desc: 'Employee phones as a private AI inference cluster. No new hardware. Zero cloud cost.' },
-  { name: 'plink',          desc: 'Post-payment advertising. Customer pays → webhook → lock screen ad in 450ms.' },
-  { name: 'agent-rails',    desc: 'Accountability layer for AI agents. What did it do, and who said it could?' },
-]
-
 const CWS_URL = 'https://chromewebstore.google.com/detail/crossagentsi/placeholder'
+const GITHUB_URL = 'https://github.com/TanmaySangam18'
 
 // ─── Reveal component (scroll-triggered fade-in) ──────────────────────────────
 function Reveal({
@@ -48,946 +40,865 @@ function Reveal({
   children: React.ReactNode
   delay?: number
   y?: number
-  as?: 'div' | 'section' | 'header' | 'footer' | 'article'
+  as?: React.ElementType
   style?: React.CSSProperties
 }) {
   const ref = useRef<HTMLDivElement>(null)
   const inView = useInView(ref, { once: true, amount: 0.2 })
-  const MotionTag = motion[As] as typeof motion.div
+  const MotionAs = motion(As as never) as React.ComponentType<React.ComponentProps<typeof motion.div>>
   return (
-    <MotionTag
+    <MotionAs
       ref={ref}
       initial={{ opacity: 0, y }}
       animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.5, delay, ease: [0.22, 1, 0.36, 1] }}
       style={style}
     >
       {children}
-    </MotionTag>
+    </MotionAs>
   )
 }
 
-// ─── Word-by-word hero headline ───────────────────────────────────────────────
-function AnimatedHeadline({ text, style }: { text: string; style?: React.CSSProperties }) {
-  const words = text.split(' ')
-  return (
-    <h1 style={{ ...style, margin: 0 }}>
-      {words.map((w, i) => (
-        <motion.span
-          key={i}
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.04 * i, ease: [0.22, 1, 0.36, 1] }}
-          style={{ display: 'inline-block', marginRight: '0.28em' }}
-        >
-          {w}
-        </motion.span>
-      ))}
-    </h1>
-  )
-}
-
-// ─── Count-up metric ──────────────────────────────────────────────────────────
-function Counter({ to, suffix = '', prefix = '', duration = 1.4 }: { to: number; suffix?: string; prefix?: string; duration?: number }) {
+// ─── Counter (count-up) ───────────────────────────────────────────────────────
+function Counter({ to, suffix = '', duration = 1200 }: { to: number; suffix?: string; duration?: number }) {
   const ref = useRef<HTMLSpanElement>(null)
-  const inView = useInView(ref, { once: true, amount: 0.5 })
-  const [n, setN] = useState(0)
+  const inView = useInView(ref, { once: true, amount: 0.4 })
+  const [val, setVal] = useState(0)
   useEffect(() => {
     if (!inView) return
     const start = performance.now()
     let raf = 0
     const tick = (t: number) => {
-      const p = Math.min((t - start) / (duration * 1000), 1)
+      const p = Math.min(1, (t - start) / duration)
       const eased = 1 - Math.pow(1 - p, 3)
-      setN(Math.round(eased * to))
+      setVal(Math.round(to * eased))
       if (p < 1) raf = requestAnimationFrame(tick)
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
   }, [inView, to, duration])
-  return <span ref={ref}>{prefix}{n}{suffix}</span>
-}
-
-// ─── Pill (agent chip in hero) ────────────────────────────────────────────────
-function AgentPill({ a, i }: { a: { name: string; color: string }; i: number }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, delay: 0.5 + i * 0.06, ease: 'easeOut' }}
-      style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: 8,
-        padding: '6px 14px',
-        border: `1px solid ${BORDER}`,
-        borderRadius: 20,
-        background: '#fff',
-        fontFamily: MONO,
-        fontSize: 12,
-        color: TEXT,
-        whiteSpace: 'nowrap',
-      }}
-    >
-      <span style={{ width: 7, height: 7, borderRadius: '50%', background: a.color, display: 'inline-block' }} />
-      {a.name}
-    </motion.div>
-  )
+  return <span ref={ref}>{val}{suffix}</span>
 }
 
 // ─── Nav ──────────────────────────────────────────────────────────────────────
 function Nav() {
-  const { scrollY } = useScroll()
-  const shadow = useTransform(scrollY, [0, 40], ['0 0 0 rgba(0,0,0,0)', '0 1px 0 rgba(0,0,0,0.04)'])
+  const navLinks = [
+    { label: 'Home', href: '/' },
+    { label: 'Product', href: '#product' },
+    { label: 'Blog', href: '#blog' },
+    { label: 'Changelog', href: '#changelog' },
+    { label: 'Pricing', href: '/pricing' },
+    { label: 'Docs', href: '#docs' },
+    { label: 'Console', href: '/dashboard' },
+  ]
   return (
-    <motion.header
+    <nav
       style={{
-        position: 'fixed',
-        top: 0, left: 0, right: 0,
+        position: 'sticky',
+        top: 0,
         zIndex: 50,
-        background: 'rgba(255,255,255,0.85)',
-        backdropFilter: 'saturate(180%) blur(10px)',
-        WebkitBackdropFilter: 'saturate(180%) blur(10px)',
+        background: BG,
         borderBottom: `1px solid ${BORDER}`,
-        boxShadow: shadow as unknown as string,
       }}
     >
-      <div style={{
-        maxWidth: 1120, margin: '0 auto', padding: '0 24px',
-        display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 56,
-      }}>
-        <Link href="/" style={{
-          fontFamily: MONO, fontWeight: 700, fontSize: 14, color: TEXT,
-          textDecoration: 'none', letterSpacing: '-0.01em',
-        }}>
+      <div
+        style={{
+          maxWidth: 1200,
+          margin: '0 auto',
+          padding: '14px 32px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+        }}
+      >
+        <Link
+          href="/"
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
+            textDecoration: 'none',
+            color: TEXT,
+            fontFamily: MONO,
+            fontSize: 15,
+            fontWeight: 500,
+          }}
+        >
+          <span style={{ color: ACCENT, fontSize: 16 }}>◈</span>
           crossagent.si
         </Link>
-        <nav style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
-          <Link href="#product" style={navLink}>Product</Link>
-          <Link href="/pricing" style={navLink}>Pricing</Link>
-          <Link href="#docs" style={navLink}>
-            Docs <span style={{ fontSize: 10, opacity: 0.5 }}>↗</span>
-          </Link>
-          <a href="https://github.com/TanmaySangam18/crossagent" target="_blank" rel="noopener noreferrer" style={navLink}>
-            GitHub <span style={{ fontSize: 10, opacity: 0.5 }}>↗</span>
-          </a>
-          <SignedIn>
-            <Link href="/dashboard" style={navButton}>Console</Link>
-          </SignedIn>
-          <SignedOut>
-            <SignInButton mode="modal">
-              <button style={navButton}>Console</button>
-            </SignInButton>
-          </SignedOut>
-        </nav>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 28 }}>
+          {navLinks.map((l) => (
+            <Link
+              key={l.label}
+              href={l.href}
+              style={{
+                color: SUBTLE,
+                textDecoration: 'none',
+                fontSize: 14,
+                fontFamily: SANS,
+              }}
+            >
+              {l.label}
+            </Link>
+          ))}
+        </div>
       </div>
-    </motion.header>
+    </nav>
   )
 }
 
-const navLink: React.CSSProperties = {
-  fontFamily: SANS, fontSize: 13, color: SUBTLE, textDecoration: 'none',
-  fontWeight: 450,
-}
-const navButton: React.CSSProperties = {
-  fontFamily: SANS, fontSize: 13, color: '#fff', background: '#0a0a0a',
-  padding: '7px 14px', borderRadius: 6, border: 'none', cursor: 'pointer',
-  fontWeight: 500, textDecoration: 'none', display: 'inline-block',
-}
-
-// ─── Section wrapper ──────────────────────────────────────────────────────────
-function Section({
-  id,
-  children,
-  topBorder = true,
-  pad = 80,
-}: {
-  id?: string
-  children: React.ReactNode
-  topBorder?: boolean
-  pad?: number
-}) {
+// ─── Hero ─────────────────────────────────────────────────────────────────────
+function Hero() {
+  const [copied, setCopied] = useState(false)
+  const copy = () => {
+    navigator.clipboard.writeText('@all [your question here]')
+    setCopied(true)
+    setTimeout(() => setCopied(false), 1600)
+  }
   return (
-    <section
-      id={id}
-      style={{
-        borderTop: topBorder ? `1px solid ${BORDER}` : undefined,
-        padding: `${pad}px 24px`,
-      }}
-    >
-      <div style={{ maxWidth: 1120, margin: '0 auto' }}>{children}</div>
+    <section style={{ padding: '96px 32px 72px', maxWidth: 1100, margin: '0 auto' }}>
+      <Reveal>
+        <h1
+          style={{
+            fontSize: 56,
+            lineHeight: 1.05,
+            letterSpacing: '-0.025em',
+            fontWeight: 600,
+            color: TEXT,
+            margin: 0,
+            maxWidth: 900,
+          }}
+        >
+          Cross-agent routing for every AI conversation.
+        </h1>
+      </Reveal>
+      <Reveal delay={0.08}>
+        <p style={{ fontSize: 20, color: MUTED, marginTop: 20, maxWidth: 720, lineHeight: 1.5 }}>
+          Available as a Chrome extension. Routes natively through your own accounts.
+        </p>
+      </Reveal>
+      <Reveal delay={0.16}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 20, marginTop: 32 }}>
+          <a
+            href={CWS_URL}
+            target="_blank"
+            rel="noreferrer"
+            style={{
+              background: TEXT,
+              color: BG,
+              padding: '12px 20px',
+              borderRadius: 8,
+              fontSize: 15,
+              fontWeight: 500,
+              textDecoration: 'none',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+            }}
+          >
+            Add to Chrome →
+          </a>
+          <a
+            href={GITHUB_URL}
+            target="_blank"
+            rel="noreferrer"
+            style={{
+              color: TEXT,
+              textDecoration: 'none',
+              fontSize: 15,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+            }}
+          >
+            Talk to the builder ↗
+          </a>
+        </div>
+      </Reveal>
+
+      <Reveal delay={0.24}>
+        <div
+          style={{
+            marginTop: 48,
+            border: `1px solid ${BORDER}`,
+            borderRadius: 10,
+            padding: '16px 20px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 16,
+            background: '#fcfcfc',
+            flexWrap: 'wrap',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            {AGENTS.map((a) => (
+              <span
+                key={a.name}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  padding: '6px 10px',
+                  border: `1px solid ${BORDER}`,
+                  borderRadius: 999,
+                  fontSize: 13,
+                  fontFamily: MONO,
+                  color: SUBTLE,
+                  background: BG,
+                }}
+              >
+                <span style={{ width: 7, height: 7, borderRadius: '50%', background: a.color, display: 'inline-block' }} />
+                {a.name}
+              </span>
+            ))}
+          </div>
+          <button
+            onClick={copy}
+            style={{
+              background: copied ? '#111' : TEXT,
+              color: BG,
+              border: 'none',
+              padding: '9px 14px',
+              borderRadius: 8,
+              fontSize: 13,
+              fontFamily: SANS,
+              cursor: 'pointer',
+              fontWeight: 500,
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              transition: 'background 0.2s',
+            }}
+          >
+            {copied ? '✓ Copied' : 'Copy @all prompt'}
+          </button>
+        </div>
+      </Reveal>
     </section>
   )
 }
 
-const h2Style: React.CSSProperties = {
-  fontFamily: SANS,
-  fontSize: 36,
-  fontWeight: 700,
-  letterSpacing: '-0.025em',
-  lineHeight: 1.15,
-  color: TEXT,
-  margin: 0,
-  maxWidth: 720,
-}
-
-const bodyText: React.CSSProperties = {
-  fontFamily: SANS,
-  fontSize: 16,
-  lineHeight: 1.75,
-  color: SUBTLE,
-  maxWidth: 720,
-}
-
-// ─── Diagram ──────────────────────────────────────────────────────────────────
-function Diagram() {
-  // Boxes positions
-  const node = (x: number, y: number, w: number, h: number, label: string, opts: { fill?: string; textFill?: string; stroke?: string; delay?: number } = {}) => (
-    <motion.g
-      initial={{ opacity: 0 }}
-      whileInView={{ opacity: 1 }}
-      viewport={{ once: true, amount: 0.3 }}
-      transition={{ duration: 0.5, delay: opts.delay ?? 0 }}
-    >
-      <rect x={x} y={y} width={w} height={h} rx={4}
-        fill={opts.fill ?? '#ffffff'}
-        stroke={opts.stroke ?? BORDER}
-        strokeWidth={1}
-      />
-      <text
-        x={x + w / 2}
-        y={y + h / 2 + 4}
-        textAnchor="middle"
-        fontFamily="monospace"
-        fontSize={11}
-        fill={opts.textFill ?? MUTED}
-        letterSpacing="0.05em"
-      >
-        {label}
-      </text>
-    </motion.g>
-  )
-
+// ─── Mission ──────────────────────────────────────────────────────────────────
+function Mission() {
   return (
-    <svg viewBox="0 0 900 420" width="100%" style={{ display: 'block' }}>
-      {/* ── Left column: input sources ── */}
-      {node(40, 70, 110, 56, '@MENTION', { delay: 0.0 })}
-      {node(40, 160, 110, 56, '@ALL',     { delay: 0.1 })}
-      {node(40, 250, 110, 56, 'PANEL',    { delay: 0.2 })}
+    <section style={{ padding: '72px 32px', maxWidth: 820, margin: '0 auto' }}>
+      <Reveal>
+        <p style={{ fontSize: 17, lineHeight: 1.7, color: SUBTLE, margin: 0 }}>
+          We build the hard routing infrastructure that lets any AI talk to any other AI —
+          natively, through your own browser sessions, with no API key and no monthly bill for
+          what should be free.
+        </p>
+      </Reveal>
+      <Reveal delay={0.08}>
+        <p style={{ fontSize: 17, lineHeight: 1.7, color: SUBTLE, marginTop: 20 }}>
+          Our router, the Crossagent Extension, intercepts your @mentions before the host AI
+          sees them. It finds or opens the target AI&apos;s tab in the background, injects your
+          message using the site&apos;s own input methods — ProseMirror for Claude, Lexical for
+          ChatGPT — waits for streaming to stabilize, and returns the full response to your
+          panel.
+        </p>
+      </Reveal>
+      <Reveal delay={0.16}>
+        <p style={{ fontSize: 17, lineHeight: 1.7, color: SUBTLE, marginTop: 20 }}>
+          This is then extended by our memory layer: every API-routed conversation is stored
+          and indexed, so any AI can recall what others said — cross-session, cross-tab, fully
+          yours.
+        </p>
+      </Reveal>
+      <Reveal delay={0.24}>
+        <p style={{ fontSize: 17, lineHeight: 1.7, color: SUBTLE, marginTop: 20 }}>
+          We believe the routing layer between AIs should be as invisible and reliable as DNS.
+          Crossagent.si is that layer.
+        </p>
+      </Reveal>
 
-      {/* ── Center: CROSSAGENT box with dashed border ── */}
-      <motion.g
-        initial={{ opacity: 0 }}
-        whileInView={{ opacity: 1 }}
-        viewport={{ once: true, amount: 0.3 }}
-        transition={{ duration: 0.6, delay: 0.3 }}
+      <Reveal delay={0.3}>
+        <div
+          style={{
+            marginTop: 48,
+            border: `1px solid ${BORDER}`,
+            borderRadius: 8,
+            padding: '32px 40px',
+            backgroundColor: BG,
+            backgroundImage: 'radial-gradient(#ddd 1px, transparent 1px)',
+            backgroundSize: '20px 20px',
+          }}
+        >
+          <ArchitectureFigure />
+        </div>
+        <p
+          style={{
+            fontSize: 13,
+            fontStyle: 'italic',
+            color: MUTED,
+            marginTop: 14,
+            lineHeight: 1.5,
+          }}
+        >
+          Figure 1. Raw @mention enters Crossagent. The extension routes it natively to the
+          target AI&apos;s real tab, injects your message using their own input system, waits
+          for streaming to finish, and returns the response to your panel. No data passes
+          through our servers on native routes.
+        </p>
+      </Reveal>
+    </section>
+  )
+}
+
+function ArchitectureFigure() {
+  return (
+    <>
+      <style>{`
+        @keyframes dashFlow {
+          to { stroke-dashoffset: -18; }
+        }
+        .dashed-flow { animation: dashFlow 1.6s linear infinite; }
+      `}</style>
+      <svg
+        viewBox="0 0 900 380"
+        width="100%"
+        style={{ display: 'block', fontFamily: MONO, fontSize: 11, letterSpacing: '0.05em' }}
       >
-        <rect x={290} y={40} width={320} height={300} rx={6}
-          fill="transparent" stroke={BORDER} strokeWidth={1}
-          strokeDasharray="5 4"
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" fill={ACCENT} />
+          </marker>
+        </defs>
+
+        {/* LEFT COLUMN */}
+        {[
+          { y: 40, label: '@MENTION', icon: '✉' },
+          { y: 140, label: '@ALL', icon: '↗' },
+          { y: 240, label: 'PANEL', icon: '⊞' },
+        ].map((b) => (
+          <g key={b.label}>
+            <rect x={30} y={b.y} width={100} height={80} fill="#fff" stroke={BORDER} strokeWidth={1} rx={4} />
+            <text x={80} y={b.y + 36} textAnchor="middle" fontSize={22} fill={TEXT}>{b.icon}</text>
+            <text x={80} y={b.y + 64} textAnchor="middle" fill={TEXT} fontWeight={600}>{b.label}</text>
+          </g>
+        ))}
+
+        {/* CONNECT LEFT -> CENTER */}
+        {[80, 180, 280].map((y) => (
+          <line
+            key={y}
+            x1={130} y1={y}
+            x2={280} y2={190}
+            stroke={ACCENT} strokeWidth={1.3}
+            strokeDasharray="6 3"
+            className="dashed-flow"
+            markerEnd="url(#arrow)"
+          />
+        ))}
+
+        {/* CENTER BOX */}
+        <g>
+          <rect x={280} y={60} width={320} height={260} fill="none" stroke={ACCENT} strokeWidth={1.2} strokeDasharray="6 3" rx={6} />
+          <text x={440} y={82} textAnchor="middle" fill={TEXT} fontWeight={700}>CROSSAGENT</text>
+
+          {/* Extension core (blue) */}
+          <rect x={300} y={110} width={130} height={180} fill={ACCENT} rx={4} />
+          <text x={365} y={185} textAnchor="middle" fill="#fff" fontWeight={700} fontSize={13}>EXTENSION</text>
+          <text x={365} y={205} textAnchor="middle" fill="#fff" fontSize={11} opacity={0.85}>CORE</text>
+
+          {/* Memory db (gray) */}
+          <rect x={450} y={110} width={130} height={180} fill="#f5f5f5" stroke={BORDER} rx={4} />
+          <g transform="translate(515,160)">
+            <ellipse cx={0} cy={0} rx={18} ry={6} fill="none" stroke={TEXT} strokeWidth={1.2} />
+            <path d="M -18 0 L -18 18 A 18 6 0 0 0 18 18 L 18 0" fill="none" stroke={TEXT} strokeWidth={1.2} />
+            <ellipse cx={0} cy={18} rx={18} ry={6} fill="none" stroke={TEXT} strokeWidth={1.2} />
+          </g>
+          <text x={515} y={215} textAnchor="middle" fill={TEXT} fontWeight={700} fontSize={13}>MEMORY DB</text>
+          <text x={515} y={234} textAnchor="middle" fill={MUTED} fontSize={11}>V2.3</text>
+
+          {/* Connect ext <-> mem */}
+          <line x1={430} y1={200} x2={450} y2={200} stroke={ACCENT} strokeWidth={1.3} strokeDasharray="6 3" className="dashed-flow" />
+        </g>
+
+        {/* CONNECT CENTER -> RIGHT */}
+        <line
+          x1={600} y1={190}
+          x2={740} y2={160}
+          stroke={ACCENT} strokeWidth={1.3}
+          strokeDasharray="6 3" className="dashed-flow"
+          markerEnd="url(#arrow)"
         />
-        <text x={450} y={28} textAnchor="middle"
-          fontFamily="monospace" fontSize={11}
-          fill={TEXT} letterSpacing="0.1em" fontWeight={600}>
-          CROSSAGENT
-        </text>
-      </motion.g>
 
-      {node(320, 140, 130, 90, 'EXTENSION', { fill: ACCENT, textFill: '#fff', stroke: ACCENT, delay: 0.45 })}
-      <motion.text
-        initial={{ opacity: 0 }} whileInView={{ opacity: 1 }}
-        viewport={{ once: true, amount: 0.3 }}
-        transition={{ duration: 0.5, delay: 0.5 }}
-        x={385} y={200}
-        textAnchor="middle" fontFamily="monospace" fontSize={10}
-        fill="#fff" letterSpacing="0.08em" opacity={0.9}
+        {/* RIGHT COLUMN */}
+        <text x={810} y={60} textAnchor="middle" fill={TEXT} fontWeight={700}>INJECT VIA NATIVE TAB</text>
+        <rect x={740} y={80} width={140} height={120} fill="#fff" stroke={BORDER} rx={4} />
+        <g transform="translate(810,120)">
+          <circle cx={0} cy={-8} r={10} fill="none" stroke={TEXT} strokeWidth={1.3} />
+          <path d="M -18 22 Q 0 2 18 22" fill="none" stroke={TEXT} strokeWidth={1.3} />
+        </g>
+        <text x={810} y={170} textAnchor="middle" fill={TEXT} fontWeight={700} fontSize={13}>YOUR AI&apos;S</text>
+        <text x={810} y={188} textAnchor="middle" fill={MUTED} fontSize={11}>REAL TAB</text>
+
+        {/* mini agent row */}
+        {[
+          { x: 745, c: '#da7756', l: 'CL' },
+          { x: 805, c: '#10a37f', l: 'GPT' },
+          { x: 865, c: '#4285f4', l: 'GEM' },
+        ].map((a) => (
+          <g key={a.l}>
+            <rect x={a.x - 20} y={230} width={40} height={40} fill="#fff" stroke={BORDER} rx={4} />
+            <circle cx={a.x} cy={246} r={5} fill={a.c} />
+            <text x={a.x} y={263} textAnchor="middle" fill={TEXT} fontSize={9}>{a.l}</text>
+          </g>
+        ))}
+      </svg>
+    </>
+  )
+}
+
+// ─── What we do ───────────────────────────────────────────────────────────────
+function WhatWeDo() {
+  const cols = [
+    {
+      title: 'Native routing',
+      body: 'Route any @mention directly to the target AI’s real browser tab — using your own logged-in account. No API key. No token limits. ChatGPT free tier, Claude university plan, Gemini free — all work.',
+    },
+    {
+      title: '@all broadcast',
+      body: 'Type @all and your message goes to all 7 agents simultaneously. The extension fans out, collects every response, then routes to Claude for synthesis. One question, seven perspectives, one answer.',
+    },
+    {
+      title: 'Cross-agent memory',
+      body: 'Every API-routed conversation is stored and semantically indexed. Any AI can recall what others said — cross-session, cross-tab, fully yours. Ask Claude what Gemini said last Tuesday.',
+    },
+  ]
+  return (
+    <section id="product" style={{ padding: '72px 32px', maxWidth: 1100, margin: '0 auto' }}>
+      <Reveal>
+        <h2 style={{ fontSize: 36, fontWeight: 600, letterSpacing: '-0.02em', margin: 0, color: TEXT }}>
+          What we do.
+        </h2>
+      </Reveal>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 40, marginTop: 44 }}>
+        {cols.map((c, i) => (
+          <Reveal key={c.title} delay={i * 0.08}>
+            <div>
+              <h3 style={{ fontSize: 18, fontWeight: 600, color: TEXT, margin: 0 }}>{c.title}</h3>
+              <p style={{ fontSize: 15, lineHeight: 1.65, color: MUTED, marginTop: 12 }}>{c.body}</p>
+            </div>
+          </Reveal>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+// ─── Metrics ──────────────────────────────────────────────────────────────────
+function Metrics() {
+  const items: { value: React.ReactNode; label: string }[] = [
+    { value: <Counter to={7} />, label: 'AI platforms' },
+    { value: <Counter to={0} />, label: 'tab switches' },
+    { value: '~2–40s', label: 'native wait' },
+    { value: <><Counter to={200} />+</>, label: 'free API/mo' },
+  ]
+  return (
+    <section style={{ padding: '72px 32px', maxWidth: 1100, margin: '0 auto' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 24 }}>
+        {items.map((it, i) => (
+          <Reveal key={i} delay={i * 0.06}>
+            <div>
+              <div style={{ fontSize: 44, fontWeight: 600, letterSpacing: '-0.02em', color: TEXT }}>
+                {it.value}
+              </div>
+              <div style={{ fontSize: 14, color: MUTED, marginTop: 6 }}>{it.label}</div>
+            </div>
+          </Reveal>
+        ))}
+      </div>
+      <Reveal delay={0.3}>
+        <blockquote
+          style={{
+            borderLeft: `3px solid ${BORDER}`,
+            padding: '0 0 0 24px',
+            margin: '56px 0 0',
+            fontStyle: 'italic',
+            color: '#444',
+            fontSize: 18,
+            lineHeight: 1.6,
+            maxWidth: 760,
+          }}
+        >
+          &ldquo;I had Claude in one tab, ChatGPT in another, Gemini in a third. Crossagent
+          collapsed them into one panel. I haven&apos;t switched tabs in weeks.&rdquo;
+          <footer style={{ marginTop: 12, fontStyle: 'normal', color: MUTED, fontSize: 14 }}>
+            — Early beta user
+          </footer>
+        </blockquote>
+      </Reveal>
+    </section>
+  )
+}
+
+// ─── Deployment ───────────────────────────────────────────────────────────────
+function Deployment() {
+  const cards = [
+    {
+      title: 'Extension only',
+      body: 'Install the Chrome extension. Log in to each AI site. All routing goes through your own browser. Zero backend, zero cost, unlimited.',
+    },
+    {
+      title: 'Extension + dashboard',
+      body: 'Connect to the web dashboard. Memory persists across sessions. API fallback routes through Railway when native isn’t available. 200 free API calls/month.',
+    },
+    {
+      title: '@all mode',
+      body: 'Ask all 7 agents simultaneously. Responses fan out natively, Claude synthesizes. Built-in for every user — no config required.',
+    },
+  ]
+  return (
+    <section style={{ padding: '72px 32px', maxWidth: 1100, margin: '0 auto' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 24 }}>
+        {cards.map((c, i) => (
+          <Reveal key={c.title} delay={i * 0.08}>
+            <div
+              style={{
+                border: `1px solid ${BORDER}`,
+                borderRadius: 8,
+                padding: 32,
+                height: '100%',
+                background: BG,
+              }}
+            >
+              <h3 style={{ fontSize: 18, fontWeight: 600, margin: 0, color: TEXT }}>{c.title}</h3>
+              <p style={{ fontSize: 15, lineHeight: 1.65, color: MUTED, marginTop: 12 }}>{c.body}</p>
+            </div>
+          </Reveal>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+// ─── Trust / Compliance ───────────────────────────────────────────────────────
+function Trust() {
+  const badges = [
+    { label: 'No server on native routes', sub: 'your message never touches our servers' },
+    { label: 'Your own accounts', sub: 'we never store your AI credentials' },
+    { label: 'Local history', sub: 'chat history in chrome.storage.local, not our DB' },
+    { label: 'Delete anytime', sub: 'every memory deletable from the panel' },
+  ]
+  return (
+    <section style={{ padding: '72px 32px', maxWidth: 1100, margin: '0 auto', textAlign: 'center' }}>
+      <Reveal>
+        <h2 style={{ fontSize: 36, fontWeight: 600, letterSpacing: '-0.02em', margin: 0, color: TEXT }}>
+          Private by default.
+        </h2>
+      </Reveal>
+      <Reveal delay={0.1}>
+        <div
+          style={{
+            display: 'flex',
+            gap: 14,
+            flexWrap: 'wrap',
+            justifyContent: 'center',
+            marginTop: 36,
+          }}
+        >
+          {badges.map((b) => (
+            <div
+              key={b.label}
+              style={{
+                border: `1px solid ${BORDER}`,
+                borderRadius: 999,
+                padding: '10px 18px',
+                fontSize: 13,
+                color: SUBTLE,
+                background: BG,
+                display: 'inline-flex',
+                flexDirection: 'column',
+                alignItems: 'flex-start',
+                textAlign: 'left',
+              }}
+            >
+              <span style={{ fontWeight: 500, color: TEXT }}>✓ {b.label}</span>
+              <span style={{ color: MUTED, fontSize: 12, marginTop: 2 }}>{b.sub}</span>
+            </div>
+          ))}
+        </div>
+      </Reveal>
+    </section>
+  )
+}
+
+// ─── Blog highlights ──────────────────────────────────────────────────────────
+function Blog() {
+  const posts = [
+    {
+      title: 'How I built native routing without a single API key',
+      tag: 'Engineering',
+      date: 'Oct 2026',
+      body: 'The execCommand trick, MutationObserver for streaming, and why textContent injection fails on Lexical.',
+    },
+    {
+      title: '@all: broadcasting to 7 AIs and synthesizing in one shot',
+      tag: 'Product',
+      date: 'Oct 2026',
+      body: 'The fan-out architecture, why synthesis goes to native Claude, and chainDepth=1 for loop prevention.',
+    },
+    {
+      title: 'Why the routing layer between AIs should be free',
+      tag: 'Essay',
+      date: 'Oct 2026',
+      body: 'API pricing is a moat, not a feature. Native routing breaks the moat. Here’s what that looks like at scale.',
+    },
+  ]
+  return (
+    <section id="blog" style={{ padding: '72px 32px', maxWidth: 1100, margin: '0 auto' }}>
+      <Reveal>
+        <h2 style={{ fontSize: 36, fontWeight: 600, letterSpacing: '-0.02em', margin: 0, color: TEXT }}>
+          From the builder.
+        </h2>
+      </Reveal>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 24, marginTop: 36 }}>
+        {posts.map((p, i) => (
+          <Reveal key={p.title} delay={i * 0.08}>
+            <article
+              style={{
+                border: `1px solid ${BORDER}`,
+                borderRadius: 8,
+                padding: 24,
+                background: BG,
+                height: '100%',
+                transition: 'box-shadow 0.2s, transform 0.2s',
+                cursor: 'pointer',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.boxShadow = '0 6px 20px rgba(0,0,0,0.06)'
+                e.currentTarget.style.transform = 'translateY(-2px)'
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.boxShadow = 'none'
+                e.currentTarget.style.transform = 'translateY(0)'
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <span
+                  style={{
+                    fontSize: 11,
+                    padding: '3px 8px',
+                    borderRadius: 999,
+                    background: '#f1f1f1',
+                    color: SUBTLE,
+                    fontWeight: 500,
+                  }}
+                >
+                  {p.tag}
+                </span>
+                <span style={{ fontSize: 12, color: MUTED }}>{p.date}</span>
+              </div>
+              <h3 style={{ fontSize: 17, fontWeight: 600, margin: '14px 0 10px', color: TEXT, lineHeight: 1.3 }}>
+                {p.title}
+              </h3>
+              <p style={{ fontSize: 14, color: MUTED, lineHeight: 1.6, margin: 0 }}>{p.body}</p>
+            </article>
+          </Reveal>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+// ─── Final CTA ────────────────────────────────────────────────────────────────
+function FinalCTA() {
+  return (
+    <section style={{ padding: '96px 32px', maxWidth: 820, margin: '0 auto', textAlign: 'center' }}>
+      <Reveal>
+        <h2 style={{ fontSize: 36, fontWeight: 600, letterSpacing: '-0.02em', margin: 0, color: TEXT }}>
+          Get started.
+        </h2>
+      </Reveal>
+      <Reveal delay={0.08}>
+        <p style={{ fontSize: 17, color: MUTED, marginTop: 16 }}>
+          Install the extension. Type @claude. Done.
+        </p>
+      </Reveal>
+      <Reveal delay={0.16}>
+        <div style={{ marginTop: 28, display: 'flex', justifyContent: 'center' }}>
+          <a
+            href={CWS_URL}
+            target="_blank"
+            rel="noreferrer"
+            style={{
+              background: TEXT,
+              color: BG,
+              padding: '14px 22px',
+              borderRadius: 8,
+              fontSize: 15,
+              fontWeight: 500,
+              textDecoration: 'none',
+            }}
+          >
+            Add to Chrome — it&apos;s free →
+          </a>
+        </div>
+      </Reveal>
+      <Reveal delay={0.24}>
+        <div style={{ marginTop: 20, fontSize: 13, color: MUTED }}>
+          <SignedIn>
+            <Link href="/dashboard" style={{ color: MUTED, textDecoration: 'underline' }}>
+              Open your dashboard →
+            </Link>
+          </SignedIn>
+          <SignedOut>
+            <SignInButton>
+              <button
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  color: MUTED,
+                  textDecoration: 'underline',
+                  cursor: 'pointer',
+                  fontSize: 13,
+                  fontFamily: SANS,
+                }}
+              >
+                Sign in to the dashboard →
+              </button>
+            </SignInButton>
+          </SignedOut>
+        </div>
+      </Reveal>
+    </section>
+  )
+}
+
+// ─── Footer ───────────────────────────────────────────────────────────────────
+function Footer() {
+  const cols = [
+    {
+      title: 'Product',
+      links: [
+        { label: 'Extension', href: CWS_URL },
+        { label: 'Dashboard', href: '/dashboard' },
+        { label: 'Pricing', href: '/pricing' },
+        { label: 'Changelog', href: '#changelog' },
+        { label: 'Docs', href: '#docs' },
+        { label: 'Console', href: '/dashboard' },
+      ],
+    },
+    {
+      title: 'Company',
+      links: [
+        { label: 'GitHub ↗', href: GITHUB_URL },
+        { label: 'Privacy', href: '/privacy' },
+        { label: 'Terms', href: '/privacy' },
+      ],
+    },
+    {
+      title: 'Connect',
+      links: [
+        { label: 'Twitter/X ↗', href: 'https://twitter.com' },
+        { label: 'GitHub ↗', href: GITHUB_URL },
+        { label: 'Discord ↗', href: 'https://discord.com' },
+      ],
+    },
+  ]
+  return (
+    <footer style={{ borderTop: `1px solid ${BORDER}`, padding: '48px 32px 32px', background: BG }}>
+      <div style={{ maxWidth: 1100, margin: '0 auto', display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr', gap: 40 }}>
+        <div>
+          <div
+            style={{
+              fontFamily: MONO,
+              fontSize: 15,
+              fontWeight: 500,
+              color: TEXT,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+            }}
+          >
+            <span style={{ color: ACCENT }}>◈</span>
+            crossagent.si
+          </div>
+          <div style={{ fontSize: 13, color: MUTED, marginTop: 10, maxWidth: 240, lineHeight: 1.5 }}>
+            Native routing between AIs. Your accounts, your browser, your memory.
+          </div>
+          <div style={{ fontSize: 13, color: MUTED, marginTop: 14 }}>San Francisco</div>
+        </div>
+        {cols.map((col) => (
+          <div key={col.title}>
+            <div style={{ fontSize: 12, fontWeight: 600, color: TEXT, textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+              {col.title}
+            </div>
+            <ul style={{ listStyle: 'none', padding: 0, margin: '14px 0 0' }}>
+              {col.links.map((l) => (
+                <li key={l.label} style={{ marginBottom: 8 }}>
+                  <Link href={l.href} style={{ color: SUBTLE, textDecoration: 'none', fontSize: 13 }}>
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <div
+        style={{
+          maxWidth: 1100,
+          margin: '36px auto 0',
+          paddingTop: 20,
+          borderTop: `1px solid ${BORDER}`,
+          display: 'flex',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: 12,
+          fontSize: 12,
+          color: MUTED,
+        }}
       >
-        CORE
-      </motion.text>
+        <div>© 2026 crossagent.si</div>
+        <div style={{ display: 'flex', gap: 18 }}>
+          <Link href="#status" style={{ color: MUTED, textDecoration: 'none' }}>Status</Link>
+          <Link href="/privacy" style={{ color: MUTED, textDecoration: 'none' }}>Privacy</Link>
+          <Link href="#cookies" style={{ color: MUTED, textDecoration: 'none' }}>Cookie preferences</Link>
+        </div>
+      </div>
+    </footer>
+  )
+}
 
-      {node(470, 140, 120, 90, 'MEMORY', { delay: 0.55 })}
-      <motion.text
-        initial={{ opacity: 0 }} whileInView={{ opacity: 1 }}
-        viewport={{ once: true, amount: 0.3 }}
-        transition={{ duration: 0.5, delay: 0.6 }}
-        x={530} y={200}
-        textAnchor="middle" fontFamily="monospace" fontSize={10}
-        fill={MUTED} letterSpacing="0.08em"
-      >
-        V2
-      </motion.text>
-
-      {/* ── Right column ── */}
-      <motion.text
-        initial={{ opacity: 0 }} whileInView={{ opacity: 1 }}
-        viewport={{ once: true, amount: 0.3 }}
-        transition={{ duration: 0.5, delay: 0.7 }}
-        x={790} y={28} textAnchor="middle"
-        fontFamily="monospace" fontSize={11} fill={TEXT}
-        letterSpacing="0.1em" fontWeight={600}
-      >
-        NATIVE ROUTING
-      </motion.text>
-      {node(700, 70, 180, 70, 'YOUR AI TABS', { delay: 0.75 })}
-
-      {/* Small icon boxes for AIs */}
-      {node(700, 170, 50, 40, 'CLD', { delay: 0.85 })}
-      {node(760, 170, 50, 40, 'GPT', { delay: 0.9 })}
-      {node(820, 170, 50, 40, 'GEM', { delay: 0.95 })}
-      {node(700, 220, 50, 40, 'PPX', { delay: 1.0 })}
-      {node(760, 220, 50, 40, 'GRK', { delay: 1.05 })}
-      {node(820, 220, 50, 40, 'MST', { delay: 1.1 })}
-      {node(730, 270, 110, 40, 'COPILOT', { delay: 1.15 })}
-
-      {/* ── Connecting dashed lines (animated) ── */}
-      <defs>
-        <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4"
-          orient="auto" markerUnits="strokeWidth">
-          <path d="M0,0 L8,4 L0,8 Z" fill={ACCENT} />
-        </marker>
-      </defs>
-
-      <motion.g
-        initial={{ opacity: 0 }} whileInView={{ opacity: 1 }}
-        viewport={{ once: true, amount: 0.3 }}
-        transition={{ duration: 0.6, delay: 1.2 }}
-      >
-        {/* Left → center */}
-        <path d="M150,98 C210,98 240,185 290,185" fill="none"
-          stroke={ACCENT} strokeWidth={1.2} strokeDasharray="6 4"
-          className="dashflow" markerEnd="url(#arrow)" />
-        <path d="M150,188 L290,188" fill="none"
-          stroke={ACCENT} strokeWidth={1.2} strokeDasharray="6 4"
-          className="dashflow" markerEnd="url(#arrow)" />
-        <path d="M150,278 C210,278 240,195 290,195" fill="none"
-          stroke={ACCENT} strokeWidth={1.2} strokeDasharray="6 4"
-          className="dashflow" markerEnd="url(#arrow)" />
-
-        {/* Center → right */}
-        <path d="M610,170 C650,170 670,105 700,105" fill="none"
-          stroke={ACCENT} strokeWidth={1.2} strokeDasharray="6 4"
-          className="dashflow" markerEnd="url(#arrow)" />
-        <path d="M610,195 L700,195" fill="none"
-          stroke={ACCENT} strokeWidth={1.2} strokeDasharray="6 4"
-          className="dashflow" markerEnd="url(#arrow)" />
-        <path d="M610,220 C650,220 670,285 700,285" fill="none"
-          stroke={ACCENT} strokeWidth={1.2} strokeDasharray="6 4"
-          className="dashflow" markerEnd="url(#arrow)" />
-      </motion.g>
-    </svg>
+// ─── Scroll progress bar ──────────────────────────────────────────────────────
+function ScrollBar() {
+  const { scrollYProgress } = useScroll()
+  const width = useTransform(scrollYProgress, [0, 1], ['0%', '100%'])
+  return (
+    <motion.div
+      style={{
+        position: 'fixed',
+        top: 0,
+        left: 0,
+        height: 2,
+        background: ACCENT,
+        zIndex: 100,
+        width,
+      }}
+    />
   )
 }
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 export default function Page() {
   return (
-    <main style={{
-      background: BG, color: TEXT, fontFamily: SANS,
-      lineHeight: 1.75, minHeight: '100vh',
-    }}>
-      <style>{`
-        @keyframes dashFlow { to { stroke-dashoffset: -10; } }
-        .dashflow { animation: dashFlow 1.4s linear infinite; }
-        html { scroll-behavior: smooth; }
-        a:hover { color: ${ACCENT}; }
-      `}</style>
-
+    <main style={{ background: BG, color: TEXT, fontFamily: SANS, minHeight: '100vh' }}>
+      <ScrollBar />
       <Nav />
-
-      {/* ── HERO ────────────────────────────────────────────────────────────── */}
-      <section style={{ padding: '140px 24px 100px', textAlign: 'center' }}>
-        <div style={{ maxWidth: 880, margin: '0 auto' }}>
-          <motion.div
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-            transition={{ duration: 0.4 }}
-            style={{
-              fontFamily: MONO, fontSize: 11, color: MUTED,
-              letterSpacing: '0.14em', textTransform: 'uppercase',
-              marginBottom: 32,
-            }}
-          >
-            Chrome Extension · V2.3.0
-          </motion.div>
-
-          <AnimatedHeadline
-            text="crossagent.si is building the default routing layer for cross-AI conversations."
-            style={{
-              fontFamily: SANS,
-              fontSize: 'clamp(36px, 5.5vw, 60px)',
-              lineHeight: 1.08,
-              letterSpacing: '-0.035em',
-              fontWeight: 700,
-              color: TEXT,
-              maxWidth: 880,
-              margin: '0 auto',
-            }}
-          />
-
-          <motion.p
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.4 }}
-            style={{
-              fontFamily: SANS, fontSize: 18, color: MUTED, lineHeight: 1.6,
-              marginTop: 28, maxWidth: 560, marginInline: 'auto',
-            }}
-          >
-            Available as a Chrome extension. Works with your existing accounts —
-            Claude, ChatGPT, Gemini, and 4 more.
-          </motion.p>
-
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.55 }}
-            style={{
-              display: 'flex', justifyContent: 'center', gap: 12,
-              marginTop: 36, flexWrap: 'wrap',
-            }}
-          >
-            <a href={CWS_URL} target="_blank" rel="noopener noreferrer" style={ctaPrimary}>
-              Build with crossagent →
-            </a>
-            <a href="https://x.com/TanmaySangam18" target="_blank" rel="noopener noreferrer" style={ctaSecondary}>
-              Talk to the builder ↗
-            </a>
-          </motion.div>
-
-          {/* Divider */}
-          <div style={{
-            height: 1, background: BORDER, maxWidth: 480,
-            margin: '56px auto 32px',
-          }} />
-
-          {/* Agent pills */}
-          <div style={{
-            display: 'flex', flexWrap: 'wrap', justifyContent: 'center',
-            gap: 8, marginTop: 8,
-          }}>
-            {AGENTS.map((a, i) => <AgentPill key={a.name} a={a} i={i} />)}
-          </div>
-        </div>
-      </section>
-
-      {/* ── SECTION 1: MISSION ──────────────────────────────────────────────── */}
-      <Section id="mission">
-        <Reveal>
-          <h2 style={h2Style}>Every AI lives in its own silo. We fix that.</h2>
-        </Reveal>
-        <Reveal delay={0.1}>
-          <div style={{ marginTop: 28 }}>
-            <p style={bodyText}>
-              ChatGPT can&rsquo;t see what Claude knows. Gemini can&rsquo;t review what
-              Perplexity found. You switch tabs, copy-paste context, start over.
-              Every time.
-            </p>
-            <p style={{ ...bodyText, marginTop: 20 }}>
-              Crossagent.si intercepts your @mentions before the host AI sees them,
-              routes your message natively to the target AI&rsquo;s real browser tab —
-              using your own logged-in account — and returns the response into a
-              unified panel. No API key. No token limits. No monthly bill for what
-              should be free.
-            </p>
-            <p style={{ ...bodyText, marginTop: 20 }}>
-              We handle the hard infrastructure: keystroke interception before React
-              sees it, background tab coordination, streaming stability detection,
-              cross-tab history persistence. The routing layer that should have
-              existed from day one.
-            </p>
-          </div>
-        </Reveal>
-      </Section>
-
-      {/* ── SECTION 2: DIAGRAM ──────────────────────────────────────────────── */}
-      <Section id="product">
-        <Reveal>
-          <h2 style={h2Style}>How crossagent routes messages.</h2>
-        </Reveal>
-        <Reveal delay={0.1}>
-          <div style={{
-            marginTop: 40,
-            border: `1px solid ${BORDER}`,
-            borderRadius: 8,
-            padding: 40,
-            backgroundColor: '#fafafa',
-            backgroundImage: 'radial-gradient(#d4d4d4 1px, transparent 1px)',
-            backgroundSize: '20px 20px',
-          }}>
-            <Diagram />
-          </div>
-          <p style={{
-            fontFamily: SANS, fontSize: 13, color: MUTED, fontStyle: 'italic',
-            marginTop: 16, maxWidth: 720,
-          }}>
-            Figure 1. Your message enters Crossagent. The extension routes it
-            natively to the target AI&rsquo;s tab, injects it using your logged-in
-            account, waits for streaming to finish, and returns the response. No
-            data passes through our servers.
-          </p>
-        </Reveal>
-      </Section>
-
-      {/* ── SECTION 3: WHAT WE DO ───────────────────────────────────────────── */}
-      <Section id="what">
-        <Reveal>
-          <h2 style={h2Style}>What we do.</h2>
-        </Reveal>
-        <div style={{
-          marginTop: 40,
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-          gap: 20,
-        }}>
-          <Reveal delay={0.0}>
-            <FeatureCard
-              badge="FREE · UNLIMITED"
-              badgeColor="green"
-              title="Your accounts. Your AIs."
-              body="Routes directly to the target AI's real browser tab using your logged-in session. Claude university plan, ChatGPT free tier, Gemini free — all work. Zero API key."
-            />
-          </Reveal>
-          <Reveal delay={0.1}>
-            <FeatureCard
-              badge="200 / MO FREE"
-              badgeColor="orange"
-              title="When native fails, API catches."
-              body="Railway backend handles Groq, Perplexity, Grok, Mistral, Copilot via API. Real Claude and Gemini APIs when native routing is unavailable. 200 free calls/month."
-            />
-          </Reveal>
-          <Reveal delay={0.2}>
-            <FeatureCard
-              badge="NATIVE"
-              badgeColor="green"
-              title="Every AI. One question."
-              body="Type @all and your message goes to all 7 agents simultaneously. Claude synthesizes the responses into one unified answer automatically."
-            />
-          </Reveal>
-        </div>
-      </Section>
-
-      {/* ── SECTION 4: ROUTING STATS ───────────────────────────────────────── */}
-      <Section id="stats">
-        <Reveal>
-          <h2 style={h2Style}>Routing stats.</h2>
-        </Reveal>
-        <Reveal delay={0.1}>
-          <div style={{
-            marginTop: 48,
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-            gap: 0,
-            borderTop: `1px solid ${BORDER}`,
-            borderBottom: `1px solid ${BORDER}`,
-          }}>
-            <Metric value={<Counter to={7} />}             label="platforms" />
-            <Metric value={<Counter to={0} />}             label="tab switches" border />
-            <Metric value={<span>~2&ndash;40s</span>}       label="native wait" border />
-            <Metric value={<><Counter to={200} />+</>}      label="free API / mo" border />
-          </div>
-        </Reveal>
-        <Reveal delay={0.2}>
-          <blockquote style={{
-            marginTop: 48, marginInline: 0,
-            borderLeft: `3px solid ${BORDER}`,
-            paddingLeft: 20,
-            fontStyle: 'italic',
-            color: SUBTLE,
-            fontSize: 18,
-            lineHeight: 1.6,
-            maxWidth: 720,
-          }}>
-            &ldquo;I was using Claude in ChatGPT. Crossagent made me realize I never
-            have to choose between AIs again.&rdquo;
-            <footer style={{
-              marginTop: 12, fontStyle: 'normal', fontSize: 13,
-              color: MUTED, fontFamily: MONO,
-            }}>
-              — Early beta user
-            </footer>
-          </blockquote>
-        </Reveal>
-      </Section>
-
-      {/* ── SECTION 5: ROUTING MODES ───────────────────────────────────────── */}
-      <Section id="modes">
-        <Reveal>
-          <h2 style={h2Style}>Routing modes.</h2>
-        </Reveal>
-        <Reveal delay={0.08}>
-          <p style={{ ...bodyText, marginTop: 12 }}>Pick what works for your setup.</p>
-        </Reveal>
-        <div style={{
-          marginTop: 40,
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-          gap: 20,
-        }}>
-          <Reveal delay={0.0}>
-            <ModeCard
-              label="Extension only"
-              title="Native routing"
-              body="Install the extension. Log in to each AI. That's it. All routing goes through your own browser sessions."
-            />
-          </Reveal>
-          <Reveal delay={0.1}>
-            <ModeCard
-              label="Extension + backend"
-              title="API hybrid"
-              body="Connect your account to the web dashboard. Memory persists. API fallback kicks in when native routing fails."
-            />
-          </Reveal>
-          <Reveal delay={0.2}>
-            <ModeCard
-              label="@all synthesis"
-              title="Multi-agent"
-              body="Ask all 7 agents simultaneously. Claude reads every response and synthesizes the best answer. One question, seven perspectives."
-            />
-          </Reveal>
-        </div>
-      </Section>
-
-      {/* ── SECTION 6: BUILT IN PUBLIC ─────────────────────────────────────── */}
-      <Section id="docs">
-        <Reveal>
-          <h2 style={h2Style}>Built in public.</h2>
-        </Reveal>
-        <Reveal delay={0.08}>
-          <p style={{
-            fontFamily: SANS, fontSize: 14, color: MUTED,
-            marginTop: 10, maxWidth: 720,
-          }}>
-            Infrastructure tools, not SaaS dashboards.
-          </p>
-        </Reveal>
-
-        <div style={{ marginTop: 32 }}>
-          {REPOS.map((r, i) => (
-            <Reveal key={r.name} delay={i * 0.05}>
-              <a
-                href={`https://github.com/TanmaySangam18/${r.name}`}
-                target="_blank" rel="noopener noreferrer"
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: '80px 1fr',
-                  gap: 24,
-                  alignItems: 'baseline',
-                  padding: '18px 0',
-                  borderBottom: `1px solid ${BORDER}`,
-                  textDecoration: 'none',
-                  color: TEXT,
-                }}
-              >
-                <div style={{
-                  fontFamily: MONO, fontSize: 12, color: MUTED,
-                  letterSpacing: '0.05em',
-                }}>
-                  2026
-                </div>
-                <div>
-                  <div style={{
-                    fontFamily: SANS, fontSize: 16, fontWeight: 600,
-                    color: TEXT, marginBottom: 4,
-                  }}>
-                    {r.name} <span style={{ fontSize: 11, color: MUTED, fontWeight: 400 }}>↗</span>
-                  </div>
-                  <div style={{
-                    fontFamily: SANS, fontSize: 14, color: MUTED,
-                    lineHeight: 1.5,
-                  }}>
-                    {r.desc}
-                  </div>
-                </div>
-              </a>
-            </Reveal>
-          ))}
-        </div>
-      </Section>
-
-      {/* ── SECTION 7: CTA ─────────────────────────────────────────────────── */}
-      <Section id="cta" pad={100}>
-        <div style={{ textAlign: 'center', maxWidth: 640, margin: '0 auto' }}>
-          <Reveal>
-            <h2 style={{ ...h2Style, maxWidth: 'none' }}>Start tagging AIs.</h2>
-          </Reveal>
-          <Reveal delay={0.1}>
-            <p style={{
-              ...bodyText, marginTop: 16, marginInline: 'auto',
-              textAlign: 'center',
-            }}>
-              Install the extension. Open any AI chat. Type @claude, @gemini, or @all. Done.
-            </p>
-          </Reveal>
-          <Reveal delay={0.2}>
-            <div style={{ marginTop: 32 }}>
-              <a href={CWS_URL} target="_blank" rel="noopener noreferrer" style={{
-                ...ctaPrimary, padding: '14px 28px', fontSize: 15, fontWeight: 600,
-              }}>
-                Add to Chrome — it&rsquo;s free
-              </a>
-            </div>
-            <div style={{ marginTop: 20 }}>
-              <SignedIn>
-                <Link href="/dashboard" style={{
-                  fontFamily: SANS, fontSize: 13, color: MUTED,
-                  textDecoration: 'underline',
-                }}>
-                  Open console →
-                </Link>
-              </SignedIn>
-              <SignedOut>
-                <SignInButton mode="modal">
-                  <button style={{
-                    background: 'none', border: 'none', cursor: 'pointer',
-                    fontFamily: SANS, fontSize: 13, color: MUTED,
-                    textDecoration: 'underline',
-                  }}>
-                    Sign in to the dashboard →
-                  </button>
-                </SignInButton>
-              </SignedOut>
-            </div>
-          </Reveal>
-        </div>
-      </Section>
-
-      {/* ── FOOTER ─────────────────────────────────────────────────────────── */}
-      <footer style={{ borderTop: `1px solid ${BORDER}`, padding: '48px 24px' }}>
-        <div style={{ maxWidth: 1120, margin: '0 auto' }}>
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-            gap: 40,
-          }}>
-            {/* Brand */}
-            <div>
-              <div style={{
-                fontFamily: MONO, fontWeight: 700, fontSize: 14,
-                color: TEXT, letterSpacing: '-0.01em',
-              }}>
-                crossagent.si
-              </div>
-              <div style={{
-                fontFamily: SANS, fontSize: 13, color: MUTED, marginTop: 8,
-              }}>
-                San Francisco
-              </div>
-              <div style={{
-                fontFamily: SANS, fontSize: 13, color: MUTED, marginTop: 12,
-                maxWidth: 220, lineHeight: 1.5,
-              }}>
-                Your agents. Your accounts. One panel.
-              </div>
-            </div>
-
-            {/* Product */}
-            <FooterCol
-              title="Product"
-              items={[
-                { label: 'Extension', href: CWS_URL, ext: true },
-                { label: 'Dashboard', href: '/dashboard' },
-                { label: 'Pricing', href: '/pricing' },
-                { label: 'Changelog', href: '#docs' },
-              ]}
-            />
-            {/* Company */}
-            <FooterCol
-              title="Company"
-              items={[
-                { label: 'GitHub', href: 'https://github.com/TanmaySangam18/crossagent', ext: true },
-                { label: 'Docs', href: '#docs' },
-                { label: 'Privacy', href: '/privacy' },
-                { label: 'Terms', href: '/privacy' },
-              ]}
-            />
-            {/* Connect */}
-            <FooterCol
-              title="Connect"
-              items={[
-                { label: 'Twitter / X', href: 'https://x.com/TanmaySangam18', ext: true },
-                { label: 'GitHub', href: 'https://github.com/TanmaySangam18', ext: true },
-              ]}
-            />
-          </div>
-
-          <div style={{
-            marginTop: 40, paddingTop: 24,
-            borderTop: `1px solid ${BORDER}`,
-            display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap',
-            gap: 16,
-            fontFamily: SANS, fontSize: 12, color: MUTED,
-          }}>
-            <div>© 2026 crossagent.si</div>
-            <div style={{ display: 'flex', gap: 16 }}>
-              <a href="#" style={{ color: MUTED, textDecoration: 'none' }}>Status</a>
-              <Link href="/privacy" style={{ color: MUTED, textDecoration: 'none' }}>Privacy</Link>
-              <a href="#" style={{ color: MUTED, textDecoration: 'none' }}>Cookie preferences</a>
-            </div>
-          </div>
-        </div>
-      </footer>
+      <Hero />
+      <Mission />
+      <WhatWeDo />
+      <Metrics />
+      <Deployment />
+      <Trust />
+      <Blog />
+      <FinalCTA />
+      <Footer />
     </main>
-  )
-}
-
-// ─── Small subcomponents ──────────────────────────────────────────────────────
-const ctaPrimary: React.CSSProperties = {
-  display: 'inline-block',
-  fontFamily: SANS,
-  fontSize: 14,
-  fontWeight: 500,
-  color: '#fff',
-  background: '#0a0a0a',
-  padding: '11px 20px',
-  borderRadius: 8,
-  textDecoration: 'none',
-  border: 'none',
-  cursor: 'pointer',
-}
-
-const ctaSecondary: React.CSSProperties = {
-  display: 'inline-block',
-  fontFamily: SANS,
-  fontSize: 14,
-  fontWeight: 500,
-  color: TEXT,
-  background: '#fff',
-  padding: '11px 20px',
-  borderRadius: 8,
-  textDecoration: 'none',
-  border: `1px solid ${BORDER}`,
-  cursor: 'pointer',
-}
-
-function FeatureCard({
-  badge, badgeColor, title, body,
-}: { badge: string; badgeColor: 'green' | 'orange'; title: string; body: string }) {
-  const colors = badgeColor === 'green'
-    ? { bg: '#dcfce7', fg: '#166534' }
-    : { bg: '#ffedd5', fg: '#9a3412' }
-  return (
-    <div style={{
-      border: `1px solid ${BORDER}`, borderRadius: 8, padding: 32,
-      background: '#fff', height: '100%',
-    }}>
-      <span style={{
-        display: 'inline-block',
-        background: colors.bg, color: colors.fg,
-        fontFamily: MONO, fontSize: 11, fontWeight: 600,
-        padding: '3px 8px', borderRadius: 4, letterSpacing: '0.05em',
-      }}>
-        {badge}
-      </span>
-      <h3 style={{
-        fontFamily: SANS, fontSize: 20, fontWeight: 600,
-        color: TEXT, letterSpacing: '-0.015em',
-        margin: '16px 0 10px',
-      }}>
-        {title}
-      </h3>
-      <p style={{
-        fontFamily: SANS, fontSize: 14, lineHeight: 1.65,
-        color: MUTED, margin: 0,
-      }}>
-        {body}
-      </p>
-    </div>
-  )
-}
-
-function ModeCard({ label, title, body }: { label: string; title: string; body: string }) {
-  return (
-    <div style={{
-      border: `1px solid ${BORDER}`, borderRadius: 8, padding: 32,
-      background: CARD_BG, height: '100%',
-    }}>
-      <div style={{
-        fontFamily: MONO, fontSize: 11, color: MUTED,
-        letterSpacing: '0.1em', textTransform: 'uppercase',
-      }}>
-        {label}
-      </div>
-      <h3 style={{
-        fontFamily: SANS, fontSize: 20, fontWeight: 600,
-        color: TEXT, letterSpacing: '-0.015em',
-        margin: '10px 0 10px',
-      }}>
-        {title}
-      </h3>
-      <p style={{
-        fontFamily: SANS, fontSize: 14, lineHeight: 1.65,
-        color: MUTED, margin: 0,
-      }}>
-        {body}
-      </p>
-    </div>
-  )
-}
-
-function Metric({ value, label, border }: { value: React.ReactNode; label: string; border?: boolean }) {
-  return (
-    <div style={{
-      padding: '32px 24px',
-      borderLeft: border ? `1px solid ${BORDER}` : undefined,
-      textAlign: 'center',
-    }}>
-      <div style={{
-        fontFamily: SANS, fontSize: 44, fontWeight: 700,
-        color: TEXT, letterSpacing: '-0.03em', lineHeight: 1,
-      }}>
-        {value}
-      </div>
-      <div style={{
-        fontFamily: MONO, fontSize: 11, color: MUTED,
-        letterSpacing: '0.1em', textTransform: 'uppercase',
-        marginTop: 10,
-      }}>
-        {label}
-      </div>
-    </div>
-  )
-}
-
-function FooterCol({
-  title, items,
-}: { title: string; items: { label: string; href: string; ext?: boolean }[] }) {
-  return (
-    <div>
-      <div style={{
-        fontFamily: SANS, fontSize: 12, fontWeight: 600,
-        color: TEXT, textTransform: 'uppercase', letterSpacing: '0.08em',
-        marginBottom: 14,
-      }}>
-        {title}
-      </div>
-      <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
-        {items.map(it => (
-          <li key={it.label} style={{ marginBottom: 10 }}>
-            {it.ext ? (
-              <a
-                href={it.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{
-                  fontFamily: SANS, fontSize: 13, color: MUTED,
-                  textDecoration: 'none',
-                }}
-              >
-                {it.label} <span style={{ fontSize: 10, opacity: 0.6 }}>↗</span>
-              </a>
-            ) : (
-              <Link
-                href={it.href}
-                style={{
-                  fontFamily: SANS, fontSize: 13, color: MUTED,
-                  textDecoration: 'none',
-                }}
-              >
-                {it.label}
-              </Link>
-            )}
-          </li>
-        ))}
-      </ul>
-    </div>
   )
 }
