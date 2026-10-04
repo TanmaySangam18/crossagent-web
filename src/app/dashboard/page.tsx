@@ -1,8 +1,58 @@
 'use client'
 import { UserButton, useUser } from '@clerk/nextjs'
-import { useState, Suspense } from 'react'
+import { useState, useEffect, Suspense } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
+
+const AGENT_COLORS: Record<string, string> = {
+  claude: '#da7756', chatgpt: '#10a37f', gemini: '#4285f4',
+  groq: '#f55036', perplexity: '#20808d', grok: '#1d9bf0',
+  mistral: '#ff7000', copilot: '#0078d4',
+}
+
+function AgentUsageChart({ userId }: { userId: string }) {
+  const [counts, setCounts] = useState<Record<string, number>>({})
+  const [loading, setLoading] = useState(true)
+  const backend = process.env.NEXT_PUBLIC_BACKEND_URL
+
+  useEffect(() => {
+    fetch(`${backend}/memory/list?userId=${userId}`)
+      .then(r => r.json())
+      .then(data => {
+        const mems: { tgt_agent: string }[] = data.memories || []
+        const c: Record<string, number> = {}
+        mems.forEach(m => { const a = (m.tgt_agent || '').toLowerCase(); c[a] = (c[a] || 0) + 1 })
+        setCounts(c)
+      })
+      .catch(() => {})
+      .finally(() => setLoading(false))
+  }, [userId, backend])
+
+  const entries = Object.entries(counts).sort((a, b) => b[1] - a[1])
+  const max = entries[0]?.[1] || 1
+
+  if (loading) return <p style={{ fontSize: 13, color: 'var(--gray-400)' }}>Loading agent usage…</p>
+  if (!entries.length) return <p style={{ fontSize: 13, color: 'var(--gray-400)' }}>No API calls yet — start chatting with agents.</p>
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      {entries.map(([agent, count]) => (
+        <div key={agent} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <span style={{ fontSize: 12, fontFamily: 'var(--font-mono)', minWidth: 80, color: 'var(--gray-600)', textTransform: 'capitalize' }}>{agent}</span>
+          <div style={{ flex: 1, height: 8, background: 'var(--gray-100)', borderRadius: 4, overflow: 'hidden' }}>
+            <div style={{
+              height: '100%', borderRadius: 4,
+              background: AGENT_COLORS[agent] || '#888',
+              width: `${(count / max) * 100}%`,
+              transition: 'width 0.6s ease',
+            }} />
+          </div>
+          <span style={{ fontSize: 12, color: 'var(--gray-500)', minWidth: 28, textAlign: 'right', fontFamily: 'var(--font-mono)' }}>{count}</span>
+        </div>
+      ))}
+    </div>
+  )
+}
 
 function UpgradeBanner() {
   const searchParams = useSearchParams()
@@ -24,6 +74,15 @@ export default function Dashboard() {
   const [question, setQuestion] = useState('')
   const [answer, setAnswer] = useState('')
   const [loading, setLoading] = useState(false)
+  const [idCopied, setIdCopied] = useState(false)
+
+  function copyId() {
+    if (!user?.id) return
+    navigator.clipboard.writeText(user.id).then(() => {
+      setIdCopied(true)
+      setTimeout(() => setIdCopied(false), 2000)
+    })
+  }
 
   async function askMemory() {
     if (!question.trim()) return
@@ -134,6 +193,18 @@ export default function Dashboard() {
             </div>
           </div>
 
+          {/* Agent usage chart */}
+          <div className="card">
+            <div className="card-header">
+              <span className="card-label">Agent usage</span>
+              <span style={{ fontSize: 11, color: 'var(--gray-400)', fontFamily: 'var(--font-mono)' }}>API calls only</span>
+            </div>
+            <div className="card-body">
+              <p className="card-desc">API calls routed through the backend, grouped by target agent. Native routing isn&apos;t counted here.</p>
+              {user?.id && <AgentUsageChart userId={user.id} />}
+            </div>
+          </div>
+
           {/* Extension setup */}
           <div className="card">
             <div className="card-header">
@@ -148,11 +219,21 @@ export default function Dashboard() {
               <p className="card-desc">
                 Open the extension popup (click the crossagent icon in Chrome toolbar) and paste your user ID below to link your account.
               </p>
-              <div className="id-row">
+              <div className="id-row" style={{ cursor: 'pointer' }} onClick={copyId} title="Click to copy">
                 <span style={{ color: 'var(--gray-400)', fontSize: 10, fontFamily: 'var(--font-mono)', textTransform: 'uppercase', letterSpacing: '0.1em', whiteSpace: 'nowrap' }}>Your ID</span>
-                <span className="id-value" style={{ fontSize: 11, wordBreak: 'break-all' }}>{user?.id || '—'}</span>
+                <span className="id-value" style={{ fontSize: 11, wordBreak: 'break-all', flex: 1 }}>{user?.id || '—'}</span>
+                <button
+                  onClick={e => { e.stopPropagation(); copyId() }}
+                  style={{ background: idCopied ? '#dcfce7' : 'var(--gray-100)', border: '1px solid var(--gray-200)', borderRadius: 6, padding: '4px 10px', fontSize: 11, fontWeight: 600, cursor: 'pointer', color: idCopied ? '#166534' : 'var(--gray-600)', flexShrink: 0, transition: 'all 0.2s' }}
+                >
+                  {idCopied ? 'Copied!' : 'Copy'}
+                </button>
               </div>
-              <p className="hint-text">Copy this into the extension → User ID field. Then enter your email for receipts.</p>
+              <p className="hint-text">
+                1. Click <strong>Copy</strong> above.<br />
+                2. Open the Crossagent extension popup (click the icon in Chrome toolbar).<br />
+                3. Paste into the <strong>User ID</strong> field and save.
+              </p>
             </div>
           </div>
 

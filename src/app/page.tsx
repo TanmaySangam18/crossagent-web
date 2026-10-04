@@ -511,26 +511,39 @@ export default function Home() {
           <p style={{ fontSize: 16, color: 'rgba(255,255,255,0.35)', marginBottom: 56, maxWidth: 360, margin: '0 auto 56px' }}>
             Install the extension. Tag any AI. Done.
           </p>
-          <SignedOut>
-            <SignInButton mode="modal">
-              <motion.button
-                whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }}
-                style={{ background: '#fff', color: '#000', padding: '16px 36px', fontSize: 16, fontWeight: 700, borderRadius: 10, border: 'none', cursor: 'pointer', letterSpacing: '-0.01em' }}
-              >
-                Start for free →
-              </motion.button>
-            </SignInButton>
-          </SignedOut>
-          <SignedIn>
-            <Link href="/dashboard">
-              <motion.span
-                whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }}
-                style={{ display: 'inline-block', background: '#fff', color: '#000', padding: '16px 36px', fontSize: 16, fontWeight: 700, borderRadius: 10, cursor: 'pointer' }}
-              >
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
+            {/* Extension download — primary CTA */}
+            <motion.a
+              href="https://chromewebstore.google.com/detail/crossagentsi/placeholder"
+              target="_blank"
+              rel="noopener noreferrer"
+              whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }}
+              style={{
+                display: 'inline-flex', alignItems: 'center', gap: 10,
+                background: '#fff', color: '#000', padding: '16px 36px',
+                fontSize: 16, fontWeight: 700, borderRadius: 10, textDecoration: 'none',
+                letterSpacing: '-0.01em',
+              }}
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
+              Add to Chrome — it&apos;s free
+            </motion.a>
+            <SignedOut>
+              <SignInButton mode="modal">
+                <motion.button
+                  whileHover={{ opacity: 0.7 }} whileTap={{ scale: 0.97 }}
+                  style={{ background: 'none', color: 'rgba(255,255,255,0.4)', border: 'none', fontSize: 14, cursor: 'pointer', textDecoration: 'underline' }}
+                >
+                  Or sign in for dashboard access →
+                </motion.button>
+              </SignInButton>
+            </SignedOut>
+            <SignedIn>
+              <Link href="/dashboard" style={{ fontSize: 14, color: 'rgba(255,255,255,0.4)', textDecoration: 'underline' }}>
                 Go to dashboard →
-              </motion.span>
-            </Link>
-          </SignedIn>
+              </Link>
+            </SignedIn>
+          </div>
         </Reveal>
       </section>
 
@@ -538,7 +551,11 @@ export default function Home() {
       <footer style={{ borderTop: '1px solid rgba(255,255,255,0.06)', padding: '32px 24px' }}>
         <div style={{ maxWidth: 1120, margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontFamily: 'var(--font-mono)', fontSize: 12, color: 'rgba(255,255,255,0.2)' }}>
           <span>crossagent.si</span>
-          <span>your agents. your memory. your protocol.</span>
+          <div style={{ display: 'flex', gap: 24 }}>
+            <Link href="/privacy" style={{ color: 'rgba(255,255,255,0.2)', textDecoration: 'none' }}>Privacy</Link>
+            <Link href="/pricing" style={{ color: 'rgba(255,255,255,0.2)', textDecoration: 'none' }}>Pricing</Link>
+            <span>your agents. your memory. your protocol.</span>
+          </div>
         </div>
       </footer>
     </main>
