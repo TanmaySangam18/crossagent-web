@@ -3,6 +3,9 @@ import { SignedIn, SignedOut, SignInButton, useUser } from '@clerk/nextjs'
 import Link from 'next/link'
 import { useState } from 'react'
 
+const ACCENT = '#2563eb'
+const MONO = '"SF Mono", "Fira Code", ui-monospace, monospace'
+
 const plans = [
   {
     name: 'Free',
@@ -131,24 +134,27 @@ function PlanButton({ plan, highlight }: { plan: typeof plans[0]; highlight: boo
 export default function Pricing() {
   return (
     <div style={{ minHeight: '100vh', background: 'var(--white)' }}>
-      <nav className="nav">
-        <div className="nav-inner">
-          <Link href="/" className="nav-logo">crossagent.si</Link>
-          <div className="nav-right">
-            <Link href="/" className="nav-link">Home</Link>
+      <nav style={{ position: 'sticky', top: 0, zIndex: 50, background: '#fff', borderBottom: '1px solid #e5e5e5' }}>
+        <div style={{ maxWidth: 1100, margin: '0 auto', padding: '14px 32px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none', color: '#0a0a0a', fontFamily: MONO, fontSize: 15, fontWeight: 500 }}>
+            <span style={{ color: ACCENT, fontSize: 16 }}>◈</span>
+            crossagent.si
+          </Link>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
+            <Link href="/" style={{ color: '#444', textDecoration: 'none', fontSize: 14 }}>Home</Link>
             <SignedOut>
               <SignInButton mode="modal">
-                <button className="nav-btn">Sign in</button>
+                <button style={{ background: '#0a0a0a', color: '#fff', padding: '8px 16px', borderRadius: 7, fontSize: 14, fontWeight: 500, border: 'none', cursor: 'pointer' }}>Sign in</button>
               </SignInButton>
             </SignedOut>
             <SignedIn>
-              <Link href="/dashboard" className="nav-btn">Dashboard</Link>
+              <Link href="/dashboard" style={{ background: '#0a0a0a', color: '#fff', padding: '8px 16px', borderRadius: 7, fontSize: 14, fontWeight: 500, textDecoration: 'none' }}>Dashboard</Link>
             </SignedIn>
           </div>
         </div>
       </nav>
 
-      <div style={{ paddingTop: 120, paddingBottom: 80, paddingLeft: 24, paddingRight: 24 }}>
+      <div style={{ paddingTop: 80, paddingBottom: 80, paddingLeft: 24, paddingRight: 24 }}>
         <div style={{ maxWidth: 900, margin: '0 auto' }}>
 
           <div style={{ textAlign: 'center', marginBottom: 64 }}>

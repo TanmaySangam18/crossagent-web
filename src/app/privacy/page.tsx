@@ -2,18 +2,32 @@ import Link from 'next/link'
 
 export const metadata = { title: 'Privacy Policy — Crossagent.si' }
 
+const BG = '#ffffff'
+const TEXT = '#0a0a0a'
+const MUTED = '#666666'
+const SUBTLE = '#444444'
+const BORDER = '#e5e5e5'
+const ACCENT = '#2563eb'
+const MONO = '"SF Mono", "Fira Code", ui-monospace, monospace'
+const SANS = '-apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Helvetica, Arial, sans-serif'
+
 export default function Privacy() {
   return (
-    <div style={{ minHeight: '100vh', background: '#09090b', color: '#f4f4f5', fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif' }}>
-      <nav style={{ borderBottom: '1px solid rgba(255,255,255,.08)', padding: '16px 24px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Link href="/" style={{ fontSize: 13, fontWeight: 700, letterSpacing: '.06em', color: '#f4f4f5', textDecoration: 'none' }}>crossagent.si</Link>
-        <Link href="/" style={{ fontSize: 13, color: 'rgba(255,255,255,.4)', textDecoration: 'none' }}>← Back</Link>
+    <div style={{ minHeight: '100vh', background: BG, color: TEXT, fontFamily: SANS }}>
+      <nav style={{ position: 'sticky', top: 0, zIndex: 50, background: BG, borderBottom: `1px solid ${BORDER}` }}>
+        <div style={{ maxWidth: 1100, margin: '0 auto', padding: '14px 32px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none', color: TEXT, fontFamily: MONO, fontSize: 15, fontWeight: 500 }}>
+            <span style={{ color: ACCENT, fontSize: 16 }}>◈</span>
+            crossagent.si
+          </Link>
+          <Link href="/" style={{ fontSize: 13, color: SUBTLE, textDecoration: 'none' }}>← Back</Link>
+        </div>
       </nav>
 
-      <main style={{ maxWidth: 680, margin: '0 auto', padding: '64px 24px 96px' }}>
-        <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: '.1em', textTransform: 'uppercase', color: 'rgba(255,255,255,.3)', marginBottom: 12 }}>Legal</p>
-        <h1 style={{ fontSize: 36, fontWeight: 800, marginBottom: 8, lineHeight: 1.2 }}>Privacy Policy</h1>
-        <p style={{ fontSize: 13, color: 'rgba(255,255,255,.35)', marginBottom: 48 }}>Last updated: October 4, 2026</p>
+      <main style={{ maxWidth: 680, margin: '0 auto', padding: '64px 32px 96px' }}>
+        <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: '.1em', textTransform: 'uppercase', color: MUTED, marginBottom: 12, fontFamily: MONO }}>Legal</p>
+        <h1 style={{ fontSize: 40, fontWeight: 700, letterSpacing: '-0.025em', marginBottom: 8, lineHeight: 1.15, color: TEXT }}>Privacy Policy</h1>
+        <p style={{ fontSize: 14, color: MUTED, marginBottom: 56 }}>Last updated: October 4, 2026</p>
 
         {[
           {
@@ -22,29 +36,19 @@ export default function Privacy() {
           },
           {
             title: 'What we collect',
-            body: `When you use the optional Railway backend (API routing, memory storage), we store:
-• Your user ID (a random string you generate or your Clerk account ID)
-• Messages routed through the API and the AI responses to those messages
-• Timestamps of interactions
-
-We do not collect: your real name, payment info (handled entirely by Stripe), browsing history outside of AI chat pages, or any data from native-routing sessions (those bypass our servers entirely).`,
+            body: `When you use the optional Railway backend (API routing, memory storage), we store:\n• Your user ID (a random string you generate or your Clerk account ID)\n• Messages routed through the API and the AI responses to those messages\n• Timestamps of interactions\n\nWe do not collect: your real name, payment info (handled entirely by Stripe), browsing history outside of AI chat pages, or any data from native-routing sessions (those bypass our servers entirely).`,
           },
           {
             title: 'Native routing — zero data collection',
             body: `When you use native routing (the default — @claude in ChatGPT, for example), your message goes directly from your browser to the target AI's website tab. No data touches our servers. The only data stored locally is your panel history in chrome.storage.local, which you can wipe at any time by pressing ✕ in the panel.`,
           },
           {
-            title: 'Memory storage',
+            title: 'Memory storage (Engram)',
             body: `With your user ID configured, the extension stores a semantic summary of each API-routed conversation in our Railway database (PostgreSQL + pgvector). These summaries are used to provide context in future conversations. You can view and delete individual memories from the Memory tab in the extension panel or from the web dashboard at crossagent.si/memories.`,
           },
           {
             title: 'Third-party services',
-            body: `We use:
-• Railway — backend hosting (messages stored in their PostgreSQL infrastructure)
-• Clerk — authentication for the web dashboard (governed by Clerk's privacy policy)
-• Stripe — payment processing (we never see your card details)
-• Groq — API-based AI responses when native routing is unavailable
-• Anthropic and Google — Claude and Gemini API responses`,
+            body: `We use:\n• Railway — backend hosting (messages stored in their PostgreSQL infrastructure)\n• Clerk — authentication for the web dashboard (governed by Clerk's privacy policy)\n• Stripe — payment processing (we never see your card details)\n• Groq — API-based AI responses when native routing is unavailable\n• Anthropic and Google — Claude and Gemini API responses`,
           },
           {
             title: 'Data retention and deletion',
@@ -55,12 +59,19 @@ We do not collect: your real name, payment info (handled entirely by Stripe), br
             body: `Questions about this policy: privacy@crossagent.si`,
           },
         ].map(({ title, body }) => (
-          <section key={title} style={{ marginBottom: 40 }}>
-            <h2 style={{ fontSize: 18, fontWeight: 700, marginBottom: 12, color: '#fff' }}>{title}</h2>
-            <p style={{ fontSize: 14, color: 'rgba(255,255,255,.55)', lineHeight: 1.8, whiteSpace: 'pre-line' }}>{body}</p>
+          <section key={title} style={{ marginBottom: 44, paddingBottom: 44, borderBottom: `1px solid ${BORDER}` }}>
+            <h2 style={{ fontSize: 18, fontWeight: 650, marginBottom: 12, color: TEXT, letterSpacing: '-0.01em' }}>{title}</h2>
+            <p style={{ fontSize: 14, color: MUTED, lineHeight: 1.8, whiteSpace: 'pre-line' }}>{body}</p>
           </section>
         ))}
       </main>
+
+      <footer style={{ borderTop: `1px solid ${BORDER}`, padding: '24px 32px', background: BG }}>
+        <div style={{ maxWidth: 1100, margin: '0 auto', display: 'flex', justifyContent: 'space-between', fontSize: 12, color: MUTED }}>
+          <div style={{ fontFamily: MONO }}>© 2026 crossagent.si</div>
+          <Link href="/" style={{ color: MUTED, textDecoration: 'none' }}>Home</Link>
+        </div>
+      </footer>
     </div>
   )
 }

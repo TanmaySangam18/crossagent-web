@@ -13,7 +13,7 @@ const ACCENT = '#2563eb'
 const MONO = '"SF Mono", "Fira Code", ui-monospace, monospace'
 const SANS = '-apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Helvetica, Arial, sans-serif'
 
-const CWS_URL = 'https://chromewebstore.google.com/detail/crossagentsi/placeholder'
+const CWS_URL = 'https://github.com/TanmaySangam18/crossagent-extension/releases/tag/v2.4.0'
 
 const AGENTS = [
   { name: 'Claude',     color: '#da7756', mention: '@claude' },
