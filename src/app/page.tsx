@@ -174,7 +174,7 @@ export default function Home() {
   const heroOpacity = useTransform(scrollYProgress, [0, 0.6], [1, 0])
 
   return (
-    <main style={{ background: '#09090b', color: '#fff', overflowX: 'hidden' }}>
+    <main style={{ background: '#141414', color: '#fff', overflowX: 'hidden' }}>
 
       {/* ── Nav ── */}
       <motion.nav
@@ -185,7 +185,7 @@ export default function Home() {
           position: 'fixed', top: 0, left: 0, right: 0, zIndex: 100,
           borderBottom: '1px solid rgba(255,255,255,0.06)',
           backdropFilter: 'blur(20px)',
-          background: 'rgba(9,9,11,0.8)',
+          background: 'rgba(20,20,20,0.8)',
         }}
       >
         <div style={{ maxWidth: 1120, margin: '0 auto', padding: '0 24px', height: 56, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -225,7 +225,7 @@ export default function Home() {
           {/* Radial fade */}
           <div style={{
             position: 'absolute', inset: 0,
-            background: 'radial-gradient(ellipse 80% 60% at 50% 50%, transparent 30%, #09090b 100%)',
+            background: 'radial-gradient(ellipse 80% 60% at 50% 50%, transparent 30%, #141414 100%)',
           }} />
         </div>
 
@@ -639,9 +639,12 @@ export default function Home() {
         <div style={{ maxWidth: 1120, margin: '0 auto' }}>
           <Reveal>
             <p style={{ fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.25)', marginBottom: 16 }}>Open source</p>
-            <h2 style={{ fontSize: 'clamp(28px, 4vw, 48px)', fontWeight: 800, letterSpacing: '-0.04em', marginBottom: 56, lineHeight: 1.1 }}>
+            <h2 style={{ fontSize: 'clamp(28px, 4vw, 48px)', fontWeight: 800, letterSpacing: '-0.04em', marginBottom: 16, lineHeight: 1.1 }}>
               Built in public.
             </h2>
+            <p style={{ fontSize: 16, color: 'rgba(255,255,255,0.35)', marginBottom: 56, lineHeight: 1.7 }}>
+              Infrastructure tools, not SaaS dashboards.
+            </p>
           </Reveal>
 
           <div
@@ -652,12 +655,12 @@ export default function Home() {
             }}
           >
             {[
-              { name: 'crossagent',     desc: 'Tag any AI from any AI. Native routing. Zero API key.' },
-              { name: 'competitor-inc', desc: '56-role autonomous AI company. Ships real software.' },
-              { name: 'blip',           desc: 'UWB-verified proximity dating. iOS/SwiftUI.' },
-              { name: 'fleetmind',      desc: 'Employee phones as a private AI inference cluster.' },
-              { name: 'plink',          desc: 'Post-payment ads. Customer pays → ad fires in 450ms.' },
-              { name: 'agent-rails',    desc: 'Accountability layer for AI agents. Apache-2.0.' },
+              { name: 'crossagent',     desc: "Tag any AI from any AI's chat. Native routing — your accounts, zero API key." },
+              { name: 'competitor-inc', desc: '56-role autonomous AI company. Validates demand, ships software, operates it. Every irreversible action needs a human.' },
+              { name: 'blip',           desc: 'UWB-verified proximity dating. Physics-confirmed meetings — not GPS-spoofable. iOS/SwiftUI.' },
+              { name: 'fleetmind',      desc: 'Employee phones as a private AI inference cluster. No new hardware. Zero cloud cost.' },
+              { name: 'plink',          desc: 'Post-payment advertising. Customer pays → webhook → OpenRTB bid → lock screen ad in 450ms.' },
+              { name: 'agent-rails',    desc: 'Accountability layer for AI agents. What did it do, and who said it could? Apache-2.0.' },
             ].map((r, i) => (
               <Reveal key={r.name} delay={i * 0.08}>
                 <motion.a
