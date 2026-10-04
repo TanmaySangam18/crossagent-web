@@ -10,29 +10,47 @@ const AGENT_COLORS: Record<string, string> = {
   mistral: '#ff7000', copilot: '#0078d4',
 }
 
-function AgentUsageChart({ userId }: { userId: string }) {
-  const [counts, setCounts] = useState<Record<string, number>>({})
+const TYPE_COLOR: Record<string, { bg: string; text: string }> = {
+  fact:       { bg: '#f0f4ff', text: '#3b5bdb' },
+  preference: { bg: '#fff0f6', text: '#c2255c' },
+  episode:    { bg: '#f0fff4', text: '#2f9e44' },
+}
+
+interface EngramMemory {
+  id: string
+  content: string
+  mem_type: string
+  src_agent: string
+  tgt_agent: string
+  created_at: string
+}
+
+function useMemories(userId: string | undefined) {
+  const [memories, setMemories] = useState<EngramMemory[]>([])
   const [loading, setLoading] = useState(true)
   const backend = process.env.NEXT_PUBLIC_BACKEND_URL
-
   useEffect(() => {
+    if (!userId) return
     fetch(`${backend}/memory/list?userId=${userId}`)
       .then(r => r.json())
-      .then(data => {
-        const mems: { tgt_agent: string }[] = data.memories || []
-        const c: Record<string, number> = {}
-        mems.forEach(m => { const a = (m.tgt_agent || '').toLowerCase(); c[a] = (c[a] || 0) + 1 })
-        setCounts(c)
-      })
+      .then(d => setMemories(d.memories || []))
       .catch(() => {})
       .finally(() => setLoading(false))
   }, [userId, backend])
+  return { memories, loading }
+}
 
+function AgentUsageChart({ memories, loading }: { memories: EngramMemory[]; loading: boolean }) {
+  const counts: Record<string, number> = {}
+  memories.forEach(m => {
+    const a = (m.tgt_agent || '').toLowerCase()
+    if (a) counts[a] = (counts[a] || 0) + 1
+  })
   const entries = Object.entries(counts).sort((a, b) => b[1] - a[1])
   const max = entries[0]?.[1] || 1
 
-  if (loading) return <p style={{ fontSize: 13, color: 'var(--gray-400)' }}>Loading agent usage…</p>
-  if (!entries.length) return <p style={{ fontSize: 13, color: 'var(--gray-400)' }}>No API calls yet — start chatting with agents.</p>
+  if (loading) return <p style={{ fontSize: 13, color: 'var(--gray-400)' }}>Loading…</p>
+  if (!entries.length) return <p style={{ fontSize: 13, color: 'var(--gray-400)' }}>No memories yet — start chatting with agents.</p>
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -54,6 +72,58 @@ function AgentUsageChart({ userId }: { userId: string }) {
   )
 }
 
+function timeAgo(ts: string) {
+  const diff = Date.now() - new Date(ts).getTime()
+  const m = Math.floor(diff / 60000)
+  if (m < 1) return 'just now'
+  if (m < 60) return `${m}m ago`
+  const h = Math.floor(m / 60)
+  if (h < 24) return `${h}h ago`
+  return `${Math.floor(h / 24)}d ago`
+}
+
+function RecentMemories({ memories, loading }: { memories: EngramMemory[]; loading: boolean }) {
+  const recent = memories.slice(0, 5)
+  if (loading) return <p style={{ fontSize: 13, color: 'var(--gray-400)' }}>Loading…</p>
+  if (!recent.length) return (
+    <p style={{ fontSize: 13, color: 'var(--gray-400)' }}>
+      No memories yet. Tag @claude or @gemini in any AI chat to create your first one.
+    </p>
+  )
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
+      {recent.map((m, i) => {
+        const color = AGENT_COLORS[m.tgt_agent?.toLowerCase()] || '#888'
+        const tc = TYPE_COLOR[m.mem_type] || TYPE_COLOR.fact
+        return (
+          <div key={m.id} style={{
+            display: 'flex', gap: 12, alignItems: 'flex-start',
+            padding: '12px 0',
+            borderBottom: i < recent.length - 1 ? '1px solid var(--gray-100)' : 'none',
+          }}>
+            <div style={{ width: 7, height: 7, borderRadius: '50%', background: color, flexShrink: 0, marginTop: 6 }} />
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 3 }}>
+                <span style={{
+                  fontSize: 10, fontWeight: 700, fontFamily: 'var(--font-mono)',
+                  textTransform: 'uppercase', letterSpacing: '0.07em',
+                  background: tc.bg, color: tc.text, padding: '1px 6px', borderRadius: 3,
+                }}>{m.mem_type}</span>
+                {m.tgt_agent && <span style={{ fontSize: 11, color: 'var(--gray-400)', fontFamily: 'var(--font-mono)' }}>@{m.tgt_agent}</span>}
+                <span style={{ fontSize: 11, color: 'var(--gray-400)', marginLeft: 'auto' }}>{timeAgo(m.created_at)}</span>
+              </div>
+              <p style={{ fontSize: 13, color: 'var(--gray-800)', lineHeight: 1.55, margin: 0,
+                overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {m.content}
+              </p>
+            </div>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
 function UpgradeBanner() {
   const searchParams = useSearchParams()
   const upgraded = searchParams.get('upgraded')
@@ -71,6 +141,7 @@ function UpgradeBanner() {
 
 export default function Dashboard() {
   const { user } = useUser()
+  const { memories, loading: memoriesLoading } = useMemories(user?.id)
   const [question, setQuestion] = useState('')
   const [answer, setAnswer] = useState('')
   const [loading, setLoading] = useState(false)
@@ -167,7 +238,7 @@ export default function Dashboard() {
           <div className="card">
             <div className="card-header">
               <span className="card-label">Ask your memory</span>
-              <span style={{ fontSize: 11, color: 'var(--gray-400)', fontFamily: 'var(--font-mono)' }}>mem0 · powered</span>
+              <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, letterSpacing: '0.08em', background: 'var(--black)', color: 'var(--white)', padding: '2px 7px', borderRadius: 4 }}>Engram</span>
             </div>
             <div className="card-body">
               <p className="card-desc">
@@ -193,15 +264,28 @@ export default function Dashboard() {
             </div>
           </div>
 
+          {/* Recent memories */}
+          <div className="card">
+            <div className="card-header">
+              <span className="card-label">Recent memories</span>
+              <Link href="/memories" style={{ fontSize: 12, color: 'var(--gray-400)', textDecoration: 'none' }}>
+                View all →
+              </Link>
+            </div>
+            <div className="card-body">
+              <RecentMemories memories={memories} loading={memoriesLoading} />
+            </div>
+          </div>
+
           {/* Agent usage chart */}
           <div className="card">
             <div className="card-header">
               <span className="card-label">Agent usage</span>
-              <span style={{ fontSize: 11, color: 'var(--gray-400)', fontFamily: 'var(--font-mono)' }}>API calls only</span>
+              <span style={{ fontSize: 11, color: 'var(--gray-400)', fontFamily: 'var(--font-mono)' }}>by memory count</span>
             </div>
             <div className="card-body">
-              <p className="card-desc">API calls routed through the backend, grouped by target agent. Native routing isn&apos;t counted here.</p>
-              {user?.id && <AgentUsageChart userId={user.id} />}
+              <p className="card-desc">Memories stored per agent, extracted from your cross-agent conversations.</p>
+              <AgentUsageChart memories={memories} loading={memoriesLoading} />
             </div>
           </div>
 
