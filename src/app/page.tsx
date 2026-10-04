@@ -403,6 +403,146 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ── Architecture diagram ── */}
+      <section style={{ padding: '120px 24px', borderTop: '1px solid rgba(255,255,255,0.06)', position: 'relative', overflow: 'hidden' }}>
+        {/* Dotted grid backdrop */}
+        <div style={{
+          position: 'absolute', inset: 0, pointerEvents: 'none',
+          backgroundImage: 'radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px)',
+          backgroundSize: '22px 22px',
+          maskImage: 'radial-gradient(ellipse 70% 60% at 50% 50%, #000 40%, transparent 100%)',
+          WebkitMaskImage: 'radial-gradient(ellipse 70% 60% at 50% 50%, #000 40%, transparent 100%)',
+        }} />
+        <div style={{ maxWidth: 1120, margin: '0 auto', position: 'relative' }}>
+          <Reveal>
+            <p style={{ fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.25)', marginBottom: 16 }}>Architecture</p>
+            <h2 style={{ fontSize: 'clamp(28px, 4vw, 48px)', fontWeight: 800, letterSpacing: '-0.04em', marginBottom: 56, lineHeight: 1.1 }}>
+              How your @mentions<br />get where they&apos;re going.
+            </h2>
+          </Reveal>
+
+          <Reveal delay={0.15}>
+            <style>{`
+              @keyframes dashFlow { to { stroke-dashoffset: -20; } }
+              .ca-flow { stroke-dasharray: 6 4; animation: dashFlow 1.2s linear infinite; }
+              .ca-flow-slow { stroke-dasharray: 6 4; animation: dashFlow 2s linear infinite; }
+              @keyframes nodeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+              .ca-node { animation: nodeIn 0.6s ease forwards; opacity: 0; }
+            `}</style>
+            <div style={{
+              border: '1px solid rgba(255,255,255,0.08)', borderRadius: 16,
+              background: 'rgba(255,255,255,0.015)',
+              padding: '32px 20px',
+              position: 'relative',
+            }}>
+              <svg viewBox="0 0 1000 720" style={{ width: '100%', height: 'auto', display: 'block' }} xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 0 L 10 5 L 0 10 z" fill="rgba(255,255,255,0.4)" />
+                  </marker>
+                  <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 0 L 10 5 L 0 10 z" fill="#4ade80" />
+                  </marker>
+                  <marker id="arrow-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 0 0 L 10 5 L 0 10 z" fill="#fb923c" />
+                  </marker>
+                </defs>
+
+                {/* ── Lines (behind nodes) ── */}
+                {/* message -> extension */}
+                <line x1="500" y1="60" x2="500" y2="110" className="ca-flow" stroke="rgba(255,255,255,0.4)" strokeWidth="1.5" markerEnd="url(#arrow)" />
+                {/* extension -> router */}
+                <line x1="500" y1="170" x2="500" y2="220" className="ca-flow" stroke="rgba(255,255,255,0.4)" strokeWidth="1.5" markerEnd="url(#arrow)" />
+                {/* router -> native */}
+                <path d="M 460 280 Q 280 310 240 350" className="ca-flow" stroke="#4ade80" strokeWidth="1.5" fill="none" markerEnd="url(#arrow-green)" />
+                {/* router -> api */}
+                <path d="M 540 280 Q 720 310 760 350" className="ca-flow" stroke="#fb923c" strokeWidth="1.5" fill="none" markerEnd="url(#arrow-orange)" />
+                {/* native -> tabs */}
+                <line x1="240" y1="410" x2="240" y2="450" className="ca-flow-slow" stroke="rgba(255,255,255,0.3)" strokeWidth="1.5" markerEnd="url(#arrow)" />
+                {/* api -> providers */}
+                <line x1="760" y1="410" x2="760" y2="450" className="ca-flow-slow" stroke="rgba(255,255,255,0.3)" strokeWidth="1.5" markerEnd="url(#arrow)" />
+                {/* tabs merge to response */}
+                <path d="M 240 580 Q 240 620 500 625" className="ca-flow-slow" stroke="rgba(255,255,255,0.3)" strokeWidth="1.5" fill="none" markerEnd="url(#arrow)" />
+                <path d="M 760 540 Q 760 620 500 625" className="ca-flow-slow" stroke="rgba(255,255,255,0.3)" strokeWidth="1.5" fill="none" markerEnd="url(#arrow)" />
+
+                {/* ── Nodes ── */}
+                {/* YOUR MESSAGE */}
+                <g className="ca-node" style={{ animationDelay: '0s' }}>
+                  <rect x="380" y="20" width="240" height="40" rx="6" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.18)" />
+                  <text x="500" y="45" textAnchor="middle" fill="rgba(255,255,255,0.85)" fontSize="11" fontFamily="var(--font-mono), monospace" letterSpacing="2">YOUR MESSAGE</text>
+                </g>
+                {/* EXTENSION */}
+                <g className="ca-node" style={{ animationDelay: '0.15s' }}>
+                  <rect x="340" y="110" width="320" height="60" rx="8" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.18)" />
+                  <circle cx="365" cy="140" r="5" fill="#da7756" />
+                  <text x="500" y="137" textAnchor="middle" fill="rgba(255,255,255,0.85)" fontSize="11" fontFamily="var(--font-mono), monospace" letterSpacing="2">@MENTION DETECTED</text>
+                  <text x="500" y="156" textAnchor="middle" fill="rgba(255,255,255,0.3)" fontSize="10" fontFamily="var(--font-mono), monospace" letterSpacing="1">chrome extension · DOM intercept</text>
+                </g>
+                {/* ROUTER */}
+                <g className="ca-node" style={{ animationDelay: '0.3s' }}>
+                  <rect x="360" y="220" width="280" height="60" rx="8" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.3)" />
+                  <circle cx="385" cy="250" r="5" fill="#fff" />
+                  <text x="500" y="247" textAnchor="middle" fill="#fff" fontSize="12" fontFamily="var(--font-mono), monospace" fontWeight="700" letterSpacing="2">CROSSAGENT ROUTER</text>
+                  <text x="500" y="266" textAnchor="middle" fill="rgba(255,255,255,0.4)" fontSize="10" fontFamily="var(--font-mono), monospace" letterSpacing="1">decides: native vs api</text>
+                </g>
+                {/* NATIVE ROUTE */}
+                <g className="ca-node" style={{ animationDelay: '0.45s' }}>
+                  <rect x="100" y="350" width="280" height="60" rx="8" fill="rgba(74,222,128,0.08)" stroke="rgba(74,222,128,0.4)" />
+                  <circle cx="125" cy="380" r="5" fill="#4ade80" />
+                  <text x="240" y="377" textAnchor="middle" fill="#4ade80" fontSize="12" fontFamily="var(--font-mono), monospace" fontWeight="700" letterSpacing="2">NATIVE ROUTE · FREE</text>
+                  <text x="240" y="396" textAnchor="middle" fill="rgba(74,222,128,0.5)" fontSize="10" fontFamily="var(--font-mono), monospace" letterSpacing="1">your logged-in tabs</text>
+                </g>
+                {/* API ROUTE */}
+                <g className="ca-node" style={{ animationDelay: '0.45s' }}>
+                  <rect x="620" y="350" width="280" height="60" rx="8" fill="rgba(251,146,60,0.08)" stroke="rgba(251,146,60,0.4)" />
+                  <circle cx="645" cy="380" r="5" fill="#fb923c" />
+                  <text x="760" y="377" textAnchor="middle" fill="#fb923c" fontSize="12" fontFamily="var(--font-mono), monospace" fontWeight="700" letterSpacing="2">API ROUTE</text>
+                  <text x="760" y="396" textAnchor="middle" fill="rgba(251,146,60,0.5)" fontSize="10" fontFamily="var(--font-mono), monospace" letterSpacing="1">railway backend · hosted</text>
+                </g>
+                {/* NATIVE tabs */}
+                <g className="ca-node" style={{ animationDelay: '0.6s' }}>
+                  <rect x="140" y="450" width="200" height="34" rx="6" fill="rgba(218,119,86,0.08)" stroke="rgba(218,119,86,0.35)" />
+                  <circle cx="160" cy="467" r="4" fill="#da7756" />
+                  <text x="240" y="471" textAnchor="middle" fill="rgba(255,255,255,0.75)" fontSize="10" fontFamily="var(--font-mono), monospace" letterSpacing="1.5">CLAUDE TAB</text>
+                </g>
+                <g className="ca-node" style={{ animationDelay: '0.7s' }}>
+                  <rect x="140" y="492" width="200" height="34" rx="6" fill="rgba(16,163,127,0.08)" stroke="rgba(16,163,127,0.35)" />
+                  <circle cx="160" cy="509" r="4" fill="#10a37f" />
+                  <text x="240" y="513" textAnchor="middle" fill="rgba(255,255,255,0.75)" fontSize="10" fontFamily="var(--font-mono), monospace" letterSpacing="1.5">CHATGPT TAB</text>
+                </g>
+                <g className="ca-node" style={{ animationDelay: '0.8s' }}>
+                  <rect x="140" y="534" width="200" height="34" rx="6" fill="rgba(66,133,244,0.08)" stroke="rgba(66,133,244,0.35)" />
+                  <circle cx="160" cy="551" r="4" fill="#4285f4" />
+                  <text x="240" y="555" textAnchor="middle" fill="rgba(255,255,255,0.75)" fontSize="10" fontFamily="var(--font-mono), monospace" letterSpacing="1.5">GEMINI TAB</text>
+                </g>
+                {/* API providers */}
+                <g className="ca-node" style={{ animationDelay: '0.6s' }}>
+                  <rect x="660" y="450" width="200" height="34" rx="6" fill="rgba(251,146,60,0.06)" stroke="rgba(251,146,60,0.3)" />
+                  <circle cx="680" cy="467" r="4" fill="#fb923c" />
+                  <text x="760" y="471" textAnchor="middle" fill="rgba(255,255,255,0.75)" fontSize="10" fontFamily="var(--font-mono), monospace" letterSpacing="1.5">GROQ API</text>
+                </g>
+                <g className="ca-node" style={{ animationDelay: '0.7s' }}>
+                  <rect x="660" y="492" width="200" height="34" rx="6" fill="rgba(218,119,86,0.08)" stroke="rgba(218,119,86,0.35)" />
+                  <circle cx="680" cy="509" r="4" fill="#da7756" />
+                  <text x="760" y="513" textAnchor="middle" fill="rgba(255,255,255,0.75)" fontSize="10" fontFamily="var(--font-mono), monospace" letterSpacing="1.5">CLAUDE API</text>
+                </g>
+                {/* RESPONSE */}
+                <g className="ca-node" style={{ animationDelay: '0.95s' }}>
+                  <rect x="380" y="625" width="240" height="40" rx="6" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.2)" />
+                  <text x="500" y="650" textAnchor="middle" fill="rgba(255,255,255,0.85)" fontSize="11" fontFamily="var(--font-mono), monospace" letterSpacing="2">RESPONSE</text>
+                </g>
+                {/* response -> panel+memory */}
+                <line x1="500" y1="665" x2="500" y2="690" className="ca-flow" stroke="rgba(255,255,255,0.4)" strokeWidth="1.5" markerEnd="url(#arrow)" />
+                <g className="ca-node" style={{ animationDelay: '1.1s' }}>
+                  <rect x="320" y="688" width="360" height="26" rx="6" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.14)" />
+                  <text x="500" y="706" textAnchor="middle" fill="rgba(255,255,255,0.6)" fontSize="10" fontFamily="var(--font-mono), monospace" letterSpacing="2">PANEL + MEMORY (indexed, cross-session)</text>
+                </g>
+              </svg>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
       {/* ── Agents grid ── */}
       <section style={{ padding: '120px 24px', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
         <div style={{ maxWidth: 1120, margin: '0 auto' }}>
@@ -491,6 +631,77 @@ export default function Home() {
               ))}
             </div>
           </motion.div>
+        </div>
+      </section>
+
+      {/* ── GitHub showcase ── */}
+      <section style={{ padding: '120px 24px', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+        <div style={{ maxWidth: 1120, margin: '0 auto' }}>
+          <Reveal>
+            <p style={{ fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.25)', marginBottom: 16 }}>Open source</p>
+            <h2 style={{ fontSize: 'clamp(28px, 4vw, 48px)', fontWeight: 800, letterSpacing: '-0.04em', marginBottom: 56, lineHeight: 1.1 }}>
+              Built in public.
+            </h2>
+          </Reveal>
+
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+              gap: 14,
+            }}
+          >
+            {[
+              { name: 'crossagent',     desc: 'Tag any AI from any AI. Native routing. Zero API key.' },
+              { name: 'competitor-inc', desc: '56-role autonomous AI company. Ships real software.' },
+              { name: 'blip',           desc: 'UWB-verified proximity dating. iOS/SwiftUI.' },
+              { name: 'fleetmind',      desc: 'Employee phones as a private AI inference cluster.' },
+              { name: 'plink',          desc: 'Post-payment ads. Customer pays → ad fires in 450ms.' },
+              { name: 'agent-rails',    desc: 'Accountability layer for AI agents. Apache-2.0.' },
+            ].map((r, i) => (
+              <Reveal key={r.name} delay={i * 0.08}>
+                <motion.a
+                  href={`https://github.com/TanmaySangam18/${r.name}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  whileHover={{
+                    y: -4,
+                    borderColor: 'rgba(255,255,255,0.3)',
+                    boxShadow: '0 0 0 1px rgba(255,255,255,0.08), 0 20px 40px -20px rgba(218,119,86,0.25)',
+                  }}
+                  transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+                  style={{
+                    display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
+                    gap: 16,
+                    border: '1px solid rgba(255,255,255,0.08)',
+                    borderRadius: 14,
+                    padding: '24px 22px',
+                    minHeight: 150,
+                    background: 'rgba(255,255,255,0.02)',
+                    textDecoration: 'none', color: 'inherit',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
+                    <span style={{
+                      fontFamily: 'var(--font-mono)', fontSize: 15, fontWeight: 700,
+                      color: '#fff', letterSpacing: '-0.01em',
+                    }}>
+                      {r.name}
+                    </span>
+                    <span style={{ fontSize: 14, color: 'rgba(255,255,255,0.3)', flexShrink: 0 }}>↗</span>
+                  </div>
+                  <p style={{ fontSize: 13.5, color: 'rgba(255,255,255,0.5)', lineHeight: 1.55, margin: 0 }}>
+                    {r.desc}
+                  </p>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: 'var(--font-mono)', fontSize: 10, color: 'rgba(255,255,255,0.25)', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
+                    <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+                    github.com/TanmaySangam18/{r.name}
+                  </div>
+                </motion.a>
+              </Reveal>
+            ))}
+          </div>
         </div>
       </section>
 
