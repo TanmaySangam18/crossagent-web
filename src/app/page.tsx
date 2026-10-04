@@ -1,7 +1,7 @@
 'use client'
 import { motion, useInView, useScroll, useTransform } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
-import { SignedIn, SignedOut, SignInButton } from '@clerk/nextjs'
+import { useAuth, SignInButton } from '@clerk/nextjs'
 import Link from 'next/link'
 
 // ─── Design tokens ────────────────────────────────────────────────────────────
@@ -707,6 +707,7 @@ function Blog() {
 
 // ─── Final CTA ────────────────────────────────────────────────────────────────
 function FinalCTA() {
+  const { isSignedIn } = useAuth()
   return (
     <section style={{ padding: '96px 32px', maxWidth: 820, margin: '0 auto', textAlign: 'center' }}>
       <Reveal>
@@ -741,12 +742,11 @@ function FinalCTA() {
       </Reveal>
       <Reveal delay={0.24}>
         <div style={{ marginTop: 20, fontSize: 13, color: MUTED }}>
-          <SignedIn>
+          {isSignedIn ? (
             <Link href="/dashboard" style={{ color: MUTED, textDecoration: 'underline' }}>
               Open your dashboard →
             </Link>
-          </SignedIn>
-          <SignedOut>
+          ) : (
             <SignInButton>
               <button
                 style={{
@@ -762,7 +762,7 @@ function FinalCTA() {
                 Sign in to the dashboard →
               </button>
             </SignInButton>
-          </SignedOut>
+          )}
         </div>
       </Reveal>
     </section>
@@ -791,18 +791,10 @@ function Footer() {
         { label: 'Terms', href: '/privacy' },
       ],
     },
-    {
-      title: 'Connect',
-      links: [
-        { label: 'Twitter/X ↗', href: 'https://twitter.com' },
-        { label: 'GitHub ↗', href: GITHUB_URL },
-        { label: 'Discord ↗', href: 'https://discord.com' },
-      ],
-    },
   ]
   return (
     <footer style={{ borderTop: `1px solid ${BORDER}`, padding: '48px 32px 32px', background: BG }}>
-      <div style={{ maxWidth: 1100, margin: '0 auto', display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr', gap: 40 }}>
+      <div style={{ maxWidth: 1100, margin: '0 auto', display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', gap: 40 }}>
         <div>
           <div
             style={{
@@ -821,7 +813,7 @@ function Footer() {
           <div style={{ fontSize: 13, color: MUTED, marginTop: 10, maxWidth: 240, lineHeight: 1.5 }}>
             Native routing between AIs. Your accounts, your browser, your memory.
           </div>
-          <div style={{ fontSize: 13, color: MUTED, marginTop: 14 }}>San Francisco</div>
+          <div style={{ fontSize: 13, color: MUTED, marginTop: 14 }}>Boston</div>
         </div>
         {cols.map((col) => (
           <div key={col.title}>
