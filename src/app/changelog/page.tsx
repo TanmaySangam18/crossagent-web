@@ -13,7 +13,7 @@ const CWS_URL = 'https://github.com/TanmaySangam18/crossagent-extension/releases
 const entries = [
   {
     version: 'v2.4.0',
-    date: 'October 2026',
+    date: 'October 5, 2026',
     label: 'Current',
     labelColor: '#137333',
     labelBg: '#e6f4ea',
@@ -183,12 +183,16 @@ export default function Changelog() {
           <p style={{ fontFamily: MONO, fontSize: 11, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase', margin: '0 0 16px' }}>
             Changelog
           </p>
-          <h1 style={{ fontSize: 48, fontWeight: 600, letterSpacing: '-0.028em', margin: '0 0 16px', lineHeight: 1.1 }}>
+          <h1 style={{ fontSize: 48, fontWeight: 700, letterSpacing: '-0.028em', margin: '0 0 16px', lineHeight: 1.1 }}>
             What&apos;s new in Crossagent.
           </h1>
-          <p style={{ fontSize: 17, color: MUTED, lineHeight: 1.6, margin: 0, maxWidth: 520 }}>
+          <p style={{ fontSize: 17, color: MUTED, lineHeight: 1.6, margin: '0 0 20px', maxWidth: 520 }}>
             Every release, from the first @mention to today. Active development, fast releases, public history.
           </p>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '6px 14px', background: '#0a0a0a', borderRadius: 999 }}>
+            <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#22c55e', display: 'inline-block' }} />
+            <span style={{ fontFamily: MONO, fontSize: 12, color: '#fff', letterSpacing: '0.04em' }}>Built in 3 days · Launched Oct 5, 2026</span>
+          </div>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
