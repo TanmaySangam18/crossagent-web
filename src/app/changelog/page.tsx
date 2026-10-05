@@ -39,7 +39,7 @@ const entries = [
   },
   {
     version: 'v2.3.2',
-    date: 'September 2026',
+    date: 'October 5, 2026',
     label: 'Patch',
     labelColor: '#92400e',
     labelBg: '#fef3c7',
@@ -58,7 +58,7 @@ const entries = [
   },
   {
     version: 'v2.3.0',
-    date: 'September 2026',
+    date: 'October 4, 2026',
     label: 'Minor',
     labelColor: ACCENT,
     labelBg: '#eff6ff',
@@ -84,7 +84,7 @@ const entries = [
   },
   {
     version: 'v2.2.0',
-    date: 'August 2026',
+    date: 'October 4, 2026',
     label: 'Minor',
     labelColor: ACCENT,
     labelBg: '#eff6ff',
@@ -111,7 +111,7 @@ const entries = [
   },
   {
     version: 'v2.1.0',
-    date: 'July 2026',
+    date: 'October 3, 2026',
     label: 'Minor',
     labelColor: ACCENT,
     labelBg: '#eff6ff',
@@ -138,7 +138,7 @@ const entries = [
   },
   {
     version: 'v1.0',
-    date: 'Early 2026',
+    date: 'October 3, 2026',
     label: 'Launch',
     labelColor: '#6b21a8',
     labelBg: '#f5f3ff',
