@@ -36,7 +36,7 @@ export default function Privacy() {
           },
           {
             title: 'What we collect',
-            body: `When you use the optional Railway backend (API routing, memory storage), we store:\n• Your user ID (a random string you generate or your Clerk account ID)\n• Messages routed through the API and the AI responses to those messages\n• Timestamps of interactions\n\nWe do not collect: your real name, payment info (handled entirely by Stripe), browsing history outside of AI chat pages, or any data from native-routing sessions (those bypass our servers entirely).`,
+            body: `When you download or install Crossagent, we log:\n• A download event (timestamp, browser user-agent) when you click the download button\n• An install event (timestamp, extension version, your random user ID) when the extension is first installed\n\nWhen you use the optional Railway backend (API routing, memory storage), we additionally store:\n• Your user ID (a random string you generate or your Clerk account ID)\n• Messages routed through the API and the AI responses to those messages\n• Timestamps of interactions\n\nWe do not collect: your real name, payment info (handled entirely by Stripe), browsing history outside of AI chat pages, or any data from native-routing sessions (those bypass our servers entirely).`,
           },
           {
             title: 'Native routing — zero data collection',

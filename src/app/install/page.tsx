@@ -9,8 +9,19 @@ const BORDER = '#e5e5e5'
 const ACCENT = '#2563eb'
 const MONO = '"SF Mono", "Fira Code", ui-monospace, monospace'
 const SANS = '-apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Helvetica, Arial, sans-serif'
+const BACKEND = 'https://pleasing-art-production-e68e.up.railway.app'
 
 const DOWNLOAD_URL = '/crossagent-v2.4.0.zip'
+
+function trackDownload() {
+  try {
+    fetch(`${BACKEND}/track/download`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userAgent: navigator.userAgent }),
+    }).catch(() => {})
+  } catch {}
+}
 
 const steps = [
   {
@@ -76,6 +87,7 @@ export default function Install() {
             A Chrome extension that lets you @mention any AI from inside any other AI. No API key. No new accounts.
           </p>
           <a href={DOWNLOAD_URL} download
+            onClick={trackDownload}
             style={{
               display: 'inline-flex', alignItems: 'center', gap: 10,
               background: TEXT, color: BG, padding: '15px 28px',

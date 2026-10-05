@@ -533,7 +533,7 @@ function Footer() {
             <div style={{ fontSize: 12, fontWeight: 600, color: TEXT, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 14 }}>Legal</div>
             {[
               { label: 'Privacy', href: '/privacy' },
-              { label: 'Terms', href: '/privacy' },
+              { label: 'Terms', href: '/terms' },
             ].map(l => (
               <div key={l.label} style={{ marginBottom: 8 }}>
                 <Link href={l.href} style={{ color: SUBTLE, textDecoration: 'none', fontSize: 13 }}>{l.label}</Link>
