@@ -8,7 +8,7 @@ const BORDER = '#e5e5e5'
 const ACCENT = '#2563eb'
 const MONO = '"SF Mono", "Fira Code", ui-monospace, monospace'
 const SANS = '-apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Helvetica, Arial, sans-serif'
-const CWS_URL = 'https://github.com/TanmaySangam18/crossagent-extension/releases/tag/v2.4.0'
+const CWS_URL = '/install'
 
 const entries = [
   {

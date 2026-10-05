@@ -14,7 +14,7 @@ const ACCENT_BG = '#eff6ff'
 const MONO = '"SF Mono", "Fira Code", ui-monospace, monospace'
 const SANS = '-apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Helvetica, Arial, sans-serif'
 
-const CWS_URL = 'https://github.com/TanmaySangam18/crossagent-extension/releases/tag/v2.4.0'
+const CWS_URL = '/install'
 
 const AGENTS = [
   { name: 'Claude',      color: '#da7756', mention: '@claude' },
@@ -56,10 +56,10 @@ function Nav() {
           <a href="https://github.com/TanmaySangam18/crossagent-extension" target="_blank" rel="noreferrer"
             style={{ color: SUBTLE, textDecoration: 'none', fontSize: 14, fontFamily: SANS }}>GitHub</a>
           <Link href="/dashboard" style={{ color: SUBTLE, textDecoration: 'none', fontSize: 14, fontFamily: SANS }}>Dashboard</Link>
-          <a href={CWS_URL} target="_blank" rel="noreferrer"
+          <Link href={CWS_URL}
             style={{ background: TEXT, color: BG, padding: '8px 18px', borderRadius: 7, fontSize: 14, fontWeight: 500, textDecoration: 'none', letterSpacing: '-0.01em' }}>
             Add to Chrome
-          </a>
+          </Link>
         </div>
       </div>
     </nav>
@@ -151,10 +151,10 @@ function Hero() {
           </Reveal>
           <Reveal delay={0.16}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginTop: 36 }}>
-              <a href={CWS_URL} target="_blank" rel="noreferrer"
+              <Link href={CWS_URL}
                 style={{ background: TEXT, color: BG, padding: '14px 24px', borderRadius: 9, fontSize: 15, fontWeight: 600, textDecoration: 'none', letterSpacing: '-0.01em' }}>
                 Add to Chrome — it&apos;s free →
-              </a>
+              </Link>
               <Link href="/dashboard" style={{ color: SUBTLE, fontSize: 14, textDecoration: 'none' }}>
                 Open dashboard ↗
               </Link>
@@ -469,10 +469,10 @@ function CTA() {
         </Reveal>
         <Reveal delay={0.14}>
           <div style={{ marginTop: 40, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
-            <a href={CWS_URL} target="_blank" rel="noreferrer"
+            <Link href={CWS_URL}
               style={{ background: TEXT, color: BG, padding: '16px 32px', borderRadius: 10, fontSize: 16, fontWeight: 600, textDecoration: 'none', letterSpacing: '-0.01em' }}>
               Add to Chrome — it&apos;s free →
-            </a>
+            </Link>
             <div style={{ fontSize: 13, color: MUTED }}>
               {isSignedIn ? (
                 <Link href="/dashboard" style={{ color: MUTED, textDecoration: 'underline' }}>Open your dashboard →</Link>
@@ -519,7 +519,7 @@ function Footer() {
           <div>
             <div style={{ fontSize: 12, fontWeight: 600, color: TEXT, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 14 }}>Product</div>
             {[
-              { label: 'Extension', href: CWS_URL, ext: true },
+              { label: 'Install', href: CWS_URL },
               { label: 'Dashboard', href: '/dashboard' },
               { label: 'Changelog', href: '/changelog' },
             ].map(l => (
