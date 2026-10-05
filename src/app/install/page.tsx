@@ -178,7 +178,7 @@ export default function Install() {
 
         <div style={{ textAlign: 'center', marginTop: 40, fontSize: 13, color: MUTED }}>
           Questions? Reach out on{' '}
-          <a href="https://x.com/crossagentsi" target="_blank" rel="noreferrer" style={{ color: TEXT, textDecoration: 'none', fontWeight: 500 }}>X @crossagentsi</a>
+          <a href="https://x.com/SangamTanmay" target="_blank" rel="noreferrer" style={{ color: TEXT, textDecoration: 'none', fontWeight: 500 }}>X @crossagentsi</a>
         </div>
       </div>
     </div>

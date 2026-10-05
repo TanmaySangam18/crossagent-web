@@ -271,7 +271,7 @@ const summary = await routeNative('claude',
           <p style={{ fontSize: 18, fontWeight: 600, color: TEXT, margin: '0 0 8px' }}>See the source.</p>
           <p style={{ fontSize: 14, color: MUTED, margin: '0 0 20px' }}>The extension is MIT licensed. Every selector, every observer, every routing decision is auditable.</p>
           <div style={{ display: 'flex', justifyContent: 'center', gap: 14 }}>
-            <a href="https://x.com/crossagentsi" target="_blank" rel="noreferrer"
+            <a href="https://x.com/SangamTanmay" target="_blank" rel="noreferrer"
               style={{ border: `1px solid ${BORDER}`, color: SUBTLE, padding: '11px 20px', borderRadius: 8, fontSize: 14, textDecoration: 'none' }}>
               Follow on X ↗
             </a>

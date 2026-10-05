@@ -263,7 +263,7 @@ export default function Changelog() {
               style={{ background: TEXT, color: BG, padding: '11px 20px', borderRadius: 8, fontSize: 14, fontWeight: 500, textDecoration: 'none' }}>
               Download v2.4.0 →
             </a>
-            <a href="https://x.com/crossagentsi" target="_blank" rel="noreferrer"
+            <a href="https://x.com/SangamTanmay" target="_blank" rel="noreferrer"
               style={{ border: `1px solid ${BORDER}`, color: SUBTLE, padding: '11px 20px', borderRadius: 8, fontSize: 14, textDecoration: 'none', background: BG }}>
               Follow updates ↗
             </a>

@@ -505,8 +505,8 @@ function Footer() {
           <div style={{ fontSize: 13, color: MUTED, marginTop: 6 }}>Boston, MA &middot; 2026</div>
           <div style={{ display: 'flex', gap: 16, marginTop: 14 }}>
             {[
-              { label: 'X / Twitter', href: 'https://x.com/crossagentsi' },
-              { label: 'X / Twitter', href: 'https://x.com/crossagentsi' },
+              { label: 'X / Twitter', href: 'https://x.com/SangamTanmay' },
+              { label: 'X / Twitter', href: 'https://x.com/SangamTanmay' },
             ].map(l => (
               <a key={l.label} href={l.href} target="_blank" rel="noreferrer"
                 style={{ fontSize: 13, color: MUTED, textDecoration: 'none' }}>{l.label} ↗</a>
