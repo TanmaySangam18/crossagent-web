@@ -53,8 +53,6 @@ function Nav() {
           crossagent.si
         </Link>
         <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-          <a href="https://github.com/TanmaySangam18/crossagent-extension" target="_blank" rel="noreferrer"
-            style={{ color: SUBTLE, textDecoration: 'none', fontSize: 14, fontFamily: SANS }}>GitHub</a>
           <Link href="/dashboard" style={{ color: SUBTLE, textDecoration: 'none', fontSize: 14, fontFamily: SANS }}>Dashboard</Link>
           <Link href={CWS_URL}
             style={{ background: TEXT, color: BG, padding: '8px 18px', borderRadius: 7, fontSize: 14, fontWeight: 500, textDecoration: 'none', letterSpacing: '-0.01em' }}>
@@ -508,7 +506,7 @@ function Footer() {
           <div style={{ display: 'flex', gap: 16, marginTop: 14 }}>
             {[
               { label: 'X / Twitter', href: 'https://x.com/crossagentsi' },
-              { label: 'GitHub', href: 'https://github.com/TanmaySangam18' },
+              { label: 'X / Twitter', href: 'https://x.com/crossagentsi' },
             ].map(l => (
               <a key={l.label} href={l.href} target="_blank" rel="noreferrer"
                 style={{ fontSize: 13, color: MUTED, textDecoration: 'none' }}>{l.label} ↗</a>
