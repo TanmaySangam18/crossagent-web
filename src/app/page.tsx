@@ -133,7 +133,7 @@ function Hero() {
           <Reveal>
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '5px 12px', border: `1px solid ${BORDER}`, borderRadius: 999, fontSize: 12, fontFamily: MONO, color: SUBTLE, marginBottom: 32 }}>
               <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#22c55e', display: 'inline-block' }} />
-              v2.4.0 — 7 AI platforms connected
+              v2.5.0 — 7 AI platforms connected
             </div>
           </Reveal>
           <Reveal delay={0.04}>
@@ -546,7 +546,7 @@ function Footer() {
       </div>
       <div style={{ maxWidth: 1100, margin: '24px auto 0', paddingTop: 20, borderTop: `1px solid ${BORDER}`, display: 'flex', justifyContent: 'space-between', fontSize: 12, color: MUTED, flexWrap: 'wrap', gap: 12 }}>
         <div>© 2026 crossagent.si</div>
-        <div style={{ fontFamily: MONO, fontSize: 11, color: '#bbb' }}>v2.4.0</div>
+        <div style={{ fontFamily: MONO, fontSize: 11, color: '#bbb' }}>v2.5.0</div>
       </div>
     </footer>
   )

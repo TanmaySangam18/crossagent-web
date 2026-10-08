@@ -120,7 +120,7 @@ export default function OriginPost() {
             Then a memory layer — Engram — so the AIs remember who you are across sessions. Not from you re-explaining. From watching your conversations and storing the important parts.
           </p>
           <p>
-            It&apos;s v2.4.0 now. Still free. Still native routing. Still no API key.
+            It&apos;s v2.5.0 now. Still free. Still native routing. Still no API key.
           </p>
 
           <h2 style={{ fontSize: 24, fontWeight: 700, color: TEXT, margin: '48px 0 16px', letterSpacing: '-0.02em' }}>

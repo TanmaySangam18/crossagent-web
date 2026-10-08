@@ -12,7 +12,7 @@ const CWS_URL = '/install'
 
 const entries = [
   {
-    version: 'v2.4.0',
+    version: 'v2.5.0',
     date: 'October 5, 2026',
     label: 'Current',
     labelColor: '#137333',
@@ -256,12 +256,12 @@ export default function Changelog() {
             Always improving.
           </div>
           <p style={{ fontSize: 15, color: MUTED, lineHeight: 1.6, margin: '0 0 24px' }}>
-            v2.4.0 is live. Follow development on GitHub, or add the extension and update automatically.
+            v2.5.0 is live. Follow development on GitHub, or add the extension and update automatically.
           </p>
           <div style={{ display: 'flex', justifyContent: 'center', gap: 16, flexWrap: 'wrap' }}>
             <a href={CWS_URL} target="_blank" rel="noreferrer"
               style={{ background: TEXT, color: BG, padding: '11px 20px', borderRadius: 8, fontSize: 14, fontWeight: 500, textDecoration: 'none' }}>
-              Download v2.4.0 →
+              Download v2.5.0 →
             </a>
             <a href="https://x.com/SangamTanmay" target="_blank" rel="noreferrer"
               style={{ border: `1px solid ${BORDER}`, color: SUBTLE, padding: '11px 20px', borderRadius: 8, fontSize: 14, textDecoration: 'none', background: BG }}>

@@ -11,7 +11,7 @@ const MONO = '"SF Mono", "Fira Code", ui-monospace, monospace'
 const SANS = '-apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Helvetica, Arial, sans-serif'
 const BACKEND = 'https://pleasing-art-production-e68e.up.railway.app'
 
-const DOWNLOAD_URL = '/crossagent-v2.4.0.zip'
+const DOWNLOAD_URL = '/crossagent-v2.5.0.zip'
 
 function trackDownload() {
   try {
@@ -78,7 +78,7 @@ export default function Install() {
         <div style={{ textAlign: 'center', marginBottom: 56 }}>
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '5px 14px', border: `1px solid ${BORDER}`, borderRadius: 999, fontSize: 12, fontFamily: MONO, color: SUBTLE, marginBottom: 28 }}>
             <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#22c55e', display: 'inline-block' }} />
-            v2.4.0 — latest
+            v2.5.0 — latest
           </div>
           <h1 style={{ fontSize: 48, fontWeight: 700, letterSpacing: '-0.03em', margin: '0 0 16px', lineHeight: 1.05 }}>
             Install Crossagent
@@ -97,7 +97,7 @@ export default function Install() {
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
               <path d="M8 1v9M4 7l4 4 4-4M2 14h12" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
             </svg>
-            Download v2.4.0 — free
+            Download v2.5.0 — free
           </a>
           <div style={{ fontSize: 13, color: MUTED, marginTop: 12, fontFamily: MONO }}>
             28 KB &nbsp;·&nbsp; Chrome only &nbsp;·&nbsp; No account needed
