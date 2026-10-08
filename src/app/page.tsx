@@ -53,6 +53,7 @@ function Nav() {
           crossagent.si
         </Link>
         <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
+          <Link href="/docs" style={{ color: SUBTLE, textDecoration: 'none', fontSize: 14, fontFamily: SANS }}>API Docs</Link>
           <Link href="/dashboard" style={{ color: SUBTLE, textDecoration: 'none', fontSize: 14, fontFamily: SANS }}>Dashboard</Link>
           <Link href={CWS_URL}
             style={{ background: TEXT, color: BG, padding: '8px 18px', borderRadius: 7, fontSize: 14, fontWeight: 500, textDecoration: 'none', letterSpacing: '-0.01em' }}>
@@ -518,6 +519,7 @@ function Footer() {
             <div style={{ fontSize: 12, fontWeight: 600, color: TEXT, textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: 14 }}>Product</div>
             {[
               { label: 'Install', href: CWS_URL },
+              { label: 'API Docs', href: '/docs' },
               { label: 'Dashboard', href: '/dashboard' },
               { label: 'Changelog', href: '/changelog' },
             ].map(l => (
