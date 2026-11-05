@@ -371,6 +371,33 @@ nav {
 .footer-links a:hover { color: var(--text-2); }
 
 /* ─── Responsive ─────────────────────────────────────────────────────────── */
+/* ─── PROBLEMS ───────────────────────────────────────────────────────────── */
+.problems-section {
+  border-top: 1px solid var(--border);
+  padding-top: 128px;
+}
+.problems-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1px;
+  margin-top: 56px;
+  background: var(--border);
+  border-radius: var(--r);
+  overflow: hidden;
+}
+.problem {
+  padding: 32px 24px 36px;
+  background: var(--bg);
+}
+.problem-num {
+  font-family: var(--mono); font-size: 10px; font-weight: 700;
+  letter-spacing: 0.08em; color: var(--text-3); margin-bottom: 20px;
+}
+.problem-title { font-size: 15px; font-weight: 600; margin-bottom: 10px; line-height: 1.35; color: var(--text); }
+.problem-body { font-size: 13px; color: var(--text-2); line-height: 1.65; }
+@media (max-width: 1100px) { .problems-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 700px) { .problems-grid { grid-template-columns: 1fr; } }
+
 @media (max-width: 860px) {
   nav { padding: 0 24px; }
   .hero-inner { grid-template-columns: 1fr; gap: 56px; padding: 72px 24px; }
@@ -456,6 +483,41 @@ nav {
       </div>
     </div>
 
+  </div>
+</section>
+
+<!-- ─── PROBLEMS ─────────────────────────────────────────────────────────── -->
+<section class="section problems-section">
+  <p class="label up">Why this exists</p>
+  <h2 class="h2 up">The AI workflow is broken.</h2>
+  <p class="sub up">Every AI is powerful. The gap is in moving between them.</p>
+
+  <div class="problems-grid">
+    <div class="problem up">
+      <div class="problem-num">01</div>
+      <div class="problem-title">You switch tabs to think</div>
+      <div class="problem-body">ChatGPT for one task, Claude for another. Every answer requires leaving your current context, pasting again, waiting again.</div>
+    </div>
+    <div class="problem up" style="transition-delay:.06s">
+      <div class="problem-num">02</div>
+      <div class="problem-title">You can't compare without the work</div>
+      <div class="problem-body">To see how three AIs answer the same question you open three tabs and paste three times. There's no shortcut. Until now.</div>
+    </div>
+    <div class="problem up" style="transition-delay:.12s">
+      <div class="problem-num">03</div>
+      <div class="problem-title">You don't know which AI is best for you</div>
+      <div class="problem-body">Different AIs excel at different tasks. To actually know, you'd have to run hundreds of comparisons. No one has time for that.</div>
+    </div>
+    <div class="problem up" style="transition-delay:.18s">
+      <div class="problem-num">04</div>
+      <div class="problem-title">Every AI starts from zero</div>
+      <div class="problem-body">You explained your project to ChatGPT last week. Claude still doesn't know. Gemini never will. You repeat yourself endlessly.</div>
+    </div>
+    <div class="problem up" style="transition-delay:.24s">
+      <div class="problem-num">05</div>
+      <div class="problem-title">Your history is scattered across 7 apps</div>
+      <div class="problem-body">Seven conversation lists. Seven memory silos. Seven places to search when you need something you said three weeks ago.</div>
+    </div>
   </div>
 </section>
 
