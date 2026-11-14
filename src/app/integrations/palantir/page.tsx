@@ -71,7 +71,7 @@ export default function PalantirIntegrationPage() {
         </Link>
         <div style={{ display: 'flex', gap: 24, alignItems: 'center' }}>
           <Link href="/docs" style={{ fontSize: 13, color: '#555', textDecoration: 'none' }}>Docs</Link>
-          <Link href="/install" style={{ fontSize: 13, color: '#fff', background: '#fff', padding: '7px 16px', borderRadius: 7, fontWeight: 700, textDecoration: 'none', color: '#000' }}>Get started free</Link>
+          <Link href="/install" style={{ fontSize: 13, background: '#fff', padding: '7px 16px', borderRadius: 7, fontWeight: 700, textDecoration: 'none', color: '#000' }}>Get started free</Link>
         </div>
       </nav>
 
