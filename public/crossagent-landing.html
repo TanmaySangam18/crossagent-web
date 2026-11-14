@@ -3,589 +3,724 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>crossagent.si — Every AI. One panel.</title>
-<meta name="description" content="Tag any AI from any AI. @claude inside ChatGPT. @all for all 6 at once. Engram memory means they already know you.">
+<title>Engram — Your cognitive fingerprint, decoded.</title>
+<meta name="description" content="Engram sits behind Claude, ChatGPT, Gemini, and 4 more. Every conversation becomes a memory. Every memory becomes a pattern. Your cognitive fingerprint, decoded.">
+<meta property="og:title" content="Engram — your cognitive fingerprint, decoded.">
+<meta property="og:description" content="Pattern intelligence across all your AI tools. Individual. Team. Defense.">
+<meta property="og:url" content="https://crossagent.si">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;font-size:16px}
-body{background:#0d0d10;color:#f4f4f5;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;overflow-x:hidden}
 :root{
+  --bg:#060608;--surface:#0d0d12;--surface2:#12121a;--surface3:#181820;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);
+  --text:#dde4f0;--muted:rgba(221,228,240,0.42);--muted2:rgba(221,228,240,0.65);
+  --green:#22c55e;--cyan:#06b6d4;--purple:#7c3aed;--purple-l:#a78bfa;
+  --blue:#3b82f6;--orange:#f97316;--red:#ef4444;--yellow:#eab308;
   --claude:#da7756;--chatgpt:#10a37f;--gemini:#4285f4;
-  --perplexity:#20808d;--grok:#1d9bf0;--mistral:#ff7000;
-  --accent:#3b82f6;--mono:'SF Mono','Fira Code',ui-monospace,monospace;
-  --ease:cubic-bezier(0.16,1,0.3,1);--ease-out:cubic-bezier(0,0,.2,1);
+  --grok:#1d9bf0;--perplexity:#20808d;--mistral:#ff7000;--copilot:#0078d4;
+  --mono:'JetBrains Mono','Fira Code','SF Mono',ui-monospace,monospace;
+  --sans:'Inter',system-ui,-apple-system,sans-serif;
+  --ease:cubic-bezier(0.16,1,0.3,1);
 }
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
 
-/* ── NAV ── */
-nav{position:fixed;top:0;left:0;right:0;z-index:200;height:58px;
+/* Global scanlines overlay */
+body::after{content:'';position:fixed;inset:0;
+  background:repeating-linear-gradient(0deg,transparent 0,transparent 2px,rgba(0,0,0,0.07) 2px,rgba(0,0,0,0.07) 3px);
+  pointer-events:none;z-index:9999;opacity:.6}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;height:52px;
   display:flex;align-items:center;justify-content:space-between;padding:0 48px;
-  background:rgba(13,13,16,0.75);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
-  border-bottom:1px solid rgba(255,255,255,0.06)}
-.nav-logo{font-family:var(--mono);font-size:15px;font-weight:700;letter-spacing:-0.02em;color:#fff;text-decoration:none}
-.nav-logo em{color:var(--accent);font-style:normal}
-.nav-cta{display:inline-flex;align-items:center;gap:8px;padding:8px 18px;border-radius:9px;
-  background:#fff;color:#000;font-size:13px;font-weight:700;text-decoration:none;
-  transition:opacity 0.15s;letter-spacing:-0.01em}
-.nav-cta:hover{opacity:0.85}
-.nav-links{display:flex;gap:28px}
-.nav-links a{font-size:13px;color:rgba(255,255,255,0.4);text-decoration:none;transition:color 0.15s}
-.nav-links a:hover{color:#fff}
+  background:rgba(6,6,8,0.92);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);font-family:var(--mono)}
+.nav-logo{font-size:14px;font-weight:700;color:var(--green);letter-spacing:-.01em}
+.nav-logo span{color:rgba(255,255,255,0.35)}
+.nav-links{display:flex;gap:24px}
+.nav-links a{font-size:12px;font-weight:500;color:var(--muted);transition:color .15s}
+.nav-links a:hover{color:var(--green)}
+.nav-links a::before{content:'$ ';color:rgba(34,197,94,0.3)}
+.nav-cta{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:6px;
+  background:var(--green);color:#000;font-size:12px;font-weight:700;font-family:var(--mono);transition:opacity .15s}
+.nav-cta:hover{opacity:.88}
 
-/* ── SECTION BASE ── */
-section{position:relative;overflow:hidden}
-.inner{max-width:1200px;margin:0 auto;padding:0 48px}
-
-/* ── HERO ── */
-#hero{min-height:100vh;display:flex;align-items:center;padding-top:58px;background:#0d0d10}
-#hero-canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0.55}
-.hero-inner{position:relative;z-index:2;max-width:1200px;margin:0 auto;padding:100px 48px;
-  display:grid;grid-template-columns:1fr 480px;gap:80px;align-items:center}
-.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:20px;
-  border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.05);
-  font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;
-  color:rgba(255,255,255,0.5);margin-bottom:28px}
-.hero-eyebrow span{width:6px;height:6px;border-radius:50%;background:#4ade80;
-  box-shadow:0 0 8px #4ade80;animation:pulse-dot 2s ease-in-out infinite}
-@keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:0.4}}
-.hero-h1{font-size:clamp(56px,8vw,100px);font-weight:800;letter-spacing:-0.045em;line-height:0.92;margin-bottom:28px}
-.hero-h1 .line2{color:rgba(255,255,255,0.28)}
-.hero-h1 .line3{background:linear-gradient(135deg,var(--claude),var(--accent),var(--chatgpt));
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-.hero-sub{font-size:18px;color:rgba(255,255,255,0.5);line-height:1.65;max-width:460px;margin-bottom:40px}
+/* HERO */
+#hero{min-height:100vh;display:flex;align-items:center;padding-top:52px;position:relative;overflow:hidden;
+  background:
+    radial-gradient(ellipse 70% 50% at 70% 60%,rgba(124,58,237,0.05) 0%,transparent 60%),
+    linear-gradient(rgba(34,197,94,0.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(34,197,94,0.025) 1px,transparent 1px),
+    var(--bg);
+  background-size:auto,60px 60px,60px 60px}
+.hero-inner{max-width:1300px;margin:0 auto;padding:80px 48px;
+  display:grid;grid-template-columns:1fr 520px;gap:72px;align-items:center;width:100%}
+.hero-eyebrow{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--green);
+  margin-bottom:24px;display:flex;align-items:center;gap:10px}
+.hero-eyebrow::before{content:'>';color:var(--green)}
+.led{width:7px;height:7px;border-radius:50%;background:var(--green);
+  box-shadow:0 0 10px var(--green);animation:led 2s ease-in-out infinite;flex-shrink:0}
+@keyframes led{0%,100%{opacity:1;box-shadow:0 0 10px var(--green)}50%{opacity:.4;box-shadow:0 0 4px var(--green)}}
+.hero-h1{font-family:var(--mono);font-size:clamp(44px,6vw,76px);font-weight:700;letter-spacing:-.04em;line-height:.95;margin-bottom:24px}
+.hero-h1 .dim{color:rgba(255,255,255,0.18)}
+.hero-h1 .accent{color:var(--purple-l)}
+.hero-sub{font-family:var(--sans);font-size:16px;line-height:1.75;color:var(--muted2);max-width:460px;margin-bottom:36px}
 .hero-sub strong{color:#fff;font-weight:600}
-.hero-ctас{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:40px}
-.btn-dl{display:inline-flex;align-items:center;gap:9px;padding:14px 24px;border-radius:12px;
-  background:#fff;color:#000;font-size:14px;font-weight:700;text-decoration:none;transition:opacity 0.15s}
-.btn-dl:hover{opacity:0.88}
-.btn-gh{display:inline-flex;align-items:center;gap:9px;padding:14px 22px;border-radius:12px;
-  background:rgba(255,255,255,0.07);color:#fff;font-size:14px;font-weight:600;text-decoration:none;
-  border:1px solid rgba(255,255,255,0.12);transition:background 0.15s}
-.btn-gh:hover{background:rgba(255,255,255,0.12)}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:36px;font-family:var(--mono)}
+.btn-primary{display:inline-flex;align-items:center;gap:7px;padding:12px 22px;border-radius:7px;
+  background:var(--green);color:#000;font-size:13px;font-weight:700;transition:opacity .15s}
+.btn-primary:hover{opacity:.88}
+.btn-ghost{display:inline-flex;align-items:center;gap:7px;padding:12px 20px;border-radius:7px;
+  background:rgba(255,255,255,0.05);color:var(--muted2);font-size:13px;font-weight:500;
+  border:1px solid var(--border2);transition:border-color .15s,color .15s}
+.btn-ghost:hover{border-color:rgba(255,255,255,.25);color:#fff}
+.btn-ghost::before{content:'> ';color:rgba(34,197,94,0.5)}
 .hero-pills{display:flex;flex-wrap:wrap;gap:7px}
-.hpill{font-family:var(--mono);font-size:12px;font-weight:700;padding:5px 11px;border-radius:7px;
-  border:1px solid;cursor:default;transition:transform 0.2s var(--ease),opacity 0.2s;
-  animation:pill-float var(--d,3s) ease-in-out infinite;animation-delay:var(--dd,0s)}
-.hpill:hover{transform:translateY(-2px) scale(1.04)}
-@keyframes pill-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.hpill{font-family:var(--mono);font-size:11px;font-weight:700;padding:4px 10px;
+  border-radius:5px;border:1px solid;cursor:default;white-space:nowrap}
 
-/* ── PANEL MOCKUP ── */
-.panel-mockup{background:#141418;border-radius:20px;border:1px solid rgba(255,255,255,0.1);
-  overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,0.6),0 32px 80px rgba(0,0,0,0.8),0 0 60px rgba(59,130,246,0.08)}
-.pm-bar{display:flex;align-items:center;justify-content:space-between;
-  padding:12px 16px;border-bottom:1px solid rgba(255,255,255,0.06)}
-.pm-brand{font-family:var(--mono);font-size:12px;font-weight:700;color:#fff}
-.pm-brand em{color:var(--accent);font-style:normal}
-.pm-tabs{display:flex;gap:2px}
-.pmtab{font-size:11px;padding:3px 10px;border-radius:5px;color:rgba(255,255,255,0.3)}
-.pmtab.on{background:rgba(255,255,255,0.1);color:#fff}
-.pm-query{display:flex;align-items:center;gap:9px;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,0.06)}
-.pm-pill{font-family:var(--mono);font-size:12px;font-weight:700;padding:3px 9px;border-radius:5px;
-  background:linear-gradient(90deg,rgba(218,119,86,0.3),rgba(16,163,127,0.2),rgba(66,133,244,0.2));color:#fff;flex-shrink:0}
-.pm-qtext{font-size:12px;color:rgba(255,255,255,0.4)}
-.pm-feed{padding:10px 12px 14px;display:flex;flex-direction:column;gap:7px}
-.rcard{border-radius:9px;border:1px solid rgba(255,255,255,0.06);border-left-width:2px;
-  padding:10px 12px;background:rgba(255,255,255,0.025);
-  opacity:0;transform:translateY(8px) scale(0.98);
-  transition:opacity 0.4s var(--ease),transform 0.4s var(--ease)}
-.rcard.in{opacity:1;transform:none}
-.ra{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;margin-bottom:4px}
-.rb{font-size:11px;color:rgba(255,255,255,0.5);line-height:1.55}
+/* TERMINAL WINDOW */
+.term{background:var(--surface2);border:1px solid var(--border2);border-radius:10px;overflow:hidden;
+  box-shadow:0 0 0 1px rgba(0,0,0,0.5),0 24px 60px rgba(0,0,0,0.7),0 0 40px rgba(124,58,237,0.06)}
+.term-bar{display:flex;align-items:center;gap:8px;padding:11px 16px;
+  border-bottom:1px solid var(--border);background:var(--surface);flex-shrink:0}
+.term-dots{display:flex;gap:5px;flex-shrink:0}
+.term-dot{width:10px;height:10px;border-radius:50%}
+.term-title{font-family:var(--mono);font-size:11px;font-weight:500;color:var(--muted);flex:1;text-align:center}
+.term-status{font-family:var(--mono);font-size:10px;color:var(--green);display:flex;align-items:center;gap:5px}
+.term-body{padding:20px 22px;font-family:var(--mono);font-size:13px;line-height:1.85;overflow:hidden}
 
-/* ── MARQUEE ── */
-#marquee{padding:20px 0;border-top:1px solid rgba(255,255,255,0.06);border-bottom:1px solid rgba(255,255,255,0.06);
-  overflow:hidden;background:#0d0d10}
-.marquee-track{display:flex;gap:32px;width:max-content;animation:scroll-left 22s linear infinite}
-@keyframes scroll-left{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
-.mtag{font-family:var(--mono);font-size:13px;font-weight:700;padding:6px 14px;border-radius:8px;
-  border:1px solid;white-space:nowrap}
+/* HERO TERM */
+#hero-term .term-body{min-height:380px;position:relative}
+.tw-line{display:block;white-space:pre-wrap;word-break:break-word}
+.tw-line.c-green{color:var(--green)}
+.tw-line.c-cyan{color:var(--cyan)}
+.tw-line.c-purple{color:var(--purple-l)}
+.tw-line.c-orange{color:var(--orange)}
+.tw-line.c-red{color:var(--red)}
+.tw-line.c-muted{color:var(--muted)}
+.tw-line.c-white{color:#fff}
+.tw-line.c-claude{color:var(--claude)}
+.tw-line.c-chatgpt{color:var(--chatgpt)}
+.tw-line.c-gemini{color:var(--gemini)}
+.tw-line.c-grok{color:var(--grok)}
+.cursor{display:inline-block;color:var(--green);animation:cursor 1.1s step-end infinite}
+@keyframes cursor{0%,100%{opacity:1}50%{opacity:0}}
 
-/* ── SECTION HEADERS ── */
-.sh-label{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:0.1em;
-  text-transform:uppercase;color:rgba(255,255,255,0.3);margin-bottom:16px}
-.sh-h2{font-size:clamp(36px,5vw,64px);font-weight:800;letter-spacing:-0.04em;line-height:1.05;margin-bottom:16px}
-.sh-sub{font-size:17px;color:rgba(255,255,255,0.45);line-height:1.65;max-width:520px}
+/* MARQUEE */
+#marquee{padding:18px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+  overflow:hidden;position:relative;background:var(--surface)}
+#marquee::before,#marquee::after{content:'';position:absolute;top:0;bottom:0;width:100px;z-index:2;pointer-events:none}
+#marquee::before{left:0;background:linear-gradient(to right,var(--surface),transparent)}
+#marquee::after{right:0;background:linear-gradient(to left,var(--surface),transparent)}
+.mq-track{display:flex;gap:24px;width:max-content;animation:mq 32s linear infinite}
+@keyframes mq{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.mq-pill{font-family:var(--mono);font-size:11px;font-weight:700;padding:5px 14px;
+  border-radius:5px;border:1px solid;white-space:nowrap}
 
-/* ── PROBLEMS ── */
-#problems{padding:120px 0;background:#0d0d10}
-.prob-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;margin-top:60px;
-  border-radius:14px;overflow:hidden;background:rgba(255,255,255,0.05)}
-.prob{padding:36px 24px;background:#0d0d10;transition:background 0.3s}
-.prob:hover{background:#111115}
-.prob-n{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:0.08em;
-  color:rgba(255,255,255,0.2);margin-bottom:20px}
-.prob-t{font-size:15px;font-weight:600;margin-bottom:10px;line-height:1.35}
-.prob-b{font-size:13px;color:rgba(255,255,255,0.4);line-height:1.65}
+/* SHARED */
+.inner{max-width:1300px;margin:0 auto;padding:0 48px}
+.section-label{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--green);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.section-label::before{content:'$';color:rgba(34,197,94,0.4)}
+.section-label.purple::before,.section-label.purple{color:var(--purple-l)}
+.section-label.orange::before,.section-label.orange{color:var(--orange)}
+.section-h2{font-family:var(--mono);font-size:clamp(28px,3.5vw,48px);font-weight:700;letter-spacing:-.04em;line-height:1.08;margin-bottom:14px}
+.section-sub{font-family:var(--sans);font-size:16px;color:var(--muted2);line-height:1.65;max-width:560px}
 
-/* ── HOW IT WORKS ── */
-#how{padding:120px 0;background:#111115}
-.how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;margin-top:60px;
-  border-radius:14px;overflow:hidden;background:rgba(255,255,255,0.05)}
-.howstep{padding:44px 36px;background:#111115;position:relative}
-.howstep::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;
-  background:linear-gradient(90deg,transparent,var(--c,var(--accent)),transparent);opacity:0;transition:opacity 0.4s}
-.howstep:hover::before{opacity:1}
-.hs-num{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:0.06em;
-  color:rgba(255,255,255,0.2);margin-bottom:24px}
-.hs-icon{width:44px;height:44px;border-radius:12px;background:var(--ic,rgba(255,255,255,0.05));
-  display:flex;align-items:center;justify-content:center;margin-bottom:20px;font-size:20px}
-.hs-title{font-size:20px;font-weight:700;margin-bottom:12px;letter-spacing:-0.02em}
-.hs-body{font-size:14px;color:rgba(255,255,255,0.45);line-height:1.7}
-.hs-code{display:inline-block;font-family:var(--mono);font-size:12px;
-  background:rgba(255,255,255,0.08);padding:2px 7px;border-radius:5px;color:#fff;margin:2px 1px}
+/* HOW IT WORKS */
+#how{padding:120px 0;background:var(--surface)}
+.how-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:60px}
+.step-term{transition:border-color .2s}
+.step-term:hover{border-color:rgba(34,197,94,0.3)}
+.step-num{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+.step-title{font-family:var(--mono);font-size:15px;font-weight:700;margin:10px 0 8px;color:#fff}
+.step-desc{font-family:var(--sans);font-size:13px;color:var(--muted2);line-height:1.65}
+.step-line{font-family:var(--mono);font-size:12px;color:var(--cyan);margin-bottom:12px}
 
-/* ── @ALL ── */
-#all{padding:120px 0;background:#0d0d10}
-.all-inner{max-width:1200px;margin:0 auto;padding:0 48px}
-.all-question{display:inline-flex;align-items:center;gap:12px;
-  padding:16px 24px;border-radius:14px;background:#111115;border:1px solid rgba(255,255,255,0.1);
-  margin-bottom:40px;animation:all-glow 3s ease-in-out infinite}
-@keyframes all-glow{0%,100%{box-shadow:0 0 0 rgba(59,130,246,0)}50%{box-shadow:0 0 32px rgba(59,130,246,0.15)}}
-.all-pill{font-family:var(--mono);font-size:13px;font-weight:800;padding:5px 12px;border-radius:7px;
-  background:linear-gradient(135deg,rgba(218,119,86,0.35),rgba(16,163,127,0.25),rgba(66,133,244,0.25));
-  color:#fff;border:1px solid rgba(255,255,255,0.15)}
-.all-qt{font-size:16px;color:rgba(255,255,255,0.6)}
-.all-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.acard{padding:22px;border-radius:14px;border:1px solid rgba(255,255,255,0.07);border-left-width:2px;
-  background:rgba(255,255,255,0.025);
-  opacity:0;transform:translateY(20px) scale(0.97);
-  transition:opacity 0.5s var(--ease),transform 0.5s var(--ease)}
-.acard.in{opacity:1;transform:none}
-.acard:hover{background:rgba(255,255,255,0.045);border-color:rgba(255,255,255,0.12)}
-.aag{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;margin-bottom:10px}
-.aab{font-size:14px;color:rgba(255,255,255,0.5);line-height:1.65}
+/* THREE LAYERS */
+#layers{padding:120px 0;background:var(--bg)}
+.layers-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:60px}
+.layer-term{transition:border-color .2s;position:relative}
+.layer-tier{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.layer-title{font-family:var(--mono);font-size:18px;font-weight:700;letter-spacing:-.03em;margin:10px 0 10px}
+.layer-desc{font-family:var(--sans);font-size:13.5px;color:var(--muted2);line-height:1.7;margin-bottom:20px}
+.layer-feats{display:flex;flex-direction:column;gap:7px}
+.lf{font-family:var(--mono);font-size:12px;color:var(--muted2);display:flex;align-items:flex-start;gap:8px}
+.lf::before{content:'●';flex-shrink:0;font-size:7px;margin-top:5px}
 
-/* ── MEMORY SECTION ── */
-#memory{padding:0;background:#0d0d10;min-height:100vh;display:flex;flex-direction:column;justify-content:center}
-.memory-top{padding:100px 48px 60px;max-width:1200px;margin:0 auto;text-align:center}
-.memory-canvas-wrap{position:relative;width:100%;height:520px;overflow:hidden}
-#mem-canvas{width:100%;height:100%;display:block}
-.mem-overlay-label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  pointer-events:none}
-.mol-center{text-align:center}
-.mol-logo{font-family:var(--mono);font-size:13px;font-weight:800;letter-spacing:0.04em;
-  color:rgba(255,255,255,0.9);margin-bottom:4px}
-.mol-sub{font-size:11px;color:rgba(255,255,255,0.3);font-family:var(--mono);letter-spacing:0.08em}
-.memory-bottom{padding:60px 48px 100px;max-width:1200px;margin:0 auto}
-.mem-types{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:860px;margin:0 auto}
-.mtype-card{padding:24px 24px 20px;border-radius:14px;border:1px solid;text-align:center}
-.mtype-card .label{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:0.08em;
-  text-transform:uppercase;margin-bottom:8px;display:block}
-.mtype-card p{font-size:13px;color:rgba(255,255,255,0.45);line-height:1.6}
-.mt-fact-c{background:rgba(16,163,127,0.06);border-color:rgba(16,163,127,0.2)}
-.mt-fact-c .label{color:#10a37f}
-.mt-pref-c{background:rgba(59,130,246,0.06);border-color:rgba(59,130,246,0.2)}
-.mt-pref-c .label{color:#3b82f6}
-.mt-ep-c{background:rgba(218,119,86,0.06);border-color:rgba(218,119,86,0.2)}
-.mt-ep-c .label{color:var(--claude)}
+/* PATTERN */
+#pattern{padding:120px 0;background:var(--surface)}
+.pattern-inner{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
+.pattern-cards{display:flex;flex-direction:column;gap:12px}
+.pcard{padding:0;opacity:0;transform:translateX(-20px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.pcard.vis{opacity:1;transform:none}
 
-/* ── IMPORT HISTORY ── */
-#import{padding:120px 0;background:#111115;border-top:1px solid rgba(255,255,255,0.06)}
-.import-inner{max-width:1200px;margin:0 auto;padding:0 48px;
-  display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
-.import-sites{display:flex;flex-direction:column;gap:8px}
-.isite{display:flex;align-items:center;gap:14px;padding:14px 18px;
-  background:#0d0d10;border-radius:12px;border:1px solid rgba(255,255,255,0.07);
-  transition:border-color 0.3s}
-.isite.active{border-color:rgba(255,255,255,0.18)}
-.idot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
-.iname{font-size:13px;font-weight:600;flex:1}
-.istatus{font-family:var(--mono);font-size:11px}
-.ibar-wrap{flex:1;margin-left:4px}
-.ibar-bg{height:3px;background:rgba(255,255,255,0.07);border-radius:2px;overflow:hidden}
-.ibar-fill{height:100%;border-radius:2px;width:0;transition:width 1.4s var(--ease)}
-.ibar-note{font-size:10px;color:rgba(255,255,255,0.3);margin-top:4px}
+/* FEATURES */
+#features{padding:120px 0;background:var(--bg)}
+.features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:60px}
+.feat-term{transition:border-color .2s}
+.feat-term:hover{border-color:rgba(34,197,94,0.25)}
+.feat-title{font-family:var(--mono);font-size:14px;font-weight:700;margin-bottom:8px;color:#fff}
+.feat-desc{font-family:var(--sans);font-size:13px;color:var(--muted2);line-height:1.65}
+.feat-badge{display:inline-flex;margin-top:12px;padding:2px 8px;border-radius:4px;
+  font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.feat-badge.green{background:rgba(34,197,94,.1);color:var(--green);border:1px solid rgba(34,197,94,.2)}
+.feat-badge.purple{background:rgba(124,58,237,.1);color:var(--purple-l);border:1px solid rgba(124,58,237,.2)}
+.feat-badge.blue{background:rgba(59,130,246,.1);color:var(--blue);border:1px solid rgba(59,130,246,.2)}
 
-/* ── PRICING ── */
-#pricing{padding:120px 0;background:#0d0d10;border-top:1px solid rgba(255,255,255,0.06)}
-.pricing-inner{max-width:1200px;margin:0 auto;padding:0 48px}
-.price-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:720px;margin-top:60px}
-.pcard{padding:40px 36px;border-radius:20px;border:1px solid rgba(255,255,255,0.08);background:#111115}
-.pcard.feat{background:linear-gradient(145deg,#161620,#1a1a28);
-  border:1px solid rgba(255,255,255,0.14);
-  box-shadow:0 0 60px rgba(59,130,246,0.08),0 0 0 1px rgba(59,130,246,0.1)}
-.ptier{font-size:12px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;
-  color:rgba(255,255,255,0.4);margin-bottom:16px}
-.pcard.feat .ptier{color:var(--accent)}
-.pamount{font-size:52px;font-weight:900;letter-spacing:-0.05em;line-height:1;margin-bottom:4px}
-.pper{font-size:13px;color:rgba(255,255,255,0.3);margin-bottom:36px}
-.pfeats{list-style:none;display:flex;flex-direction:column;gap:13px;margin-bottom:36px}
-.pfeats li{display:flex;align-items:flex-start;gap:10px;font-size:14px;color:rgba(255,255,255,0.55);line-height:1.45}
-.pfeats li::before{content:'';width:16px;height:16px;border-radius:50%;background:rgba(74,222,128,0.15);
-  border:1px solid rgba(74,222,128,0.3);flex-shrink:0;margin-top:1px;
-  display:flex;align-items:center;justify-content:center;position:relative}
-.pfeats li::after{content:'✓';position:absolute;font-size:9px;color:#4ade80;margin-left:3px;margin-top:2px}
-.pfeats{position:relative}
-.pfeat-li{display:flex;align-items:flex-start;gap:12px;font-size:14px;color:rgba(255,255,255,0.55);line-height:1.45;padding:0}
-.pfeat-check{width:18px;height:18px;border-radius:50%;background:rgba(74,222,128,0.12);
-  border:1px solid rgba(74,222,128,0.25);display:flex;align-items:center;justify-content:center;
-  flex-shrink:0;margin-top:1px;font-size:10px;color:#4ade80}
-.pcard.feat .pfeat-check{background:rgba(59,130,246,0.15);border-color:rgba(59,130,246,0.3);color:var(--accent)}
-.pfeat-list{list-style:none;display:flex;flex-direction:column;gap:14px;margin-bottom:36px}
-.pfeat-note{display:block;font-size:11px;color:rgba(255,255,255,0.25);margin-top:2px}
-.pcta{display:block;text-align:center;padding:14px;border-radius:12px;
-  font-size:14px;font-weight:700;text-decoration:none;transition:all 0.15s;letter-spacing:-0.01em}
-.pcta-free{background:rgba(255,255,255,0.08);color:#fff;border:1px solid rgba(255,255,255,0.1)}
-.pcta-free:hover{background:rgba(255,255,255,0.13)}
-.pcta-pro{background:#fff;color:#000}
-.pcta-pro:hover{opacity:0.88}
+/* QUICKSTART */
+#quickstart{padding:120px 0;background:var(--surface)}
+.qs-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:56px;align-items:start}
+pre{font-family:var(--mono);font-size:12.5px;line-height:1.75;color:#cdd6f4;white-space:pre;overflow-x:auto}
+.tk-cmd{color:#89b4fa}.tk-str{color:#a6e3a1}.tk-cmt{color:rgba(99,115,138,0.8)}.tk-key{color:#cba6f7}
 
-/* ── CTA FOOTER BAND ── */
-#cta{padding:140px 0;background:#0d0d10;text-align:center;border-top:1px solid rgba(255,255,255,0.06);
-  position:relative;overflow:hidden}
-#cta::before{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
-  width:600px;height:400px;
-  background:radial-gradient(ellipse,rgba(59,130,246,0.12) 0%,transparent 70%);
-  pointer-events:none}
-.cta-h{font-size:clamp(44px,6vw,80px);font-weight:800;letter-spacing:-0.045em;line-height:0.95;margin-bottom:24px;position:relative;z-index:1}
-.cta-h em{font-style:normal;background:linear-gradient(135deg,var(--claude),var(--accent),var(--chatgpt));
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-.cta-sub{font-size:17px;color:rgba(255,255,255,0.4);margin-bottom:40px;position:relative;z-index:1}
-.cta-btns{display:flex;gap:12px;justify-content:center;position:relative;z-index:1}
+/* PALANTIR */
+#palantir{padding:100px 0;background:var(--bg);border-top:1px solid var(--border)}
+.pal-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center}
 
-/* ── FOOTER ── */
-footer{border-top:1px solid rgba(255,255,255,0.06);padding:40px 48px;
-  display:flex;align-items:center;justify-content:space-between;max-width:1200px;margin:0 auto}
-.foot-brand{font-family:var(--mono);font-size:13px;font-weight:700}
-.foot-brand em{color:var(--accent);font-style:normal}
-.foot-links{display:flex;gap:24px}
-.foot-links a{font-size:13px;color:rgba(255,255,255,0.3);text-decoration:none;transition:color 0.15s}
-.foot-links a:hover{color:rgba(255,255,255,0.7)}
+/* CTA */
+#cta{padding:140px 0;text-align:center;background:var(--surface);border-top:1px solid var(--border);position:relative;overflow:hidden}
+.cta-glow{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:600px;height:300px;border-radius:50%;
+  background:radial-gradient(ellipse,rgba(34,197,94,0.07) 0%,transparent 70%);pointer-events:none}
+#cta .section-h2{margin:0 auto 14px;max-width:600px}
+#cta .section-sub{margin:0 auto 36px}
 
-/* ── SCROLL REVEAL ── */
-.reveal{opacity:0;transform:translateY(28px);transition:opacity 0.7s var(--ease),transform 0.7s var(--ease)}
-.reveal.in{opacity:1;transform:none}
-.reveal-left{opacity:0;transform:translateX(-28px);transition:opacity 0.7s var(--ease),transform 0.7s var(--ease)}
-.reveal-left.in{opacity:1;transform:none}
-.reveal-scale{opacity:0;transform:scale(0.94);transition:opacity 0.6s var(--ease),transform 0.6s var(--ease)}
-.reveal-scale.in{opacity:1;transform:none}
+/* FOOTER */
+footer{background:var(--bg);border-top:1px solid var(--border);padding:48px 0 32px}
+.footer-inner{max-width:1300px;margin:0 auto;padding:0 48px;display:flex;flex-direction:column;gap:32px}
+.footer-top{display:flex;align-items:flex-start;justify-content:space-between;gap:40px}
+.footer-brand{max-width:280px}
+.footer-logo{font-family:var(--mono);font-size:15px;font-weight:700;color:var(--green);margin-bottom:10px}
+.footer-logo span{color:var(--muted)}
+.footer-tagline{font-family:var(--sans);font-size:13px;color:var(--muted);line-height:1.6}
+.footer-links{display:flex;gap:60px}
+.footer-col h4{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:16px}
+.footer-col a{display:block;font-family:var(--sans);font-size:13.5px;color:var(--muted2);margin-bottom:10px;transition:color .15s}
+.footer-col a:hover{color:var(--green)}
+.footer-bottom{display:flex;align-items:center;justify-content:space-between;
+  padding-top:24px;border-top:1px solid var(--border);font-family:var(--mono);font-size:11px;color:var(--muted)}
 
-/* ── RESPONSIVE ── */
-@media(max-width:900px){
-  .hero-inner{grid-template-columns:1fr;gap:60px;padding:80px 24px}
-  .all-grid{grid-template-columns:1fr 1fr}
-  .prob-grid{grid-template-columns:repeat(2,1fr)}
-  .how-grid{grid-template-columns:1fr}
-  .import-inner{grid-template-columns:1fr;gap:48px}
-  .price-grid{grid-template-columns:1fr;max-width:420px}
-  .mem-types{grid-template-columns:1fr}
+/* REVEAL */
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.reveal.visible{opacity:1;transform:none}
+
+/* RESPONSIVE */
+@media(max-width:1024px){
+  .hero-inner{grid-template-columns:1fr}
+  #hero-term{display:none}
+  .features-grid,.layers-grid,.how-steps{grid-template-columns:1fr 1fr}
+  .qs-grid,.pattern-inner,.pal-grid{grid-template-columns:1fr}
+}
+@media(max-width:768px){
   nav{padding:0 20px}
   .nav-links{display:none}
-  .inner{padding:0 24px}
-  #cta{padding:100px 24px}
-  footer{flex-direction:column;gap:20px;text-align:center}
-}
-@media(max-width:600px){
-  .all-grid{grid-template-columns:1fr}
-  .prob-grid{grid-template-columns:1fr}
-  .hero-h1{font-size:clamp(44px,13vw,70px)}
+  .inner,.footer-inner{padding:0 20px}
+  .hero-inner{padding:40px 20px}
+  .features-grid,.how-steps,.layers-grid{grid-template-columns:1fr}
+  .footer-top{flex-direction:column}
+  .footer-links{flex-wrap:wrap;gap:28px}
+  #how,#features,#layers,#pattern,#quickstart,#cta,#palantir{padding:80px 0}
 }
 </style>
 </head>
 <body>
 
 <!-- NAV -->
-<nav>
-  <a href="/" class="nav-logo">crossagent<em>.si</em></a>
+<nav id="nav">
+  <a href="/" class="nav-logo">crossagent<span>.si</span></a>
   <div class="nav-links">
-    <a href="#how">How it works</a>
-    <a href="#memory">Memory</a>
-    <a href="#pricing">Pricing</a>
+    <a href="#layers">layers</a>
+    <a href="#pattern">pattern</a>
+    <a href="#features">features</a>
+    <a href="/docs">docs</a>
   </div>
-  <a href="https://github.com/TanmaySangam18/crossagent-extension/releases/latest/download/crossagent-extension.zip" class="nav-cta">
-    <svg width="13" height="13" viewBox="0 0 48 48" fill="none"><path d="M43.6 20H24v8h11.3c-1.1 2.9-3.2 5.3-5.9 6.9l9.4 7.3C44.1 37.6 46 31.3 46 24c0-1.4-.1-2.7-.4-4z" fill="#4285f4"/><path d="M24 46c5.9 0 10.9-2 14.5-5.3l-9.4-7.3c-1.6 1.1-3.7 1.6-5.1 1.6-4.9 0-9.1-3.3-10.6-7.8H3.7v7.5C7.3 41.5 15.1 46 24 46z" fill="#34a853"/><path d="M13.4 27.2a12.5 12.5 0 010-6.4V13.3H3.7A22 22 0 002 24c0 3.6.9 7 2.4 10l-.7.5 7.7 6 .6-.3z" fill="#fbbc05"/><path d="M24 9.5c3.3 0 6.3 1.1 8.6 3.3l6.4-6.4C34.9 2.9 29.9.5 24 .5 15.1.5 7.3 5 3.7 12l9.7 7.5c1.5-4.5 5.7-10 10.6-10z" fill="#ea4335"/></svg>
-    Add to Chrome — Free
-  </a>
+  <a href="/install" class="nav-cta">start free →</a>
 </nav>
 
 <!-- HERO -->
 <section id="hero">
-  <canvas id="hero-canvas"></canvas>
   <div class="hero-inner">
     <div>
-      <div class="hero-eyebrow"><span></span>Chrome Extension — Live Now</div>
+      <div class="hero-eyebrow">
+        <span class="led"></span>
+        engram · v2.7 · pattern engine active
+      </div>
       <h1 class="hero-h1">
-        <span class="line1">Tag any AI</span><br>
-        <span class="line2">from any AI.</span><br>
-        <span class="line3">Instantly.</span>
+        Every AI<br>
+        <span class="dim">sees a slice.</span><br>
+        <span class="accent">Engram</span><br>
+        <span class="dim">sees the pattern.</span>
       </h1>
       <p class="hero-sub">
-        Type <strong>@claude</strong> inside ChatGPT. Claude replies in a floating panel — no tab switch, no copy-paste. Type <strong>@all</strong> and all 6 answer at once. <strong>Engram memory</strong> means they already know who you are.
+        You use Claude, ChatGPT, Gemini, and four more every day.
+        Each one knows a fragment of you.
+        <strong>Engram is the layer underneath all of them</strong> — it sees everything, finds the pattern, and tells every AI what you're actually about before you even ask.
       </p>
-      <div class="hero-ctас" style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:36px;">
-        <a href="https://github.com/TanmaySangam18/crossagent-extension/releases/latest/download/crossagent-extension.zip" class="btn-dl">
-          <svg width="14" height="14" viewBox="0 0 48 48" fill="none"><path d="M43.6 20H24v8h11.3c-1.1 2.9-3.2 5.3-5.9 6.9l9.4 7.3C44.1 37.6 46 31.3 46 24c0-1.4-.1-2.7-.4-4z" fill="#4285f4"/><path d="M24 46c5.9 0 10.9-2 14.5-5.3l-9.4-7.3c-1.6 1.1-3.7 1.6-5.1 1.6-4.9 0-9.1-3.3-10.6-7.8H3.7v7.5C7.3 41.5 15.1 46 24 46z" fill="#34a853"/><path d="M13.4 27.2a12.5 12.5 0 010-6.4V13.3H3.7A22 22 0 002 24c0 3.6.9 7 2.4 10l-.7.5 7.7 6 .6-.3z" fill="#fbbc05"/><path d="M24 9.5c3.3 0 6.3 1.1 8.6 3.3l6.4-6.4C34.9 2.9 29.9.5 24 .5 15.1.5 7.3 5 3.7 12l9.7 7.5c1.5-4.5 5.7-10 10.6-10z" fill="#ea4335"/></svg>
-          Add to Chrome — Free
-        </a>
-        <a href="https://github.com/TanmaySangam18/crossagent-extension" target="_blank" class="btn-gh">
-          <svg width="13" height="13" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
-          GitHub
-        </a>
+      <div class="hero-actions">
+        <a href="/install" class="btn-primary">$ start free — 60s</a>
+        <a href="/docs" class="btn-ghost">read the docs</a>
       </div>
       <div class="hero-pills">
-        <span class="hpill" style="color:var(--claude);border-color:rgba(218,119,86,.3);background:rgba(218,119,86,.08);--d:3.1s;--dd:0s">@claude</span>
-        <span class="hpill" style="color:var(--chatgpt);border-color:rgba(16,163,127,.3);background:rgba(16,163,127,.08);--d:3.4s;--dd:.3s">@chatgpt</span>
-        <span class="hpill" style="color:var(--gemini);border-color:rgba(66,133,244,.3);background:rgba(66,133,244,.08);--d:3.0s;--dd:.6s">@gemini</span>
-        <span class="hpill" style="color:var(--perplexity);border-color:rgba(32,128,141,.3);background:rgba(32,128,141,.08);--d:3.3s;--dd:.2s">@perplexity</span>
-        <span class="hpill" style="color:var(--grok);border-color:rgba(29,155,240,.3);background:rgba(29,155,240,.08);--d:3.6s;--dd:.5s">@grok</span>
-        <span class="hpill" style="color:var(--mistral);border-color:rgba(255,112,0,.3);background:rgba(255,112,0,.08);--d:3.2s;--dd:.4s">@mistral</span>
-        <span class="hpill" style="color:#fff;border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.07);--d:3.5s;--dd:.1s">@all</span>
+        <span class="hpill" style="color:var(--claude);border-color:rgba(218,119,86,.25);background:rgba(218,119,86,.06)">Claude</span>
+        <span class="hpill" style="color:var(--chatgpt);border-color:rgba(16,163,127,.25);background:rgba(16,163,127,.06)">ChatGPT</span>
+        <span class="hpill" style="color:var(--gemini);border-color:rgba(66,133,244,.25);background:rgba(66,133,244,.06)">Gemini</span>
+        <span class="hpill" style="color:var(--grok);border-color:rgba(29,155,240,.25);background:rgba(29,155,240,.06)">Grok</span>
+        <span class="hpill" style="color:var(--perplexity);border-color:rgba(32,128,141,.25);background:rgba(32,128,141,.06)">Perplexity</span>
+        <span class="hpill" style="color:var(--mistral);border-color:rgba(255,112,0,.25);background:rgba(255,112,0,.06)">Mistral</span>
+        <span class="hpill" style="color:var(--copilot);border-color:rgba(0,120,212,.25);background:rgba(0,120,212,.06)">Copilot</span>
       </div>
     </div>
 
-    <!-- Panel mockup -->
-    <div class="reveal-scale" style="transition-delay:.2s">
-      <div class="panel-mockup">
-        <div class="pm-bar">
-          <div class="pm-brand">crossagent<em>.si</em></div>
-          <div class="pm-tabs">
-            <span class="pmtab on">Chat</span>
-            <span class="pmtab">Memory</span>
-            <span class="pmtab">Roles</span>
-          </div>
+    <!-- HERO TERMINAL -->
+    <div id="hero-term" class="term">
+      <div class="term-bar">
+        <div class="term-dots">
+          <div class="term-dot" style="background:#ff5f57"></div>
+          <div class="term-dot" style="background:#febc2e"></div>
+          <div class="term-dot" style="background:#28c840"></div>
         </div>
-        <div class="pm-query">
-          <span class="pm-pill">@all</span>
-          <span class="pm-qtext">best way to learn Swift in 2025?</span>
-        </div>
-        <div class="pm-feed" id="panelFeed">
-          <div class="rcard" style="border-left-color:var(--claude)"><div class="ra" style="color:var(--claude)">Claude</div><div class="rb">Start with Swift Playgrounds. Build a real project immediately — reading without shipping never sticks.</div></div>
-          <div class="rcard" style="border-left-color:var(--chatgpt)"><div class="ra" style="color:var(--chatgpt)">ChatGPT</div><div class="rb">100 Days of SwiftUI by Paul Hudson — free, project-based, covers basics to App Store.</div></div>
-          <div class="rcard" style="border-left-color:var(--gemini)"><div class="ra" style="color:var(--gemini)">Gemini</div><div class="rb">Learn SwiftUI first, skip UIKit. The language clicked when I started shipping one small app per week.</div></div>
-          <div class="rcard" style="border-left-color:var(--perplexity)"><div class="ra" style="color:var(--perplexity)">Perplexity</div><div class="rb">Apple's WWDC sessions are underrated — taught by the engineers who built each framework.</div></div>
-          <div class="rcard" style="border-left-color:var(--grok)"><div class="ra" style="color:var(--grok)">Grok</div><div class="rb">Build something you actually want. Theory without a real target rarely sticks.</div></div>
-          <div class="rcard" style="border-left-color:var(--mistral)"><div class="ra" style="color:var(--mistral)">Mistral</div><div class="rb">Hacking with Swift + official Swift docs — both free, dramatically improved.</div></div>
-        </div>
+        <div class="term-title">engram · pattern signal</div>
+        <div class="term-status"><span class="led"></span>live</div>
       </div>
+      <div class="term-body" id="tw-output"></div>
     </div>
   </div>
 </section>
 
 <!-- MARQUEE -->
-<div id="marquee">
-  <div class="marquee-track" id="marqueeTrack"></div>
-</div>
-
-<!-- PROBLEMS -->
-<section id="problems">
-  <div class="inner">
-    <p class="sh-label reveal">Why this exists</p>
-    <h2 class="sh-h2 reveal" style="transition-delay:.08s">The AI workflow<br>is broken.</h2>
-    <p class="sh-sub reveal" style="transition-delay:.16s">Every AI is powerful. The gap is in moving between them.</p>
-    <div class="prob-grid" style="margin-top:60px;">
-      <div class="prob reveal" style="transition-delay:.0s">
-        <div class="prob-n">01</div>
-        <div class="prob-t">You switch tabs to think</div>
-        <div class="prob-b">ChatGPT for one task, Claude for another. Every answer requires leaving your context, pasting again, waiting again.</div>
-      </div>
-      <div class="prob reveal" style="transition-delay:.06s">
-        <div class="prob-n">02</div>
-        <div class="prob-t">You can't compare without the work</div>
-        <div class="prob-b">To see how three AIs answer the same question you open three tabs and paste three times. No shortcut exists. Until now.</div>
-      </div>
-      <div class="prob reveal" style="transition-delay:.12s">
-        <div class="prob-n">03</div>
-        <div class="prob-t">You don't know which AI is best for you</div>
-        <div class="prob-b">Different AIs excel at different tasks. To actually know, you'd have to run hundreds of comparisons. No one has time.</div>
-      </div>
-      <div class="prob reveal" style="transition-delay:.18s">
-        <div class="prob-n">04</div>
-        <div class="prob-t">Every AI starts from zero</div>
-        <div class="prob-b">You explained your project to ChatGPT last week. Claude still doesn't know. Gemini never will. You repeat yourself endlessly.</div>
-      </div>
-      <div class="prob reveal" style="transition-delay:.24s">
-        <div class="prob-n">05</div>
-        <div class="prob-t">Your history is scattered across 7 apps</div>
-        <div class="prob-b">Seven conversation lists. Seven silos. Seven places to search when you need something you said three weeks ago.</div>
-      </div>
-    </div>
+<section id="marquee">
+  <div class="mq-track" id="mq">
+    <span class="mq-pill" style="color:var(--claude);border-color:rgba(218,119,86,.2)">$ claude --connected</span>
+    <span class="mq-pill" style="color:var(--chatgpt);border-color:rgba(16,163,127,.2)">$ chatgpt --connected</span>
+    <span class="mq-pill" style="color:var(--gemini);border-color:rgba(66,133,244,.2)">$ gemini --connected</span>
+    <span class="mq-pill" style="color:var(--grok);border-color:rgba(29,155,240,.2)">$ grok --connected</span>
+    <span class="mq-pill" style="color:var(--perplexity);border-color:rgba(32,128,141,.2)">$ perplexity --connected</span>
+    <span class="mq-pill" style="color:var(--mistral);border-color:rgba(255,112,0,.2)">$ mistral --connected</span>
+    <span class="mq-pill" style="color:var(--copilot);border-color:rgba(0,120,212,.2)">$ copilot --connected</span>
+    <span class="mq-pill" style="color:var(--purple-l);border-color:rgba(124,58,237,.25)">pattern engine · active</span>
+    <span class="mq-pill" style="color:var(--cyan);border-color:rgba(6,182,212,.2)">cognitive fingerprint · building</span>
+    <span class="mq-pill" style="color:var(--muted);border-color:var(--border)">anomaly detection · on</span>
+    <span class="mq-pill" style="color:var(--muted);border-color:var(--border)">velocity tracking · on</span>
+    <span class="mq-pill" style="color:var(--muted);border-color:var(--border)">MCP server · active</span>
+    <span class="mq-pill" style="color:var(--claude);border-color:rgba(218,119,86,.2)">$ claude --connected</span>
+    <span class="mq-pill" style="color:var(--chatgpt);border-color:rgba(16,163,127,.2)">$ chatgpt --connected</span>
+    <span class="mq-pill" style="color:var(--gemini);border-color:rgba(66,133,244,.2)">$ gemini --connected</span>
+    <span class="mq-pill" style="color:var(--grok);border-color:rgba(29,155,240,.2)">$ grok --connected</span>
+    <span class="mq-pill" style="color:var(--perplexity);border-color:rgba(32,128,141,.2)">$ perplexity --connected</span>
+    <span class="mq-pill" style="color:var(--mistral);border-color:rgba(255,112,0,.2)">$ mistral --connected</span>
+    <span class="mq-pill" style="color:var(--copilot);border-color:rgba(0,120,212,.2)">$ copilot --connected</span>
+    <span class="mq-pill" style="color:var(--purple-l);border-color:rgba(124,58,237,.25)">pattern engine · active</span>
+    <span class="mq-pill" style="color:var(--cyan);border-color:rgba(6,182,212,.2)">cognitive fingerprint · building</span>
+    <span class="mq-pill" style="color:var(--muted);border-color:var(--border)">anomaly detection · on</span>
+    <span class="mq-pill" style="color:var(--muted);border-color:var(--border)">velocity tracking · on</span>
+    <span class="mq-pill" style="color:var(--muted);border-color:var(--border)">MCP server · active</span>
   </div>
 </section>
 
 <!-- HOW IT WORKS -->
 <section id="how">
-  <div class="inner" style="padding-top:120px;padding-bottom:120px;">
-    <p class="sh-label reveal">How it works</p>
-    <h2 class="sh-h2 reveal" style="transition-delay:.08s">Zero setup.<br>Works immediately.</h2>
-    <p class="sh-sub reveal" style="transition-delay:.16s">Install, open any AI site, start typing. No new accounts. No configuration needed.</p>
+  <div class="inner">
+    <div class="section-label">how it works</div>
+    <h2 class="section-h2">From conversation<br>to pattern signal</h2>
+    <div class="how-steps reveal">
 
-    <div class="how-grid">
-      <div class="howstep reveal" style="--c:var(--claude);transition-delay:.0s">
-        <div class="hs-num">Step 01</div>
-        <div class="hs-icon" style="--ic:rgba(218,119,86,0.1)">
-          <svg width="22" height="22" fill="none" stroke="var(--claude)" stroke-width="1.8" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      <div class="term step-term">
+        <div class="term-bar">
+          <div class="term-dots"><div class="term-dot" style="background:#ff5f57"></div><div class="term-dot" style="background:#febc2e"></div><div class="term-dot" style="background:#28c840"></div></div>
+          <div class="term-title">step 01</div>
         </div>
-        <div class="hs-title">Type @agent in any chat</div>
-        <div class="hs-body">In ChatGPT, Claude, Gemini or any of the 6 supported platforms, type <span class="hs-code">@claude</span>, <span class="hs-code">@gemini</span>, or <span class="hs-code">@all</span> before your message. Press Enter like normal.</div>
-      </div>
-      <div class="howstep reveal" style="--c:var(--chatgpt);transition-delay:.1s">
-        <div class="hs-num">Step 02</div>
-        <div class="hs-icon" style="--ic:rgba(16,163,127,0.1)">
-          <svg width="22" height="22" fill="none" stroke="var(--chatgpt)" stroke-width="1.8" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        <div class="term-body">
+          <div class="step-line">$ engram --capture</div>
+          <div class="step-line" style="color:var(--cyan);font-size:11px;margin-bottom:14px">> intercepting AI session · source: Claude</div>
+          <div class="step-title">Chat normally</div>
+          <div class="step-desc">The extension runs silently behind Claude, ChatGPT, Gemini, and four more. No prompt changes. No extra steps. Just talk to your AIs like you always do.</div>
         </div>
-        <div class="hs-title">The answer appears instantly</div>
-        <div class="hs-body">The target AI replies in a floating panel. No tab switch. No copy-paste. Direct API call from your browser — your keys, your cost, full control.</div>
       </div>
-      <div class="howstep reveal" style="--c:var(--gemini);transition-delay:.2s">
-        <div class="hs-num">Step 03</div>
-        <div class="hs-icon" style="--ic:rgba(66,133,244,0.1)">
-          <svg width="22" height="22" fill="none" stroke="var(--gemini)" stroke-width="1.8" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+
+      <div class="term step-term">
+        <div class="term-bar">
+          <div class="term-dots"><div class="term-dot" style="background:#ff5f57"></div><div class="term-dot" style="background:#febc2e"></div><div class="term-dot" style="background:#28c840"></div></div>
+          <div class="term-title">step 02</div>
         </div>
-        <div class="hs-title">Engram remembers everything</div>
-        <div class="hs-body">Every exchange builds your memory graph. Facts, preferences, episodes — extracted automatically and shared across all 6 AIs. You never repeat yourself again.</div>
+        <div class="term-body">
+          <div class="step-line">$ engram --extract</div>
+          <div class="step-line" style="color:var(--cyan);font-size:11px;margin-bottom:14px">> extracted 3 facts · stored in vector db</div>
+          <div class="step-title">Engram extracts facts</div>
+          <div class="step-desc">After every response, Engram pulls out 1–4 user-specific facts. Auto-categorized. Deduplicated. Stored in a vector database across all your AI sessions.</div>
+        </div>
       </div>
+
+      <div class="term step-term">
+        <div class="term-bar">
+          <div class="term-dots"><div class="term-dot" style="background:#ff5f57"></div><div class="term-dot" style="background:#febc2e"></div><div class="term-dot" style="background:#28c840"></div></div>
+          <div class="term-title">step 03</div>
+        </div>
+        <div class="term-body">
+          <div class="step-line">$ engram --cluster</div>
+          <div class="step-line" style="color:var(--cyan);font-size:11px;margin-bottom:14px">> 4 clusters · dominant: accelerating</div>
+          <div class="step-title">Pattern emerges</div>
+          <div class="step-desc">As memories accumulate, the pattern engine finds your clusters, tracks velocity, detects anomalies, and builds your cognitive fingerprint — things no single AI could ever see.</div>
+        </div>
+      </div>
+
+      <div class="term step-term">
+        <div class="term-bar">
+          <div class="term-dots"><div class="term-dot" style="background:#ff5f57"></div><div class="term-dot" style="background:#febc2e"></div><div class="term-dot" style="background:#28c840"></div></div>
+          <div class="term-title">step 04</div>
+        </div>
+        <div class="term-body">
+          <div class="step-line">$ engram --signal</div>
+          <div class="step-line" style="color:var(--cyan);font-size:11px;margin-bottom:14px">> pattern injected · Claude ready</div>
+          <div class="step-title">Every AI gets smarter</div>
+          <div class="step-desc">Via MCP, the pattern signal reaches Claude Desktop before you type. It already knows your dominant cluster, your trajectory, and your prediction.</div>
+        </div>
+      </div>
+
     </div>
   </div>
 </section>
 
-<!-- @ALL -->
-<section id="all">
-  <div class="all-inner">
-    <p class="sh-label reveal">The @all command</p>
-    <h2 class="sh-h2 reveal" style="transition-delay:.08s">Six answers.<br>One question.</h2>
-    <p class="sh-sub reveal" style="transition-delay:.16s;margin-bottom:48px;">Ask every AI simultaneously. Each responds in their voice, in their color. The best tool for every answer — without picking upfront.</p>
+<!-- THREE LAYERS -->
+<section id="layers">
+  <div class="inner">
+    <div class="section-label">who it's for</div>
+    <h2 class="section-h2">One product.<br>Three scales.</h2>
+    <p class="section-sub">The same pattern engine — from a person to a team to a government unit.</p>
+    <div class="layers-grid reveal">
 
-    <div class="all-question reveal" style="transition-delay:.24s">
-      <span class="all-pill">@all</span>
-      <span class="all-qt">What is the best programming language to learn right now?</span>
-    </div>
-
-    <div class="all-grid" id="allGrid">
-      <div class="acard" style="border-left-color:var(--claude)"><div class="aag" style="color:var(--claude)">Claude</div><div class="aab">Python for breadth, TypeScript for employment, Rust for depth. If only one — Python. Its AI/ML ecosystem makes it unavoidable.</div></div>
-      <div class="acard" style="border-left-color:var(--chatgpt)"><div class="aag" style="color:var(--chatgpt)">ChatGPT</div><div class="aab">TypeScript. It's JavaScript with guardrails, runs everywhere, and the job market rewards it generously.</div></div>
-      <div class="acard" style="border-left-color:var(--gemini)"><div class="aag" style="color:var(--gemini)">Gemini</div><div class="aab">Python dominates AI tooling and has the gentlest on-ramp. If you're serious about machine learning, it's not optional.</div></div>
-      <div class="acard" style="border-left-color:var(--perplexity)"><div class="aag" style="color:var(--perplexity)">Perplexity</div><div class="aab">Go is underrated for systems work. TypeScript otherwise — best tooling story of any language right now.</div></div>
-      <div class="acard" style="border-left-color:var(--grok)"><div class="aag" style="color:var(--grok)">Grok</div><div class="aab">Rust if you want to understand computers. Python to build things. TypeScript to get hired. Pick based on your goal.</div></div>
-      <div class="acard" style="border-left-color:var(--mistral)"><div class="aag" style="color:var(--mistral)">Mistral</div><div class="aab">Swift for Apple platforms — the ecosystem reward is disproportionately high and competition surprisingly thin.</div></div>
-    </div>
-  </div>
-</section>
-
-<!-- MEMORY — CANVAS SECTION -->
-<section id="memory">
-  <div class="memory-top reveal">
-    <p class="sh-label" style="text-align:center;margin-bottom:12px">Engram memory</p>
-    <h2 class="sh-h2" style="text-align:center;max-width:700px;margin:0 auto 16px;">Your AIs finally know<br>who you are.</h2>
-    <p class="sh-sub" style="text-align:center;margin:0 auto;max-width:540px;">Every conversation extracts facts, preferences, and episodes. All 6 AIs share the same memory of you — from day one.</p>
-  </div>
-
-  <div class="memory-canvas-wrap">
-    <canvas id="mem-canvas"></canvas>
-    <div class="mem-overlay-label">
-      <div class="mol-center">
-        <div class="mol-logo">ENGRAM</div>
-        <div class="mol-sub">memory engine</div>
-      </div>
-    </div>
-  </div>
-
-  <div class="memory-bottom">
-    <div class="mem-types">
-      <div class="mtype-card mt-fact-c reveal">
-        <span class="label">Fact</span>
-        <p>Objective things about you — your tech stack, job, the projects you're building. Extracted automatically, no tagging needed.</p>
-      </div>
-      <div class="mtype-card mt-pref-c reveal" style="transition-delay:.08s">
-        <span class="label">Preference</span>
-        <p>How you like things done — response length, writing tone, language preferences. Every AI adapts to your style.</p>
-      </div>
-      <div class="mtype-card mt-ep-c reveal" style="transition-delay:.16s">
-        <span class="label">Episode</span>
-        <p>Specific things you've debugged, built, or figured out. The context that makes an AI feel like it was there with you.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- IMPORT HISTORY -->
-<section id="import">
-  <div class="import-inner">
-    <div>
-      <p class="sh-label reveal">Import AI history</p>
-      <h2 class="sh-h2 reveal" style="transition-delay:.08s">Months of conversations.<br>Remembered in minutes.</h2>
-      <p class="sh-sub reveal" style="transition-delay:.16s;margin-bottom:36px;">Don't start from zero. Crossagent scans your existing conversation history across all 6 AI platforms and loads it into Engram — retroactively.</p>
-      <div class="reveal" style="transition-delay:.24s;">
-        <p style="font-size:14px;color:rgba(255,255,255,0.4);line-height:1.7;max-width:460px;">
-          Open the Crossagent popup → Account tab → click any AI under "Import AI History." It opens that site, navigates through your conversations automatically, and stores extracted memories. Runs in the background while you work.
-        </p>
-        <p style="font-size:12px;color:rgba(255,255,255,0.25);margin-top:14px;max-width:460px;line-height:1.6;">
-          Your raw conversation text is never stored — only the extracted facts and preferences. Import runs locally in your browser.
-        </p>
-      </div>
-    </div>
-
-    <div class="reveal-scale" style="transition-delay:.16s">
-      <div class="import-sites" id="importSites">
-        <div class="isite active" data-color="var(--chatgpt)" data-pct="100">
-          <span class="idot" style="background:var(--chatgpt)"></span>
-          <span class="iname">ChatGPT</span>
-          <span class="istatus" style="color:#4ade80;">Done — 142 memories</span>
+      <div class="term layer-term" style="border-color:rgba(37,99,235,.22)">
+        <div class="term-bar" style="border-color:rgba(37,99,235,.15)">
+          <div class="term-dots"><div class="term-dot" style="background:#ff5f57"></div><div class="term-dot" style="background:#febc2e"></div><div class="term-dot" style="background:#28c840"></div></div>
+          <div class="term-title" style="color:var(--blue)">scope: personal</div>
         </div>
-        <div class="isite active" data-color="var(--claude)" data-pct="72">
-          <span class="idot" style="background:var(--claude)"></span>
-          <span class="iname">Claude</span>
-          <div class="ibar-wrap">
-            <div class="ibar-bg"><div class="ibar-fill" id="ibar-claude" style="background:var(--claude)"></div></div>
-            <div class="ibar-note">Importing conv 34 of 47 — 89 memories added</div>
+        <div class="term-body">
+          <div class="layer-tier" style="color:var(--blue)">Individual</div>
+          <div class="layer-title">Your cognitive fingerprint</div>
+          <div class="layer-desc">You use five AIs. Each one knows a fragment of you. Engram is the only system that sees all five and finds the pattern. It knows how you think — not just what you think about.</div>
+          <div class="layer-feats">
+            <div class="lf" style="--c:var(--blue)"><span style="color:var(--blue)">●</span> Pattern clusters with velocity tracking</div>
+            <div class="lf"><span style="color:var(--blue)">●</span> Prediction of what you'll need next</div>
+            <div class="lf"><span style="color:var(--blue)">●</span> MCP signal injected into every AI</div>
+            <div class="lf"><span style="color:var(--blue)">●</span> Weekly pattern report by email</div>
+            <div class="lf"><span style="color:var(--blue)">●</span> Memory spaces by project</div>
           </div>
         </div>
-        <div class="isite" data-color="var(--gemini)" data-pct="0">
-          <span class="idot" style="background:var(--gemini);opacity:0.3"></span>
-          <span class="iname" style="color:rgba(255,255,255,0.3)">Gemini</span>
-          <span class="istatus" style="color:rgba(255,255,255,0.2);">Not started</span>
+      </div>
+
+      <div class="term layer-term" style="border-color:rgba(124,58,237,.22)">
+        <div class="term-bar" style="border-color:rgba(124,58,237,.15)">
+          <div class="term-dots"><div class="term-dot" style="background:#ff5f57"></div><div class="term-dot" style="background:#febc2e"></div><div class="term-dot" style="background:#28c840"></div></div>
+          <div class="term-title" style="color:var(--purple-l)">scope: team</div>
         </div>
-        <div class="isite" data-color="var(--perplexity)" data-pct="0">
-          <span class="idot" style="background:var(--perplexity);opacity:0.3"></span>
-          <span class="iname" style="color:rgba(255,255,255,0.3)">Perplexity</span>
-          <span class="istatus" style="color:rgba(255,255,255,0.2);">Not started</span>
+        <div class="term-body">
+          <div class="layer-tier" style="color:var(--purple-l)">Team</div>
+          <div class="layer-title">Shared intelligence</div>
+          <div class="layer-desc">One analyst's recall becomes the whole team's context. Shared memory spaces with classification levels. No institutional knowledge lives in one person's head.</div>
+          <div class="layer-feats">
+            <div class="lf"><span style="color:var(--purple-l)">●</span> Shared spaces: SENSITIVE → UNCLASSIFIED</div>
+            <div class="lf"><span style="color:var(--purple-l)">●</span> Live activity feed per member</div>
+            <div class="lf"><span style="color:var(--purple-l)">●</span> AI usage breakdown by person</div>
+            <div class="lf"><span style="color:var(--purple-l)">●</span> Invite by email, role-based access</div>
+            <div class="lf"><span style="color:var(--purple-l)">●</span> Pattern signals across the whole team</div>
+          </div>
         </div>
-        <div class="isite" data-color="var(--grok)" data-pct="0">
-          <span class="idot" style="background:var(--grok);opacity:0.3"></span>
-          <span class="iname" style="color:rgba(255,255,255,0.3)">Grok</span>
-          <span class="istatus" style="color:rgba(255,255,255,0.2);">Not started</span>
+      </div>
+
+      <div class="term layer-term" style="border-color:rgba(239,68,68,.22)">
+        <div class="term-bar" style="border-color:rgba(239,68,68,.15)">
+          <div class="term-dots"><div class="term-dot" style="background:#ff5f57"></div><div class="term-dot" style="background:#febc2e"></div><div class="term-dot" style="background:#28c840"></div></div>
+          <div class="term-title" style="color:var(--red)">scope: classified</div>
         </div>
-        <div class="isite" data-color="var(--mistral)" data-pct="0">
-          <span class="idot" style="background:var(--mistral);opacity:0.3"></span>
-          <span class="iname" style="color:rgba(255,255,255,0.3)">Mistral</span>
-          <span class="istatus" style="color:rgba(255,255,255,0.2);">Not started</span>
+        <div class="term-body">
+          <div class="layer-tier" style="color:var(--red)">Government · Defense</div>
+          <div class="layer-title">Audit. Detect. Control.</div>
+          <div class="layer-desc">Every query. Every AI switch. Every access. Risk scored 0–100. Anomaly alerts when an analyst queries outside their established pattern. Purge by user, classification, or date.</div>
+          <div class="layer-feats">
+            <div class="lf"><span style="color:var(--red)">●</span> Live audit trail: event ID, risk score, flag</div>
+            <div class="lf"><span style="color:var(--red)">●</span> Anomaly detection: AI switch, volume, topic</div>
+            <div class="lf"><span style="color:var(--red)">●</span> 5-level classification: TOP SECRET → UNCLASSIFIED</div>
+            <div class="lf"><span style="color:var(--red)">●</span> Purge controls and legal hold</div>
+            <div class="lf"><span style="color:var(--red)">●</span> Compliance export</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- PATTERN INTELLIGENCE -->
+<section id="pattern">
+  <div class="inner">
+    <div class="pattern-inner">
+      <div>
+        <div class="section-label purple">pattern intelligence</div>
+        <h2 class="section-h2">What 847 memories<br>reveal about you</h2>
+        <p class="section-sub" style="margin-bottom:24px">
+          Every memory you store is a data point. After enough of them, something emerges that no single AI conversation can produce: a pattern. Not what you know — how you think.
+        </p>
+        <p class="section-sub">
+          Your <strong style="color:#fff;font-family:var(--mono)">dominant cluster</strong> is the territory you keep returning to. Your <strong style="color:#fff;font-family:var(--mono)">velocity</strong> is how fast you're accelerating into it. Your <strong style="color:#fff;font-family:var(--mono)">prediction</strong> is what comes next. Your <strong style="color:#fff;font-family:var(--mono)">anomaly</strong> is when something breaks the pattern — before you notice it yourself.
+        </p>
+      </div>
+      <div class="pattern-cards">
+
+        <div class="pcard" id="pc1">
+          <div class="term">
+            <div class="term-bar">
+              <div class="term-dots"><div class="term-dot" style="background:#ff5f57"></div><div class="term-dot" style="background:#febc2e"></div><div class="term-dot" style="background:#28c840"></div></div>
+              <div class="term-title" style="color:var(--purple-l)">dominant cluster</div>
+            </div>
+            <div class="term-body" style="padding:16px 18px">
+              <div style="font-family:var(--mono);font-size:15px;font-weight:700;color:#fff;margin-bottom:6px">Building systems under pressure</div>
+              <div style="font-family:var(--sans);font-size:13px;color:var(--muted2)">You circle this territory every time an external constraint appears. 312 memories. Velocity: ▲ accelerating.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pcard" id="pc2">
+          <div class="term">
+            <div class="term-bar">
+              <div class="term-dots"><div class="term-dot" style="background:#ff5f57"></div><div class="term-dot" style="background:#febc2e"></div><div class="term-dot" style="background:#28c840"></div></div>
+              <div class="term-title" style="color:var(--green)">cognitive fingerprint</div>
+            </div>
+            <div class="term-body" style="padding:16px 18px">
+              <div style="font-family:var(--sans);font-size:13px;color:var(--muted2);line-height:1.6">Thinks in frameworks before facts. Treats constraints as design inputs. Pattern-decodes large information chunks before acting on them.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pcard" id="pc3">
+          <div class="term">
+            <div class="term-bar">
+              <div class="term-dots"><div class="term-dot" style="background:#ff5f57"></div><div class="term-dot" style="background:#febc2e"></div><div class="term-dot" style="background:#28c840"></div></div>
+              <div class="term-title" style="color:var(--blue)">prediction</div>
+            </div>
+            <div class="term-body" style="padding:16px 18px">
+              <div style="font-family:var(--sans);font-size:13px;color:var(--muted2);line-height:1.6">You are about to need a framework for evaluating external partnerships — this pattern last occurred in October 2024 and resolved in a pivot.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pcard" id="pc4">
+          <div class="term" style="border-color:rgba(249,115,22,.25)">
+            <div class="term-bar" style="border-color:rgba(249,115,22,.15)">
+              <div class="term-dots"><div class="term-dot" style="background:#ff5f57"></div><div class="term-dot" style="background:#febc2e"></div><div class="term-dot" style="background:#28c840"></div></div>
+              <div class="term-title" style="color:var(--orange)">anomaly [medium]</div>
+            </div>
+            <div class="term-body" style="padding:16px 18px">
+              <div style="font-family:var(--sans);font-size:13px;color:var(--muted2);line-height:1.6">3 memories this week break your established pattern — queries outside your dominant cluster. Possibly a new direction forming.</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="inner">
+    <div class="section-label">features</div>
+    <h2 class="section-h2">Everything memory.<br>Plus the pattern.</h2>
+    <div class="features-grid reveal">
+
+      <div class="term feat-term">
+        <div class="term-bar"><div class="term-dots"><div class="term-dot" style="background:#ff5f57"></div><div class="term-dot" style="background:#febc2e"></div><div class="term-dot" style="background:#28c840"></div></div><div class="term-title">pattern-engine</div></div>
+        <div class="term-body">
+          <div style="font-family:var(--mono);font-size:11px;color:var(--cyan);margin-bottom:10px">$ engram --analyze --verbose</div>
+          <div class="feat-title">Pattern Engine</div>
+          <div class="feat-desc">Finds your dominant cognitive cluster, tracks velocity week-over-week, predicts what you'll need next, and flags anomalies when something breaks your established pattern.</div>
+          <span class="feat-badge purple">new</span>
+        </div>
+      </div>
+
+      <div class="term feat-term">
+        <div class="term-bar"><div class="term-dots"><div class="term-dot" style="background:#ff5f57"></div><div class="term-dot" style="background:#febc2e"></div><div class="term-dot" style="background:#28c840"></div></div><div class="term-title">mcp-server</div></div>
+        <div class="term-body">
+          <div style="font-family:var(--mono);font-size:11px;color:var(--cyan);margin-bottom:10px">$ engram --signal --inject</div>
+          <div class="feat-title">MCP Pattern Signal</div>
+          <div class="feat-desc">Every AI that connects via MCP gets your pattern signal first — dominant cluster, trajectory, prediction, anomaly — before you type a single word. Claude already knows.</div>
+          <span class="feat-badge blue">MCP</span>
+        </div>
+      </div>
+
+      <div class="term feat-term">
+        <div class="term-bar"><div class="term-dots"><div class="term-dot" style="background:#ff5f57"></div><div class="term-dot" style="background:#febc2e"></div><div class="term-dot" style="background:#28c840"></div></div><div class="term-title">memory-api</div></div>
+        <div class="term-body">
+          <div style="font-family:var(--mono);font-size:11px;color:var(--cyan);margin-bottom:10px">$ curl /memory/store -H auth</div>
+          <div class="feat-title">Memory API</div>
+          <div class="feat-desc">REST endpoints to store, search, ask, and list memories. <span style="font-family:var(--mono);color:var(--blue)">/store</span>, <span style="font-family:var(--mono);color:var(--blue)">/search</span>, <span style="font-family:var(--mono);color:var(--blue)">/context</span>. Fully authenticated with API keys.</div>
+          <span class="feat-badge green">REST</span>
+        </div>
+      </div>
+
+      <div class="term feat-term">
+        <div class="term-bar"><div class="term-dots"><div class="term-dot" style="background:#ff5f57"></div><div class="term-dot" style="background:#febc2e"></div><div class="term-dot" style="background:#28c840"></div></div><div class="term-title">spaces</div></div>
+        <div class="term-body">
+          <div style="font-family:var(--mono);font-size:11px;color:var(--cyan);margin-bottom:10px">$ engram --space=work create</div>
+          <div class="feat-title">Spaces</div>
+          <div class="feat-desc">Organize memories by project, team, or classification level. Keep work separate from personal. Assign any memory to a space from the dashboard or via API.</div>
+        </div>
+      </div>
+
+      <div class="term feat-term">
+        <div class="term-bar"><div class="term-dots"><div class="term-dot" style="background:#ff5f57"></div><div class="term-dot" style="background:#febc2e"></div><div class="term-dot" style="background:#28c840"></div></div><div class="term-title">weekly-digest</div></div>
+        <div class="term-body">
+          <div style="font-family:var(--mono);font-size:11px;color:var(--cyan);margin-bottom:10px">$ cron · Mon 07:00 · pattern-report</div>
+          <div class="feat-title">Weekly Pattern Report</div>
+          <div class="feat-desc">Every Monday, your dominant pattern of the week. What cluster grew fastest. What your memories predict you'll do next. The cognitive fingerprint, delivered.</div>
+        </div>
+      </div>
+
+      <div class="term feat-term" style="border-color:rgba(239,68,68,.2)">
+        <div class="term-bar" style="border-color:rgba(239,68,68,.15)"><div class="term-dots"><div class="term-dot" style="background:#ff5f57"></div><div class="term-dot" style="background:#febc2e"></div><div class="term-dot" style="background:#28c840"></div></div><div class="term-title" style="color:var(--red)">audit-log</div></div>
+        <div class="term-body">
+          <div style="font-family:var(--mono);font-size:11px;color:var(--red);margin-bottom:10px">$ engram --audit --risk-score</div>
+          <div class="feat-title">Audit &amp; Anomaly</div>
+          <div class="feat-desc">Every memory event risk-scored. Anomaly alerts for high-volume queries, AI switches, and sensitive topic access. Full audit trail with event IDs and classification flags.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- QUICK START -->
+<section id="quickstart">
+  <div class="inner">
+    <div class="section-label">quick start</div>
+    <h2 class="section-h2">Up in 60 seconds.</h2>
+    <p class="section-sub">MCP server, REST API, or Chrome extension — your choice.</p>
+    <div class="qs-grid reveal">
+      <div>
+        <div class="term" style="margin-bottom:16px">
+          <div class="term-bar">
+            <div class="term-dots"><div class="term-dot" style="background:#ff5f57"></div><div class="term-dot" style="background:#febc2e"></div><div class="term-dot" style="background:#28c840"></div></div>
+            <div class="term-title">claude_desktop_config.json</div>
+            <div style="font-family:var(--mono);font-size:10px;color:rgba(34,197,94,.5)">MCP</div>
+          </div>
+          <div class="term-body">
+<pre>{
+  <span class="tk-key">"mcpServers"</span>: {
+    <span class="tk-key">"engram"</span>: {
+      <span class="tk-key">"url"</span>: <span class="tk-str">"https://backend-wine-phi-85.vercel.app/mcp"</span>,
+      <span class="tk-key">"type"</span>: <span class="tk-str">"http"</span>,
+      <span class="tk-key">"headers"</span>: {
+        <span class="tk-key">"Authorization"</span>: <span class="tk-str">"Bearer eng_your_key"</span>
+      }
+    }
+  }
+}</pre>
+          </div>
+        </div>
+        <div class="term">
+          <div class="term-bar"><div class="term-dots"><div class="term-dot" style="background:#ff5f57"></div><div class="term-dot" style="background:#febc2e"></div><div class="term-dot" style="background:#28c840"></div></div><div class="term-title">tools available</div></div>
+          <div class="term-body">
+<pre><span class="tk-cmt"># Memory tools</span>
+<span class="tk-key">remember</span>       <span class="tk-cmt">→ store a fact</span>
+<span class="tk-key">recall</span>         <span class="tk-cmt">→ semantic search</span>
+<span class="tk-key">get_context</span>    <span class="tk-cmt">→ pattern + memories</span>
+<span class="tk-key">get_profile</span>    <span class="tk-cmt">→ full user profile</span>
+
+<span class="tk-cmt"># Pattern tool</span>
+<span class="tk-key">pattern_signal</span> <span class="tk-cmt">→ cognitive fingerprint</span>
+
+<span class="tk-cmt"># Palantir</span>
+<span class="tk-key">foundry_session</span> <span class="tk-cmt">→ record Foundry query</span></pre>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="term" style="margin-bottom:16px">
+          <div class="term-bar">
+            <div class="term-dots"><div class="term-dot" style="background:#ff5f57"></div><div class="term-dot" style="background:#febc2e"></div><div class="term-dot" style="background:#28c840"></div></div>
+            <div class="term-title">REST API</div>
+            <div style="font-family:var(--mono);font-size:10px;color:rgba(34,197,94,.5)">Authorization: Bearer eng_xxx</div>
+          </div>
+          <div class="term-body">
+<pre><span class="tk-cmt"># Get pattern signal</span>
+<span class="tk-cmd">GET</span>  /patterns
+
+<span class="tk-cmt"># Search memories</span>
+<span class="tk-cmd">GET</span>  /memory/search?q=coding
+
+<span class="tk-cmt"># Context injection string</span>
+<span class="tk-cmd">GET</span>  /memory/context?prompt=...
+
+<span class="tk-cmt"># Store a memory</span>
+<span class="tk-cmd">POST</span> /memory/manual
+     { <span class="tk-str">"text"</span>: <span class="tk-str">"I prefer TypeScript"</span> }</pre>
+          </div>
+        </div>
+        <div class="term">
+          <div class="term-bar"><div class="term-dots"><div class="term-dot" style="background:#ff5f57"></div><div class="term-dot" style="background:#febc2e"></div><div class="term-dot" style="background:#28c840"></div></div><div class="term-title">npm SDK</div></div>
+          <div class="term-body">
+<pre><span class="tk-cmd">npm</span> i @tanmaysangam018/crossagent
+
+<span class="tk-key">const</span> e = <span class="tk-key">new</span> <span class="tk-cmd">EngramClient</span>({ apiKey })
+
+<span class="tk-key">await</span> e.<span class="tk-cmd">remember</span>(<span class="tk-str">'I prefer TypeScript'</span>)
+<span class="tk-key">const</span> pattern = <span class="tk-key">await</span> e.<span class="tk-cmd">getPattern</span>()</pre>
+          </div>
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- PRICING -->
-<section id="pricing">
-  <div class="pricing-inner">
-    <p class="sh-label reveal">Pricing</p>
-    <h2 class="sh-h2 reveal" style="transition-delay:.08s">Free forever.<br>Pro when you're ready.</h2>
-    <p class="sh-sub reveal" style="transition-delay:.16s;">All 6 AIs, @all, and Engram memory are free. No credit card.</p>
-
-    <div class="price-grid">
-      <div class="pcard reveal" style="transition-delay:.0s">
-        <div class="ptier">Free</div>
-        <div class="pamount">$0</div>
-        <div class="pper">forever · no credit card</div>
-        <ul class="pfeat-list">
-          <li class="pfeat-li"><span class="pfeat-check">✓</span><span>All 6 AI platforms<span class="pfeat-note">Claude, ChatGPT, Gemini, Perplexity, Grok, Mistral</span></span></li>
-          <li class="pfeat-li"><span class="pfeat-check">✓</span><span>@all broadcast — all 6 answer at once</span></li>
-          <li class="pfeat-li"><span class="pfeat-check">✓</span><span>200 Engram memories / month<span class="pfeat-note">Resets monthly — enough for daily use</span></span></li>
-          <li class="pfeat-li"><span class="pfeat-check">✓</span><span>AI history import</span></li>
-          <li class="pfeat-li"><span class="pfeat-check">✓</span><span>Bring your own API keys</span></li>
-        </ul>
-        <a href="https://github.com/TanmaySangam18/crossagent-extension/releases/latest/download/crossagent-extension.zip" class="pcta pcta-free">Get started free</a>
+<!-- PALANTIR -->
+<section id="palantir">
+  <div class="inner">
+    <div class="pal-grid">
+      <div>
+        <div style="display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:5px;border:1px solid rgba(124,58,237,.25);background:rgba(124,58,237,.06);font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--purple-l);margin-bottom:22px">
+          integration
+        </div>
+        <h2 style="font-family:var(--mono);font-size:clamp(26px,3vw,40px);font-weight:700;letter-spacing:-.04em;line-height:1.1;margin-bottom:14px;color:#fff">
+          Works alongside<br>Palantir AIP
+        </h2>
+        <p style="font-family:var(--sans);font-size:15px;color:var(--muted2);line-height:1.7;margin-bottom:20px">
+          Palantir's MCP gives Claude access to Foundry data. Engram gives Claude memory across every session. Together: your analysts stop repeating themselves. Their query patterns become cumulative intelligence.
+        </p>
+        <p style="font-family:var(--mono);font-size:12px;color:var(--muted);line-height:1.8;margin-bottom:28px">
+          <span style="color:var(--purple-l)"># Palantir</span> knows what's in the data.<br>
+          <span style="color:var(--green)"># Engram</span> knows how your team thinks about it.
+        </p>
+        <a href="/integrations/palantir" style="display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:7px;background:rgba(124,58,237,.1);color:var(--purple-l);font-family:var(--mono);font-size:12px;font-weight:700;border:1px solid rgba(124,58,237,.25)">
+          $ see integration →
+        </a>
       </div>
-      <div class="pcard feat reveal" style="transition-delay:.1s">
-        <div class="ptier">Pro</div>
-        <div class="pamount">$9</div>
-        <div class="pper">per month · cancel anytime</div>
-        <ul class="pfeat-list">
-          <li class="pfeat-li"><span class="pfeat-check">✓</span><span>Everything in Free</span></li>
-          <li class="pfeat-li"><span class="pfeat-check">✓</span><span>Unlimited Engram memories<span class="pfeat-note">No monthly cap — it gets smarter over time</span></span></li>
-          <li class="pfeat-li"><span class="pfeat-check">✓</span><span>Priority synthesis<span class="pfeat-note">Claude synthesizes @all into one verdict</span></span></li>
-          <li class="pfeat-li"><span class="pfeat-check">✓</span><span>Memory export as JSON</span></li>
-          <li class="pfeat-li"><span class="pfeat-check">✓</span><span>Early access — Routines, Roles, what's next</span></li>
-        </ul>
-        <a href="mailto:sangam.d@northeastern.edu?subject=Crossagent Pro" class="pcta pcta-pro">Get Pro — $9/mo</a>
+      <div class="term" style="border-color:rgba(124,58,237,.25)">
+        <div class="term-bar" style="border-color:rgba(124,58,237,.15)">
+          <div class="term-dots"><div class="term-dot" style="background:#ff5f57"></div><div class="term-dot" style="background:#febc2e"></div><div class="term-dot" style="background:#28c840"></div></div>
+          <div class="term-title">claude_desktop_config.json · both MCP servers</div>
+        </div>
+        <div class="term-body">
+<pre>{
+  <span class="tk-key">"mcpServers"</span>: {
+    <span class="tk-key">"palantir"</span>: {
+      <span class="tk-key">"command"</span>: <span class="tk-str">"npx"</span>,
+      <span class="tk-key">"args"</span>: [<span class="tk-str">"@palantir/mcp"</span>]
+    },
+    <span class="tk-key">"engram"</span>: {
+      <span class="tk-key">"url"</span>: <span class="tk-str">"https://backend-wine-phi-85.vercel.app/mcp"</span>,
+      <span class="tk-key">"type"</span>: <span class="tk-str">"http"</span>,
+      <span class="tk-key">"headers"</span>: { <span class="tk-key">"Authorization"</span>: <span class="tk-str">"Bearer eng_..."</span> }
+    }
+  }
+}</pre>
+          <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);font-family:var(--mono);font-size:11px;color:var(--muted)">
+            Foundry data + persistent memory. Same config file.
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -593,404 +728,186 @@ footer{border-top:1px solid rgba(255,255,255,0.06);padding:40px 48px;
 
 <!-- CTA -->
 <section id="cta">
-  <h2 class="cta-h reveal">Your AIs.<br><em>Finally connected.</em></h2>
-  <p class="cta-sub reveal" style="transition-delay:.08s">Free Chrome extension. No account needed to start.</p>
-  <div class="cta-btns reveal" style="transition-delay:.16s">
-    <a href="https://github.com/TanmaySangam18/crossagent-extension/releases/latest/download/crossagent-extension.zip" class="btn-dl">
-      <svg width="14" height="14" viewBox="0 0 48 48" fill="none"><path d="M43.6 20H24v8h11.3c-1.1 2.9-3.2 5.3-5.9 6.9l9.4 7.3C44.1 37.6 46 31.3 46 24c0-1.4-.1-2.7-.4-4z" fill="#4285f4"/><path d="M24 46c5.9 0 10.9-2 14.5-5.3l-9.4-7.3c-1.6 1.1-3.7 1.6-5.1 1.6-4.9 0-9.1-3.3-10.6-7.8H3.7v7.5C7.3 41.5 15.1 46 24 46z" fill="#34a853"/><path d="M13.4 27.2a12.5 12.5 0 010-6.4V13.3H3.7A22 22 0 002 24c0 3.6.9 7 2.4 10l-.7.5 7.7 6 .6-.3z" fill="#fbbc05"/><path d="M24 9.5c3.3 0 6.3 1.1 8.6 3.3l6.4-6.4C34.9 2.9 29.9.5 24 .5 15.1.5 7.3 5 3.7 12l9.7 7.5c1.5-4.5 5.7-10 10.6-10z" fill="#ea4335"/></svg>
-      Add to Chrome — Free
-    </a>
-    <a href="https://github.com/TanmaySangam18/crossagent-extension" target="_blank" class="btn-gh">View on GitHub</a>
+  <div class="cta-glow"></div>
+  <div class="inner" style="position:relative;z-index:1">
+    <div class="section-label purple" style="justify-content:center">get started</div>
+    <h2 class="section-h2" style="margin:0 auto 14px;max-width:600px">Your pattern is already there.<br>Engram reads it.</h2>
+    <p class="section-sub" style="margin:0 auto 36px">Free. No credit card. Your first memory in 60 seconds. Your first pattern signal in a week.</p>
+    <div style="display:flex;gap:12px;justify-content:center;font-family:var(--mono)">
+      <a href="/install" class="btn-primary">$ start free</a>
+      <a href="/docs" class="btn-ghost">read the docs</a>
+    </div>
   </div>
 </section>
 
 <!-- FOOTER -->
-<div style="border-top:1px solid rgba(255,255,255,0.06);">
-  <footer>
-    <div>
-      <div class="foot-brand">crossagent<em>.si</em></div>
-      <div style="font-size:12px;color:rgba(255,255,255,0.2);margin-top:4px;">Built by <a href="https://x.com/SangamTanmay" target="_blank" style="color:rgba(255,255,255,0.3);text-decoration:none;">@SangamTanmay</a></div>
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="footer-logo">crossagent<span>.si</span></div>
+        <div class="footer-tagline">Pattern intelligence across all your AI tools. Store once, recall everywhere, predict what's next.</div>
+      </div>
+      <div class="footer-links">
+        <div class="footer-col">
+          <h4>Product</h4>
+          <a href="/dashboard">Dashboard</a>
+          <a href="/memories">Memories</a>
+          <a href="/patterns">Patterns</a>
+          <a href="/install">Install</a>
+          <a href="/changelog">Changelog</a>
+        </div>
+        <div class="footer-col">
+          <h4>Developers</h4>
+          <a href="/docs">API Docs</a>
+          <a href="https://backend-wine-phi-85.vercel.app/mcp">MCP Server</a>
+          <a href="https://www.npmjs.com/package/@tanmaysangam018/crossagent">npm SDK</a>
+        </div>
+        <div class="footer-col">
+          <h4>Company</h4>
+          <a href="/blog">Blog</a>
+          <a href="/privacy">Privacy</a>
+          <a href="/terms">Terms</a>
+          <a href="mailto:sangam.d@northeastern.edu">Contact</a>
+        </div>
+      </div>
     </div>
-    <div class="foot-links">
-      <a href="https://github.com/TanmaySangam18/crossagent-extension" target="_blank">GitHub</a>
-      <a href="https://x.com/SangamTanmay" target="_blank">X / Twitter</a>
-      <a href="mailto:sangam.d@northeastern.edu">Contact</a>
+    <div class="footer-bottom">
+      <span>© 2026 Crossagent. All rights reserved.</span>
+      <span style="color:var(--green)">pattern engine: active</span>
     </div>
-  </footer>
-</div>
+  </div>
+</footer>
 
 <script>
-// ── AGENTS ───────────────────────────────────────────────────────────────────
-const AGENTS = [
-  { name:'Claude',     tag:'@claude',     color:'#da7756' },
-  { name:'ChatGPT',    tag:'@chatgpt',    color:'#10a37f' },
-  { name:'Gemini',     tag:'@gemini',     color:'#4285f4' },
-  { name:'Perplexity', tag:'@perplexity', color:'#20808d' },
-  { name:'Grok',       tag:'@grok',       color:'#1d9bf0' },
-  { name:'Mistral',    tag:'@mistral',    color:'#ff7000' },
-];
-
-// ── HERO CANVAS (particle/grid background) ───────────────────────────────────
+// ── TYPEWRITER ANIMATION ──────────────────────────────────────────────────────
 (function(){
-  const canvas = document.getElementById('hero-canvas');
-  const ctx = canvas.getContext('2d');
-  let W, H, pts=[], animId;
+  var out = document.getElementById('tw-output');
+  if (!out) return;
 
-  function resize(){
-    W = canvas.width  = canvas.offsetWidth;
-    H = canvas.height = canvas.offsetHeight;
-  }
+  var LINES = [
+    { t: '$ engram --pattern-signal', c: 'c-green', d: 0 },
+    { t: '', d: 400 },
+    { t: '> initializing pattern engine...', c: 'c-cyan', d: 500 },
+    { t: '> loading 847 memories from vector store', c: 'c-cyan', d: 900 },
+    { t: '> clustering... 4 clusters identified', c: 'c-cyan', d: 1300 },
+    { t: '', d: 1600 },
+    { t: '  DOMINANT CLUSTER', c: 'c-purple', d: 1800 },
+    { t: '  ■ Building systems under pressure', c: 'c-white', d: 2200 },
+    { t: '  312 memories · velocity: ▲ 34%', c: 'c-muted', d: 2500 },
+    { t: '', d: 2700 },
+    { t: '  AI BREAKDOWN', c: 'c-purple', d: 2900 },
+    { t: '  [CLAUDE]  ████████████░░░░ 94  36%', c: 'c-claude', d: 3100 },
+    { t: '  [CHATGPT] █████████░░░░░░░ 71  27%', c: 'c-chatgpt', d: 3200 },
+    { t: '  [GEMINI]  ███████░░░░░░░░░ 58  22%', c: 'c-gemini', d: 3300 },
+    { t: '  [GROK]    ████░░░░░░░░░░░░ 32  12%', c: 'c-grok', d: 3400 },
+    { t: '', d: 3600 },
+    { t: '  PREDICTION', c: 'c-purple', d: 3800 },
+    { t: '  ↳ partnership framework incoming', c: 'c-muted', d: 4100 },
+    { t: '    pattern last seen: Oct 2024 → pivot', c: 'c-muted', d: 4300 },
+    { t: '', d: 4500 },
+    { t: '  ANOMALY [MEDIUM]', c: 'c-orange', d: 4700 },
+    { t: '  3 memories diverge from baseline', c: 'c-muted', d: 4950 },
+    { t: '', d: 5150 },
+    { t: '  [pattern engine active] _', c: 'c-green', d: 5400, cursor: true },
+  ];
 
-  function init(){
-    pts = [];
-    const count = Math.floor((W * H) / 18000);
-    for(let i=0;i<count;i++){
-      pts.push({
-        x: Math.random()*W, y: Math.random()*H,
-        vx:(Math.random()-0.5)*0.3, vy:(Math.random()-0.5)*0.3,
-        r: Math.random()*1.5+0.5,
-        c: AGENTS[Math.floor(Math.random()*AGENTS.length)].color
-      });
+  var cursor = document.createElement('span');
+  cursor.className = 'cursor';
+  cursor.textContent = '_';
+
+  function typeLine(lineEl, text, cb) {
+    if (!text) { if (cb) setTimeout(cb, 0); return; }
+    var i = 0;
+    function tick() {
+      if (i > text.length) { if (cb) cb(); return; }
+      lineEl.textContent = text.slice(0, i);
+      i++;
+      setTimeout(tick, Math.random() * 20 + 8);
     }
+    tick();
   }
 
-  function draw(){
-    ctx.clearRect(0,0,W,H);
+  LINES.forEach(function(line, idx) {
+    setTimeout(function() {
+      var el = document.createElement('span');
+      el.className = 'tw-line' + (line.c ? ' ' + line.c : '');
+      el.textContent = '';
+      out.appendChild(el);
+      out.appendChild(document.createElement('br'));
 
-    // connect nearby particles
-    for(let i=0;i<pts.length;i++){
-      for(let j=i+1;j<pts.length;j++){
-        const dx=pts[i].x-pts[j].x, dy=pts[i].y-pts[j].y;
-        const dist=Math.sqrt(dx*dx+dy*dy);
-        if(dist<120){
-          ctx.beginPath();
-          ctx.moveTo(pts[i].x,pts[i].y);
-          ctx.lineTo(pts[j].x,pts[j].y);
-          ctx.strokeStyle=`rgba(255,255,255,${0.04*(1-dist/120)})`;
-          ctx.lineWidth=0.5;
-          ctx.stroke();
-        }
+      if (line.cursor) {
+        el.textContent = line.t.replace(' _', '');
+        el.appendChild(cursor);
+      } else if (line.t) {
+        typeLine(el, line.t, null);
       }
-    }
 
-    // draw points
-    pts.forEach(p=>{
-      ctx.beginPath();
-      ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
-      ctx.fillStyle=p.c+'88';
-      ctx.fill();
-      p.x+=p.vx; p.y+=p.vy;
-      if(p.x<0||p.x>W) p.vx*=-1;
-      if(p.y<0||p.y>H) p.vy*=-1;
-    });
-
-    animId=requestAnimationFrame(draw);
-  }
-
-  resize(); init(); draw();
-  window.addEventListener('resize',()=>{ resize(); init(); });
-})();
-
-// ── MEMORY CANVAS (neural network) ──────────────────────────────────────────
-(function(){
-  const canvas = document.getElementById('mem-canvas');
-  const ctx = canvas.getContext('2d');
-  let W, H, animId, t=0;
-
-  const COLORS = AGENTS.map(a=>a.color);
-  const NAMES  = AGENTS.map(a=>a.name);
-
-  // Memory packets traveling along edges
-  const packets = [];
-  function spawnPacket(){
-    const from = Math.floor(Math.random()*6);
-    const to   = Math.floor(Math.random()*7); // 0-5 = agents, 6 = center
-    packets.push({ from, to, prog:0, speed:0.004+Math.random()*0.004 });
-  }
-
-  // Memory labels that appear near center
-  const memLabels = [
-    'User prefers concise answers',
-    'Building a Mac app in SwiftUI',
-    'Uses TypeScript for backend',
-    'Prefers dark mode interfaces',
-    'Working on Chrome extension',
-    'Debugged WKWebView injection',
-    'Python for scripting tasks',
-  ];
-  let labelIdx=0, labelAlpha=0, labelFading=false, labelTimer=0;
-
-  function resize(){
-    W = canvas.width  = canvas.offsetWidth;
-    H = canvas.height = canvas.offsetHeight;
-  }
-
-  function getNodePos(i){
-    if(i===6) return { x:W/2, y:H/2 }; // center = Engram
-    const angle = (i/6)*Math.PI*2 - Math.PI/2;
-    const r = Math.min(W,H)*0.33;
-    return { x: W/2 + Math.cos(angle)*r, y: H/2 + Math.sin(angle)*r };
-  }
-
-  function drawNode(pos, color, name, pulse){
-    const radius = 28;
-    // outer glow ring
-    const grd = ctx.createRadialGradient(pos.x,pos.y,0,pos.x,pos.y,radius*2.5);
-    grd.addColorStop(0, color+'33');
-    grd.addColorStop(1, 'transparent');
-    ctx.beginPath();
-    ctx.arc(pos.x,pos.y,radius*2.5,0,Math.PI*2);
-    ctx.fillStyle=grd;
-    ctx.fill();
-
-    // pulsing ring
-    const pr = radius + pulse*18;
-    ctx.beginPath();
-    ctx.arc(pos.x,pos.y,pr,0,Math.PI*2);
-    ctx.strokeStyle=color+Math.round((1-pulse)*40).toString(16).padStart(2,'0');
-    ctx.lineWidth=1.5;
-    ctx.stroke();
-
-    // main circle
-    ctx.beginPath();
-    ctx.arc(pos.x,pos.y,radius,0,Math.PI*2);
-    ctx.fillStyle='#111115';
-    ctx.fill();
-    ctx.strokeStyle=color+'99';
-    ctx.lineWidth=1.5;
-    ctx.stroke();
-
-    // label
-    ctx.fillStyle='rgba(255,255,255,0.75)';
-    ctx.font='700 11px SF Mono, Fira Code, monospace';
-    ctx.textAlign='center';
-    ctx.textBaseline='middle';
-    ctx.fillText(name, pos.x, pos.y);
-  }
-
-  function drawCenter(pulse){
-    const pos={x:W/2,y:H/2};
-    const r=38;
-
-    // large glow
-    const grd=ctx.createRadialGradient(pos.x,pos.y,0,pos.x,pos.y,r*3.5);
-    grd.addColorStop(0,'rgba(59,130,246,0.2)');
-    grd.addColorStop(1,'transparent');
-    ctx.beginPath();
-    ctx.arc(pos.x,pos.y,r*3.5,0,Math.PI*2);
-    ctx.fillStyle=grd;
-    ctx.fill();
-
-    // rings
-    for(let i=0;i<2;i++){
-      const rr=r+(i+1)*14+pulse*(i+1)*10;
-      ctx.beginPath();
-      ctx.arc(pos.x,pos.y,rr,0,Math.PI*2);
-      ctx.strokeStyle=`rgba(59,130,246,${0.12*(1-i*0.4)*(1-pulse)})`;
-      ctx.lineWidth=1;
-      ctx.stroke();
-    }
-
-    // main circle
-    ctx.beginPath();
-    ctx.arc(pos.x,pos.y,r,0,Math.PI*2);
-    const cg=ctx.createRadialGradient(pos.x,pos.y,0,pos.x,pos.y,r);
-    cg.addColorStop(0,'#1e2a4a');
-    cg.addColorStop(1,'#111830');
-    ctx.fillStyle=cg;
-    ctx.fill();
-    ctx.strokeStyle='rgba(59,130,246,0.6)';
-    ctx.lineWidth=1.5;
-    ctx.stroke();
-  }
-
-  function drawEdge(from, to, alpha, color){
-    const p0=getNodePos(from);
-    const p1=getNodePos(to);
-    const mid={x:(p0.x+p1.x)/2+(p1.y-p0.y)*0.1, y:(p0.y+p1.y)/2-(p1.x-p0.x)*0.1};
-    ctx.beginPath();
-    ctx.moveTo(p0.x,p0.y);
-    ctx.quadraticCurveTo(mid.x,mid.y,p1.x,p1.y);
-    ctx.strokeStyle=(color||'rgba(255,255,255,0.08)');
-    ctx.lineWidth=1;
-    ctx.globalAlpha=alpha;
-    ctx.stroke();
-    ctx.globalAlpha=1;
-  }
-
-  function drawPacket(pkt){
-    const from=getNodePos(pkt.from);
-    const to=getNodePos(pkt.to);
-    const mid={x:(from.x+to.x)/2+(to.y-from.y)*0.1, y:(from.y+to.y)/2-(to.x-from.x)*0.1};
-    const p=pkt.prog;
-    // bezier position
-    const bx=(1-p)*(1-p)*from.x+2*(1-p)*p*mid.x+p*p*to.x;
-    const by=(1-p)*(1-p)*from.y+2*(1-p)*p*mid.y+p*p*to.y;
-    const color=pkt.from<6?COLORS[pkt.from]:'#3b82f6';
-    ctx.beginPath();
-    ctx.arc(bx,by,3,0,Math.PI*2);
-    ctx.fillStyle=color;
-    ctx.shadowBlur=8;
-    ctx.shadowColor=color;
-    ctx.fill();
-    ctx.shadowBlur=0;
-  }
-
-  function draw(){
-    ctx.clearRect(0,0,W,H);
-    t+=0.012;
-
-    // edges
-    for(let i=0;i<6;i++){
-      const a=0.06+Math.sin(t*0.5+i)*0.03;
-      drawEdge(i,6,a,COLORS[i]+'22');
-    }
-    // cross-edges (some AI to AI)
-    [[0,2],[1,3],[4,5],[2,4]].forEach(([a,b])=>{
-      drawEdge(a,b,0.03);
-    });
-
-    // agent nodes
-    for(let i=0;i<6;i++){
-      const pos=getNodePos(i);
-      const pulse=(Math.sin(t*0.8+i*1.1)+1)/2;
-      drawNode(pos,COLORS[i],NAMES[i],pulse);
-    }
-
-    // center
-    const cp=(Math.sin(t*0.6)+1)/2;
-    drawCenter(cp);
-
-    // center label
-    ctx.fillStyle='rgba(255,255,255,0.9)';
-    ctx.font='700 13px SF Mono, Fira Code, monospace';
-    ctx.textAlign='center';
-    ctx.textBaseline='middle';
-    ctx.fillText('ENGRAM', W/2, H/2-8);
-    ctx.font='500 10px -apple-system, sans-serif';
-    ctx.fillStyle='rgba(255,255,255,0.3)';
-    ctx.fillText('memory engine', W/2, H/2+9);
-
-    // packets
-    packets.forEach((pkt,i)=>{
-      pkt.prog+=pkt.speed;
-      if(pkt.prog>=1){ packets.splice(i,1); return; }
-      drawPacket(pkt);
-    });
-    if(Math.random()<0.025 && packets.length<12) spawnPacket();
-
-    // floating memory label near center
-    labelTimer++;
-    if(labelTimer>120){
-      labelTimer=0; labelFading=false;
-      labelIdx=(labelIdx+1)%memLabels.length;
-    }
-    if(labelTimer>90) labelFading=true;
-    if(!labelFading && labelAlpha<1) labelAlpha=Math.min(1,labelAlpha+0.04);
-    if(labelFading) labelAlpha=Math.max(0,labelAlpha-0.04);
-
-    if(labelAlpha>0){
-      const lx=W/2, ly=H/2+70;
-      ctx.fillStyle=`rgba(255,255,255,${labelAlpha*0.4})`;
-      ctx.font='500 12px -apple-system, sans-serif';
-      ctx.textAlign='center';
-      ctx.textBaseline='middle';
-      ctx.fillText('"'+memLabels[labelIdx]+'"', lx, ly);
-    }
-
-    animId=requestAnimationFrame(draw);
-  }
-
-  function init(){
-    resize(); draw();
-    // initial packets
-    for(let i=0;i<4;i++) setTimeout(spawnPacket, i*600);
-  }
-
-  // Start when visible
-  const obs=new IntersectionObserver(entries=>{
-    entries.forEach(e=>{
-      if(e.isIntersecting && !animId){ init(); }
-    });
-  },{threshold:0.1});
-  obs.observe(canvas);
-  window.addEventListener('resize',()=>{ resize(); });
-})();
-
-// ── MARQUEE ──────────────────────────────────────────────────────────────────
-(function(){
-  const tags=[
-    {t:'@claude',c:'#da7756',bc:'rgba(218,119,86,.25)'},
-    {t:'@chatgpt',c:'#10a37f',bc:'rgba(16,163,127,.25)'},
-    {t:'@gemini',c:'#4285f4',bc:'rgba(66,133,244,.25)'},
-    {t:'@perplexity',c:'#20808d',bc:'rgba(32,128,141,.25)'},
-    {t:'@grok',c:'#1d9bf0',bc:'rgba(29,155,240,.25)'},
-    {t:'@mistral',c:'#ff7000',bc:'rgba(255,112,0,.25)'},
-    {t:'@all',c:'#fff',bc:'rgba(255,255,255,.12)'},
-  ];
-  const track=document.getElementById('marqueeTrack');
-  const frag=document.createDocumentFragment();
-  [...tags,...tags,...tags,...tags].forEach(({t,c,bc})=>{
-    const el=document.createElement('span');
-    el.className='mtag';
-    el.textContent=t;
-    el.style.color=c;
-    el.style.borderColor=bc;
-    el.style.background=bc.replace('0.25','0.06');
-    frag.appendChild(el);
+      out.scrollTop = out.scrollHeight;
+    }, line.d);
   });
-  track.appendChild(frag);
-})();
 
-// ── HERO PANEL LOOP ───────────────────────────────────────────────────────────
-(function(){
-  const cards=Array.from(document.querySelectorAll('#panelFeed .rcard'));
-  function loop(){
-    cards.forEach(c=>c.classList.remove('in'));
-    cards.forEach((c,i)=>setTimeout(()=>c.classList.add('in'), 350+i*260));
-    const total=350+cards.length*260;
-    setTimeout(()=>{
-      cards.forEach(c=>c.classList.remove('in'));
-      setTimeout(loop,800);
-    }, total+2800);
+  // Loop: fade out and restart after 9s
+  function loop() {
+    setTimeout(function() {
+      out.style.transition = 'opacity 0.6s';
+      out.style.opacity = '0';
+      setTimeout(function() {
+        out.innerHTML = '';
+        out.appendChild(cursor.cloneNode(true));
+        out.style.opacity = '1';
+        LINES.forEach(function(line, idx) {
+          setTimeout(function() {
+            var el = document.createElement('span');
+            el.className = 'tw-line' + (line.c ? ' ' + line.c : '');
+            el.textContent = '';
+            out.appendChild(el);
+            out.appendChild(document.createElement('br'));
+            if (line.cursor) {
+              el.textContent = line.t.replace(' _', '');
+              var c2 = document.createElement('span');
+              c2.className = 'cursor';
+              c2.textContent = '_';
+              el.appendChild(c2);
+            } else if (line.t) {
+              typeLine(el, line.t, null);
+            }
+            out.scrollTop = out.scrollHeight;
+          }, line.d);
+        });
+        loop();
+      }, 700);
+    }, 9000);
   }
   loop();
 })();
 
-// ── @ALL STAGGER ──────────────────────────────────────────────────────────────
-const allObs=new IntersectionObserver(entries=>{
-  entries.forEach(e=>{
-    if(e.isIntersecting){
-      document.querySelectorAll('#allGrid .acard').forEach((c,i)=>{
-        setTimeout(()=>c.classList.add('in'),i*100);
-      });
-      allObs.unobserve(e.target);
-    }
-  });
-},{threshold:0.1});
-const allGrid=document.getElementById('allGrid');
-if(allGrid) allObs.observe(allGrid);
-
-// ── IMPORT BAR ────────────────────────────────────────────────────────────────
-const importObs=new IntersectionObserver(entries=>{
-  entries.forEach(e=>{
-    if(e.isIntersecting){
-      const bar=document.getElementById('ibar-claude');
-      if(bar){ bar.style.width='0'; setTimeout(()=>{ bar.style.width='72%'; }, 300); }
-      importObs.unobserve(e.target);
-    }
-  });
-},{threshold:0.3});
-const importSites=document.getElementById('importSites');
-if(importSites) importObs.observe(importSites);
+// ── PATTERN CARDS CASCADE ─────────────────────────────────────────────────────
+(function(){
+  var cards = ['pc1','pc2','pc3','pc4'].map(function(id){ return document.getElementById(id) });
+  function run(){
+    cards.forEach(function(c){ if(c) c.classList.remove('vis') });
+    cards.forEach(function(c,i){ if(c) setTimeout(function(){ c.classList.add('vis') }, 150 + i * 250) });
+  }
+  var obs = new IntersectionObserver(function(entries){
+    if(entries[0].isIntersecting){ run(); obs.disconnect() }
+  }, { threshold: 0.15 });
+  if(cards[0]) obs.observe(cards[0]);
+})();
 
 // ── SCROLL REVEAL ─────────────────────────────────────────────────────────────
-const revObs=new IntersectionObserver(entries=>{
-  entries.forEach(e=>{
-    if(e.isIntersecting){ e.target.classList.add('in'); revObs.unobserve(e.target); }
-  });
-},{threshold:0.08});
-document.querySelectorAll('.reveal,.reveal-left,.reveal-scale').forEach(el=>revObs.observe(el));
+var obs2 = new IntersectionObserver(function(entries){
+  entries.forEach(function(e){
+    if(e.isIntersecting){ e.target.classList.add('visible'); obs2.unobserve(e.target) }
+  })
+}, { threshold: 0.06 });
+document.querySelectorAll('.reveal').forEach(function(el){ obs2.observe(el) });
+
+// ── NAV BORDER ────────────────────────────────────────────────────────────────
+window.addEventListener('scroll', function(){
+  document.getElementById('nav').style.borderBottomColor =
+    window.scrollY > 10 ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.07)';
+}, { passive: true });
 </script>
 </body>
 </html>
