@@ -42,9 +42,17 @@ nav{position:fixed;top:0;left:0;right:0;z-index:200;height:52px;
 .nav-logo{font-size:14px;font-weight:700;color:var(--green);letter-spacing:-.01em}
 .nav-logo span{color:rgba(255,255,255,0.35)}
 .nav-links{display:flex;gap:24px}
-.nav-links a{font-size:12px;font-weight:500;color:var(--muted);transition:color .15s}
+.nav-links a{font-size:12px;font-weight:500;color:var(--muted);transition:color .15s;position:relative}
 .nav-links a:hover{color:var(--green)}
 .nav-links a::before{content:'$ ';color:rgba(34,197,94,0.3)}
+.nav-links a[data-tip]::after{
+  content:attr(data-tip);
+  position:absolute;top:calc(100% + 10px);left:50%;transform:translateX(-50%);
+  background:var(--surface);border:1px solid var(--border);border-radius:6px;
+  padding:6px 10px;font-size:10px;color:var(--muted);white-space:nowrap;
+  pointer-events:none;opacity:0;transition:opacity .15s;z-index:300;
+  font-family:var(--mono);letter-spacing:.02em}
+.nav-links a[data-tip]:hover::after{opacity:1}
 .nav-cta{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:6px;
   background:var(--green);color:#000;font-size:12px;font-weight:700;font-family:var(--mono);transition:opacity .15s}
 .nav-cta:hover{opacity:.88}
@@ -201,8 +209,10 @@ footer{background:var(--bg);border-top:1px solid var(--border);padding:48px 0 32
 .footer-tagline{font-family:var(--sans);font-size:13px;color:var(--muted);line-height:1.6}
 .footer-links{display:flex;gap:60px}
 .footer-col h4{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:16px}
-.footer-col a{display:block;font-family:var(--sans);font-size:13.5px;color:var(--muted2);margin-bottom:10px;transition:color .15s}
+.footer-col a{display:block;font-family:var(--sans);font-size:13.5px;color:var(--muted2);margin-bottom:2px;transition:color .15s}
 .footer-col a:hover{color:var(--green)}
+.footer-link-item{margin-bottom:12px}
+.footer-link-desc{display:block;font-family:var(--mono);font-size:10px;color:rgba(255,255,255,0.2);letter-spacing:.02em;line-height:1.4;padding-left:0;margin-top:1px}
 .footer-bottom{display:flex;align-items:center;justify-content:space-between;
   padding-top:24px;border-top:1px solid var(--border);font-family:var(--mono);font-size:11px;color:var(--muted)}
 
@@ -235,10 +245,10 @@ footer{background:var(--bg);border-top:1px solid var(--border);padding:48px 0 32
 <nav id="nav">
   <a href="/" class="nav-logo">crossagent<span>.si</span></a>
   <div class="nav-links">
-    <a href="#layers">layers</a>
-    <a href="#pattern">pattern</a>
-    <a href="#features">features</a>
-    <a href="/docs">docs</a>
+    <a href="#layers" data-tip="individual · team · enterprise">layers</a>
+    <a href="#pattern" data-tip="how your cognitive fingerprint forms">pattern</a>
+    <a href="#features" data-tip="memory + security + pattern engine">features</a>
+    <a href="/docs" data-tip="api reference + integration guides">docs</a>
   </div>
   <a href="/install" class="nav-cta">start free →</a>
 </nav>
@@ -761,24 +771,24 @@ footer{background:var(--bg);border-top:1px solid var(--border);padding:48px 0 32
       <div class="footer-links">
         <div class="footer-col">
           <h4>Product</h4>
-          <a href="/dashboard">Dashboard</a>
-          <a href="/memories">Memories</a>
-          <a href="/patterns">Patterns</a>
-          <a href="/install">Install</a>
-          <a href="/changelog">Changelog</a>
+          <div class="footer-link-item"><a href="/dashboard">Dashboard</a><span class="footer-link-desc">usage meters · memories · ask</span></div>
+          <div class="footer-link-item"><a href="/memories">Memories</a><span class="footer-link-desc">browse · search · edit · export</span></div>
+          <div class="footer-link-item"><a href="/patterns">Patterns</a><span class="footer-link-desc">cognitive fingerprint decoded live</span></div>
+          <div class="footer-link-item"><a href="/install">Install</a><span class="footer-link-desc">chrome extension + npm sdk setup</span></div>
+          <div class="footer-link-item"><a href="/changelog">Changelog</a><span class="footer-link-desc">what shipped and when</span></div>
         </div>
         <div class="footer-col">
           <h4>Developers</h4>
-          <a href="/docs">API Docs</a>
-          <a href="https://backend-wine-phi-85.vercel.app/mcp" target="_blank" rel="noopener">MCP Server</a>
-          <a href="https://github.com/TanmaySangam18" target="_blank" rel="noopener">GitHub</a>
+          <div class="footer-link-item"><a href="/docs">API Docs</a><span class="footer-link-desc">rest endpoints · auth · rate limits</span></div>
+          <div class="footer-link-item"><a href="https://backend-wine-phi-85.vercel.app/mcp" target="_blank" rel="noopener">MCP Server</a><span class="footer-link-desc">plug into claude desktop in 60s</span></div>
+          <div class="footer-link-item"><a href="https://github.com/TanmaySangam18" target="_blank" rel="noopener">GitHub</a><span class="footer-link-desc">source · issues · contributions</span></div>
         </div>
         <div class="footer-col">
           <h4>Company</h4>
-          <a href="/blog">Blog</a>
-          <a href="/privacy">Privacy</a>
-          <a href="/terms">Terms</a>
-          <a href="mailto:sangam.d@northeastern.edu">Contact</a>
+          <div class="footer-link-item"><a href="/blog">Blog</a><span class="footer-link-desc">research · updates · deep dives</span></div>
+          <div class="footer-link-item"><a href="/privacy">Privacy</a><span class="footer-link-desc">how we store and protect your data</span></div>
+          <div class="footer-link-item"><a href="/terms">Terms</a><span class="footer-link-desc">usage terms + bsl 1.1 license</span></div>
+          <div class="footer-link-item"><a href="mailto:sangam.d@northeastern.edu">Contact</a><span class="footer-link-desc">questions · partnerships · press</span></div>
         </div>
       </div>
     </div>
