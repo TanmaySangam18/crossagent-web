@@ -100,30 +100,29 @@ export default function PatternsPage() {
     { href: '/patterns', label: 'Patterns' },
     { href: '/team', label: 'Team' },
     { href: '/security', label: 'Security' },
+    { href: '/settings', label: 'Settings' },
   ]
 
   return (
     <div style={{ minHeight: '100vh', background: '#0a0a0a', color: '#e5e5e5', fontFamily: 'system-ui, -apple-system, sans-serif' }}>
       <style>{`@keyframes ping { 0%,100%{transform:scale(1);opacity:0.3} 50%{transform:scale(1.8);opacity:0} }`}</style>
 
-      <nav style={{ borderBottom: '1px solid #1a1a1a', padding: '0 24px', display: 'flex', alignItems: 'center', height: 56, gap: 32 }}>
-        <Link href="/dashboard" style={{ fontSize: 15, fontWeight: 700, color: '#fff', textDecoration: 'none', letterSpacing: '-0.3px' }}>
-          engram
-        </Link>
-        <div style={{ display: 'flex', gap: 24, flex: 1 }}>
-          {NAV.map(({ href, label }) => (
-            <Link key={href} href={href} style={{
-              fontSize: 13, color: href === '/patterns' ? '#fff' : '#555',
-              textDecoration: 'none', fontWeight: href === '/patterns' ? 600 : 400,
-              borderBottom: href === '/patterns' ? '2px solid #7c3aed' : '2px solid transparent',
-              paddingBottom: 2,
-            }}>{label}</Link>
-          ))}
+      <nav className="dash-nav">
+        <div className="dash-nav-inner">
+          <Link href="/" className="dash-logo"><span style={{ color: '#22c55e' }}>◈</span> engram</Link>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
+            {NAV.map(({ href, label }) => (
+              <Link key={href} href={href} style={{
+                fontSize: 13, color: href === '/patterns' ? '#fff' : '#555',
+                textDecoration: 'none', fontWeight: href === '/patterns' ? 600 : 400,
+              }}>{label}</Link>
+            ))}
+            <UserButton />
+          </div>
         </div>
-        <UserButton />
       </nav>
 
-      <div style={{ maxWidth: 1100, margin: '0 auto', padding: '32px 24px' }}>
+      <div style={{ maxWidth: 1100, margin: '0 auto', padding: '88px 24px 32px' }}>
 
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 32 }}>
           <div>

@@ -9,22 +9,22 @@ export default function SettingsPage() {
 
   return (
     <div style={{ minHeight: '100vh', background: '#0a0a0a', color: '#e5e5e5', fontFamily: 'system-ui,-apple-system,sans-serif' }}>
-      <nav style={{ borderBottom: '1px solid #1a1a1a', padding: '0 24px', display: 'flex', alignItems: 'center', height: 56, gap: 32 }}>
-        <Link href="/dashboard" style={{ fontSize: 15, fontWeight: 700, color: '#fff', textDecoration: 'none' }}>engram</Link>
-        <div style={{ display: 'flex', gap: 24, flex: 1 }}>
-          {['/dashboard', '/memories', '/patterns', '/team', '/security'].map(href => (
-            <Link key={href} href={href} style={{ fontSize: 13, color: '#555', textDecoration: 'none' }}>
-              {href.slice(1).charAt(0).toUpperCase() + href.slice(2)}
-            </Link>
-          ))}
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <span style={{ fontSize: 13, fontWeight: 600, color: '#fff' }}>Settings</span>
-          <UserButton />
+      <nav className="dash-nav">
+        <div className="dash-nav-inner">
+          <Link href="/" className="dash-logo"><span style={{ color: '#22c55e' }}>◈</span> engram</Link>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
+            {['/dashboard', '/memories', '/patterns', '/team', '/security', '/settings'].map(href => (
+              <Link key={href} href={href} style={{
+                fontSize: 13, color: href === '/settings' ? '#fff' : '#555',
+                textDecoration: 'none', fontWeight: href === '/settings' ? 600 : 400,
+              }}>{href.slice(1).charAt(0).toUpperCase() + href.slice(2)}</Link>
+            ))}
+            <UserButton />
+          </div>
         </div>
       </nav>
 
-      <div style={{ maxWidth: 900, margin: '0 auto', padding: '32px 24px' }}>
+      <div style={{ maxWidth: 900, margin: '0 auto', padding: '88px 24px 32px' }}>
         <div style={{ marginBottom: 32 }}>
           <h1 style={{ fontSize: 24, fontWeight: 700, color: '#fff', margin: 0 }}>Settings</h1>
           <p style={{ fontSize: 13, color: '#555', margin: '4px 0 0' }}>Enterprise SSO, organization management, and API access</p>

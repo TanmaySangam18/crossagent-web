@@ -100,19 +100,17 @@ export default function TeamPage() {
 
   return (
     <div style={{ minHeight: '100vh', background: BG, fontFamily: SANS, color: TEXT }}>
-      <nav style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 100, background: 'rgba(10,10,10,0.95)', backdropFilter: 'blur(12px)', borderBottom: `1px solid ${BORDER}` }}>
-        <div style={{ maxWidth: 1120, margin: '0 auto', padding: '0 24px', height: 56, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Link href="/" style={{ fontFamily: MONO, fontSize: 14, fontWeight: 700, color: TEXT, textDecoration: 'none', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <span style={{ color: ACCENT }}>◈</span> engram
-          </Link>
+      <nav className="dash-nav">
+        <div className="dash-nav-inner">
+          <Link href="/" className="dash-logo"><span style={{ color: ACCENT }}>◈</span> engram</Link>
           <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
             {NAV_LINKS.map(({ href, label }) => (
               <Link key={href} href={href} style={{ fontSize: 13, color: href === '/team' ? TEXT : '#555', textDecoration: 'none', fontWeight: href === '/team' ? 600 : 400 }}>
                 {label}
               </Link>
             ))}
+            <UserButton />
           </div>
-          <UserButton />
         </div>
       </nav>
 

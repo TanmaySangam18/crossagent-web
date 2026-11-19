@@ -174,25 +174,23 @@ ${anomalies.length > 0 ? `<h2 style="font-size:13px;margin:16px 0 8px">Active An
 
   return (
     <div style={{ minHeight: '100vh', background: '#0a0a0a', color: '#e5e5e5', fontFamily: 'system-ui,-apple-system,sans-serif' }}>
-      <nav style={{ borderBottom: '1px solid #1a1a1a', padding: '0 24px', display: 'flex', alignItems: 'center', height: 56, gap: 32 }}>
-        <Link href="/dashboard" style={{ fontSize: 15, fontWeight: 700, color: '#fff', textDecoration: 'none' }}>engram</Link>
-        <div style={{ display: 'flex', gap: 24, flex: 1 }}>
-          {['/dashboard', '/memories', '/patterns', '/team', '/security'].map(href => (
-            <Link key={href} href={href} style={{
-              fontSize: 13, color: href === '/security' ? '#fff' : '#555', textDecoration: 'none',
-              fontWeight: href === '/security' ? 600 : 400,
-              borderBottom: href === '/security' ? '2px solid #dc2626' : '2px solid transparent', paddingBottom: 2,
-            }}>{href.slice(1).charAt(0).toUpperCase() + href.slice(2)}</Link>
-          ))}
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <Link href="/settings" style={{ fontSize: 12, color: '#555', textDecoration: 'none' }}>Settings</Link>
-          <span style={{ fontSize: 11, color: '#dc2626', background: '#dc262610', padding: '3px 10px', borderRadius: 4, border: '1px solid #dc262630' }}>● SECURITY OPS</span>
-          <UserButton />
+      <nav className="dash-nav">
+        <div className="dash-nav-inner">
+          <Link href="/" className="dash-logo"><span style={{ color: '#22c55e' }}>◈</span> engram</Link>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
+            {['/dashboard', '/memories', '/patterns', '/team', '/security', '/settings'].map(href => (
+              <Link key={href} href={href} style={{
+                fontSize: 13, color: href === '/security' ? '#fff' : '#555', textDecoration: 'none',
+                fontWeight: href === '/security' ? 600 : 400,
+              }}>{href.slice(1).charAt(0).toUpperCase() + href.slice(2)}</Link>
+            ))}
+            <span style={{ fontSize: 11, color: '#dc2626', background: '#dc262610', padding: '3px 10px', borderRadius: 4, border: '1px solid #dc262630' }}>● SECURITY OPS</span>
+            <UserButton />
+          </div>
         </div>
       </nav>
 
-      <div style={{ maxWidth: 1200, margin: '0 auto', padding: '32px 24px' }}>
+      <div style={{ maxWidth: 1200, margin: '0 auto', padding: '88px 24px 32px' }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 32 }}>
           <div>
             <h1 style={{ fontSize: 24, fontWeight: 700, color: '#fff', margin: 0 }}>Security &amp; Compliance</h1>
