@@ -109,13 +109,29 @@ function timeAgo(ts: string) {
   return `${Math.floor(h / 24)}d ago`
 }
 
-function RecentMemories({ memories, loading }: { memories: EngramMemory[]; loading: boolean }) {
+function RecentMemories({ memories, loading, onSeed, seeding }: { memories: EngramMemory[]; loading: boolean; onSeed?: () => void; seeding?: boolean }) {
   const recent = memories.slice(0, 5)
   if (loading) return <p style={{ fontSize: 13, color: 'var(--gray-400)' }}>Loading…</p>
   if (!recent.length) return (
-    <p style={{ fontSize: 13, color: 'var(--gray-400)' }}>
-      No memories yet. Tag @claude or @gemini in any AI chat to create your first one.
-    </p>
+    <div>
+      <p style={{ fontSize: 13, color: 'var(--gray-500)', marginBottom: 16, lineHeight: 1.6 }}>
+        No memories yet — the extension builds them automatically as you chat with AI.<br />
+        <span style={{ color: 'var(--gray-400)' }}>Want to see what it looks like first?</span>
+      </p>
+      <button
+        onClick={onSeed}
+        disabled={seeding}
+        style={{
+          padding: '8px 16px', borderRadius: 8, fontSize: 13, fontWeight: 600,
+          cursor: seeding ? 'not-allowed' : 'pointer',
+          background: seeding ? 'var(--gray-100)' : 'var(--black)',
+          color: seeding ? 'var(--gray-400)' : 'var(--white)',
+          border: '1px solid transparent', transition: 'all 0.15s',
+        }}
+      >
+        {seeding ? 'Loading…' : 'Load 5 sample memories →'}
+      </button>
+    </div>
   )
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
@@ -184,6 +200,7 @@ export default function Dashboard() {
   const [digestSaved, setDigestSaved] = useState(false)
   const [digestSaving, setDigestSaving] = useState(false)
   const [answer, setAnswer] = useState('')
+  const [seeding, setSeeding] = useState(false)
   const [loading, setLoading] = useState(false)
   const backend = process.env.NEXT_PUBLIC_BACKEND_URL
 
@@ -272,6 +289,20 @@ export default function Dashboard() {
       setAnswer('Could not reach backend.')
     }
     setLoading(false)
+  }
+
+  async function seedDemo() {
+    setSeeding(true)
+    try {
+      const token = await getToken()
+      const res = await fetch(`${backend}/memory/seed-demo`, {
+        method: 'POST',
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      })
+      const data = await res.json()
+      if (data.seeded > 0) window.location.reload()
+    } catch {}
+    setSeeding(false)
   }
 
   return (
@@ -411,7 +442,7 @@ export default function Dashboard() {
               </Link>
             </div>
             <div className="card-body">
-              <RecentMemories memories={memories} loading={memoriesLoading} />
+              <RecentMemories memories={memories} loading={memoriesLoading} onSeed={seedDemo} seeding={seeding} />
             </div>
           </div>
 

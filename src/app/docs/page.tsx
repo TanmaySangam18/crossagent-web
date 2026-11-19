@@ -365,7 +365,9 @@ const { response, model, memories_used } = await res.json()`}</Code>
 {
   "mcpServers": {
     "crossagent": {
-      "url": "${API_BASE}/mcp"
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "${API_BASE}/mcp"],
+      "env": { "MCP_HEADER_AUTHORIZATION": "Bearer eng_YOUR_KEY" }
     }
   }
 }`}</Code>
@@ -400,8 +402,8 @@ const { response, model, memories_used } = await res.json()`}</Code>
               ))}
             </div>
             <div style={{ background: '#0f1a2e', border: `1px solid ${ACCENT}30`, borderRadius: 8, padding: '14px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ fontFamily: SANS, fontSize: 14, color: MUTED }}>Need higher limits? Upgrade to Pro — $9/mo, cancel anytime.</span>
-              <a href="mailto:sangam.d@northeastern.edu?subject=Crossagent Pro" style={{ fontFamily: SANS, fontSize: 13, fontWeight: 700, color: '#fff', background: ACCENT, padding: '8px 18px', borderRadius: 6, textDecoration: 'none', whiteSpace: 'nowrap' }}>Get Pro →</a>
+              <span style={{ fontFamily: SANS, fontSize: 14, color: MUTED }}>Need higher limits? Paid plans are coming soon — reach out to get early access.</span>
+              <a href="https://x.com/TanmaySangam18" target="_blank" rel="noreferrer" style={{ fontFamily: SANS, fontSize: 13, fontWeight: 700, color: '#fff', background: ACCENT, padding: '8px 18px', borderRadius: 6, textDecoration: 'none', whiteSpace: 'nowrap' }}>DM on X →</a>
             </div>
           </Section>
 
