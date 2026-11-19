@@ -1,29 +1,26 @@
 import Link from 'next/link'
 
-const BG = '#ffffff'
-const TEXT = '#0a0a0a'
-const MUTED = '#666666'
-const SUBTLE = '#444444'
-const BORDER = '#e5e5e5'
-const ACCENT = '#2563eb'
-const MONO = '"SF Mono", "Fira Code", ui-monospace, monospace'
-const SANS = '-apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Helvetica, Arial, sans-serif'
+const BG = '#0a0a0a'
+const TEXT = '#ffffff'
+const MUTED = '#888888'
+const SUBTLE = '#aaaaaa'
+const BORDER = '#1e1e1e'
+const ACCENT = '#22c55e'
+const MONO = '"JetBrains Mono", "SF Mono", "Fira Code", ui-monospace, monospace'
+const SANS = 'system-ui,-apple-system,sans-serif'
 const CWS_URL = '/install'
 
 function PostNav() {
   return (
-    <nav style={{ position: 'sticky', top: 0, zIndex: 50, background: BG, borderBottom: `1px solid ${BORDER}` }}>
+    <nav style={{ position: 'sticky', top: 0, zIndex: 50, background: 'rgba(10,10,10,0.95)', backdropFilter: 'blur(12px)', borderBottom: '1px solid #1e1e1e' }}>
       <div style={{ maxWidth: 1100, margin: '0 auto', padding: '14px 32px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none', color: TEXT, fontFamily: MONO, fontSize: 15, fontWeight: 500 }}>
-          <span style={{ color: ACCENT, fontSize: 16 }}>◈</span>
+        <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none', color: '#fff', fontFamily: MONO, fontSize: 15, fontWeight: 500 }}>
+          <span style={{ color: '#22c55e', fontSize: 16 }}>◈</span>
           crossagent.si
         </Link>
         <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
-          <Link href="/blog" style={{ color: SUBTLE, textDecoration: 'none', fontSize: 14 }}>← Blog</Link>
-          <a href={CWS_URL} target="_blank" rel="noreferrer"
-            style={{ background: TEXT, color: BG, padding: '8px 16px', borderRadius: 7, fontSize: 14, fontWeight: 500, textDecoration: 'none' }}>
-            Add to Chrome
-          </a>
+          <Link href="/blog" style={{ color: '#555', textDecoration: 'none', fontSize: 14 }}>← Blog</Link>
+          <Link href="/dashboard" style={{ background: '#22c55e', color: '#000', padding: '8px 18px', borderRadius: 7, fontSize: 14, fontWeight: 600, textDecoration: 'none' }}>Dashboard</Link>
         </div>
       </div>
     </nav>
@@ -102,7 +99,7 @@ export default function WhyNativePost() {
                 body: "The architecture makes this technically impossible on the native path. The extension works entirely within your browser's sandbox. Your message goes from your keypress to Claude's input element through Chrome's inter-tab messaging API — a local IPC channel, not a network socket.",
               },
             ].map(item => (
-              <div key={item.title} style={{ padding: '24px 28px', border: `1px solid ${BORDER}`, borderRadius: 12, background: BG }}>
+              <div key={item.title} style={{ padding: '24px 28px', border: `1px solid ${BORDER}`, borderRadius: 12, background: '#111' }}>
                 <div style={{ fontSize: 18, color: ACCENT, marginBottom: 10 }}>{item.icon}</div>
                 <div style={{ fontSize: 15, fontWeight: 600, color: TEXT, marginBottom: 8 }}>{item.title}</div>
                 <div style={{ fontSize: 14, color: MUTED, lineHeight: 1.65 }}>{item.body}</div>
@@ -120,9 +117,9 @@ export default function WhyNativePost() {
             A few things to know about how Engram handles this:
           </p>
           <ul style={{ paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 10, margin: '16px 0 24px' }}>
-            <li>Your memories are tied to a random client-generated ID with a <code style={{ fontFamily: MONO, fontSize: 14, background: '#f4f4f5', padding: '1px 5px', borderRadius: 3 }}>ca_</code> prefix. No email, no name, no account required.</li>
+            <li>Your memories are tied to a random client-generated ID with a <code style={{ fontFamily: MONO, fontSize: 14, background: '#1e1e1e', padding: '1px 5px', borderRadius: 3 }}>ca_</code> prefix. No email, no name, no account required.</li>
             <li>You can delete any individual memory from the panel with a single click.</li>
-            <li>You can wipe everything at once via the API: <code style={{ fontFamily: MONO, fontSize: 14, background: '#f4f4f5', padding: '1px 5px', borderRadius: 3 }}>DELETE /memory/delete/all?userId=</code></li>
+            <li>You can wipe everything at once via the API: <code style={{ fontFamily: MONO, fontSize: 14, background: '#1e1e1e', padding: '1px 5px', borderRadius: 3 }}>DELETE /memory/delete/all?userId=</code></li>
             <li>The backend code is MIT licensed and self-hostable. If you want your memories on your own infrastructure, you can point the extension at your own deployment.</li>
             <li>Native routing — the @mention calls — never touches Engram. Those are completely separate systems.</li>
           </ul>
@@ -137,7 +134,7 @@ export default function WhyNativePost() {
             Here is how I verify that native routing is real every time I make a change:
           </p>
           <p>
-            Disconnect from the internet. Open Claude and ChatGPT in separate tabs. They&apos;ve already loaded. Type <code style={{ fontFamily: MONO, fontSize: 15, background: '#f4f4f5', padding: '1px 6px', borderRadius: 4 }}>@claude test</code> in ChatGPT.
+            Disconnect from the internet. Open Claude and ChatGPT in separate tabs. They&apos;ve already loaded. Type <code style={{ fontFamily: MONO, fontSize: 15, background: '#1e1e1e', padding: '1px 6px', borderRadius: 4 }}>@claude test</code> in ChatGPT.
           </p>
           <p>
             It works. Claude responds. Because the routing was always happening inside your browser, not through a server somewhere.
@@ -153,11 +150,11 @@ export default function WhyNativePost() {
           </div>
         </div>
 
-        <div style={{ marginTop: 64, padding: '36px', background: '#fafafa', border: `1px solid ${BORDER}`, borderRadius: 14, textAlign: 'center' }}>
+        <div style={{ marginTop: 64, padding: '36px', background: '#111', border: `1px solid ${BORDER}`, borderRadius: 14, textAlign: 'center' }}>
           <p style={{ fontSize: 18, fontWeight: 600, color: TEXT, margin: '0 0 8px' }}>No API key. No proxy. No extra cost.</p>
           <p style={{ fontSize: 14, color: MUTED, margin: '0 0 20px' }}>Install Crossagent and use your existing AI subscriptions the way they were meant to work.</p>
           <a href={CWS_URL} target="_blank" rel="noreferrer"
-            style={{ background: TEXT, color: BG, padding: '12px 24px', borderRadius: 8, fontSize: 14, fontWeight: 500, textDecoration: 'none' }}>
+            style={{ background: '#22c55e', color: '#000', padding: '12px 24px', borderRadius: 8, fontSize: 14, fontWeight: 500, textDecoration: 'none' }}>
             Add to Chrome — free →
           </a>
         </div>

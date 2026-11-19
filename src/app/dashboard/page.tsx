@@ -1,8 +1,31 @@
 'use client'
-import { UserButton, useUser } from '@clerk/nextjs'
-import { useState, useEffect, Suspense } from 'react'
+import { UserButton, useUser, useAuth } from '@clerk/nextjs'
+import { useState, useEffect, useCallback, Suspense } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
+
+interface BillingStatus {
+  plan: 'free' | 'pro' | 'team'
+  usage: { store: number; search: number; ask: number }
+  limits: { store: number; search: number; ask: number }
+}
+
+function useBilling(getToken: () => Promise<string | null>) {
+  const [billing, setBilling] = useState<BillingStatus | null>(null)
+  const backend = process.env.NEXT_PUBLIC_BACKEND_URL
+  useEffect(() => {
+    getToken().then(token => {
+      if (!token) return
+      fetch(`${backend}/stripe/status`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+        .then(r => r.json())
+        .then(d => { if (d.plan) setBilling(d) })
+        .catch(() => {})
+    })
+  }, [getToken, backend])
+  return billing
+}
 
 const AGENT_COLORS: Record<string, string> = {
   claude: '#da7756', chatgpt: '#10a37f', gemini: '#4285f4',
@@ -25,18 +48,22 @@ interface EngramMemory {
   created_at: string
 }
 
-function useMemories(userId: string | undefined) {
+function useMemories(getToken: () => Promise<string | null>) {
   const [memories, setMemories] = useState<EngramMemory[]>([])
   const [loading, setLoading] = useState(true)
   const backend = process.env.NEXT_PUBLIC_BACKEND_URL
   useEffect(() => {
-    if (!userId) return
-    fetch(`${backend}/memory/list?userId=${userId}`)
-      .then(r => r.json())
-      .then(d => setMemories(d.memories || []))
-      .catch(() => {})
-      .finally(() => setLoading(false))
-  }, [userId, backend])
+    getToken().then(token => {
+      if (!token) return
+      fetch(`${backend}/memory/list`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+        .then(r => r.json())
+        .then(d => setMemories(d.memories || []))
+        .catch(() => {})
+        .finally(() => setLoading(false))
+    })
+  }, [getToken, backend])
   return { memories, loading }
 }
 
@@ -139,13 +166,79 @@ function UpgradeBanner() {
   )
 }
 
+interface ApiKey {
+  id: string
+  name: string
+  created_at: string
+  last_used_at: string | null
+}
+
 export default function Dashboard() {
   const { user } = useUser()
-  const { memories, loading: memoriesLoading } = useMemories(user?.id)
+  const { getToken } = useAuth()
+  const stableGetToken = useCallback(getToken, [])
+  const { memories, loading: memoriesLoading } = useMemories(stableGetToken)
+  const billing = useBilling(stableGetToken)
   const [question, setQuestion] = useState('')
+  const [digestEmail, setDigestEmail] = useState('')
+  const [digestSaved, setDigestSaved] = useState(false)
+  const [digestSaving, setDigestSaving] = useState(false)
   const [answer, setAnswer] = useState('')
   const [loading, setLoading] = useState(false)
   const [idCopied, setIdCopied] = useState(false)
+  const backend = process.env.NEXT_PUBLIC_BACKEND_URL
+
+  // API keys state
+  const [apiKeys, setApiKeys] = useState<ApiKey[]>([])
+  const [newKeyValue, setNewKeyValue] = useState<string | null>(null)
+  const [keyCopied, setKeyCopied] = useState(false)
+  const [generatingKey, setGeneratingKey] = useState(false)
+  const [keyName, setKeyName] = useState('')
+
+  useEffect(() => {
+    getToken().then(token => {
+      if (!token) return
+      fetch(`${backend}/memory/api-keys`, { headers: { Authorization: `Bearer ${token}` } })
+        .then(r => r.json())
+        .then(d => setApiKeys(d.keys || []))
+        .catch(() => {})
+    })
+  }, [getToken, backend])
+
+  async function generateKey() {
+    setGeneratingKey(true)
+    try {
+      const token = await getToken()
+      const res = await fetch(`${backend}/memory/api-keys`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        body: JSON.stringify({ name: keyName.trim() || 'Default' }),
+      })
+      const data = await res.json()
+      if (data.key) {
+        setNewKeyValue(data.key)
+        setKeyName('')
+        const token2 = await getToken()
+        fetch(`${backend}/memory/api-keys`, { headers: { Authorization: `Bearer ${token2}` } })
+          .then(r => r.json()).then(d => setApiKeys(d.keys || []))
+      }
+    } finally {
+      setGeneratingKey(false)
+    }
+  }
+
+  async function deleteKey(id: string) {
+    const token = await getToken()
+    await fetch(`${backend}/memory/api-keys/${id}`, {
+      method: 'DELETE',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    })
+    setApiKeys(prev => prev.filter(k => k.id !== id))
+  }
+
+  function copyKey(val: string) {
+    navigator.clipboard.writeText(val).then(() => { setKeyCopied(true); setTimeout(() => setKeyCopied(false), 2000) })
+  }
 
   function copyId() {
     if (!user?.id) return
@@ -155,20 +248,37 @@ export default function Dashboard() {
     })
   }
 
+  async function saveDigestEmail() {
+    if (!digestEmail.trim()) return
+    setDigestSaving(true)
+    try {
+      const token = await getToken()
+      await fetch(`${backend}/stripe/email`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        body: JSON.stringify({ email: digestEmail.trim() }),
+      })
+      setDigestSaved(true)
+      setTimeout(() => setDigestSaved(false), 3000)
+    } catch {}
+    setDigestSaving(false)
+  }
+
   async function askMemory() {
     if (!question.trim()) return
     setLoading(true)
     setAnswer('')
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/memory/ask`, {
+      const token = await getToken()
+      const res = await fetch(`${backend}/memory/ask`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId: user?.id, question }),
+        headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        body: JSON.stringify({ question }),
       })
       const data = await res.json()
       setAnswer(data.response || 'No response.')
     } catch {
-      setAnswer('Could not reach backend. Is it running on localhost:3001?')
+      setAnswer('Could not reach backend.')
     }
     setLoading(false)
   }
@@ -183,10 +293,18 @@ export default function Dashboard() {
       {/* Top nav */}
       <nav className="dash-nav">
         <div className="dash-nav-inner">
-          <Link href="/" className="dash-logo">crossagent.si</Link>
+          <Link href="/" className="dash-logo"><span style={{ color: '#22c55e' }}>◈</span> engram</Link>
           <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
-            <Link href="/memories" style={{ fontSize: 14, color: 'var(--gray-600)' }}>Memories</Link>
-            <Link href="/pricing" style={{ fontSize: 14, color: 'var(--gray-600)' }}>Pricing</Link>
+            {[
+              { href: '/dashboard', label: 'Dashboard' },
+              { href: '/memories', label: 'Memories' },
+              { href: '/patterns', label: 'Patterns' },
+              { href: '/team', label: 'Team' },
+              { href: '/security', label: 'Security' },
+              { href: '/settings', label: 'Settings' },
+            ].map(({ href, label }) => (
+              <Link key={href} href={href} style={{ fontSize: 13, color: href === '/dashboard' ? '#fff' : 'var(--gray-600)', fontWeight: href === '/dashboard' ? 600 : 400, textDecoration: 'none' }}>{label}</Link>
+            ))}
             <UserButton />
           </div>
         </div>
@@ -195,22 +313,26 @@ export default function Dashboard() {
       <div style={{ display: 'flex', flex: 1, paddingTop: 56 }}>
         {/* Sidebar */}
         <aside style={{
-          width: 220, flexShrink: 0, borderRight: '1px solid var(--gray-200)',
+          width: 220, flexShrink: 0, borderRight: '1px solid #1e1e1e',
           padding: '32px 16px', position: 'sticky', top: 56, height: 'calc(100vh - 56px)',
-          background: 'var(--gray-50)',
+          background: '#0d0d0d',
         }}>
           <p style={{ fontSize: 11, fontFamily: 'var(--font-mono)', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--gray-400)', marginBottom: 12, paddingLeft: 12 }}>Navigation</p>
           {[
             { href: '/dashboard', label: 'Overview', active: true },
             { href: '/memories', label: 'Memories' },
+            { href: '/patterns', label: 'Patterns' },
+            { href: '/team', label: 'Team' },
+            { href: '/security', label: 'Security' },
+            { href: '/settings', label: 'Settings' },
             { href: '/pricing', label: 'Upgrade' },
           ].map(item => (
             <Link key={item.href} href={item.href} style={{
               display: 'block', padding: '8px 12px', borderRadius: 8, fontSize: 14,
               fontWeight: item.active ? 600 : 400,
-              background: item.active ? 'var(--white)' : 'transparent',
-              color: item.active ? 'var(--black)' : 'var(--gray-600)',
-              border: item.active ? '1px solid var(--gray-200)' : '1px solid transparent',
+              background: item.active ? '#1a1a1a' : 'transparent',
+              color: item.active ? '#ffffff' : 'var(--gray-600)',
+              border: item.active ? '1px solid #1e1e1e' : '1px solid transparent',
               marginBottom: 4, textDecoration: 'none',
             }}>{item.label}</Link>
           ))}
@@ -218,8 +340,33 @@ export default function Dashboard() {
           <div style={{ position: 'absolute', bottom: 24, left: 16, right: 16 }}>
             <div style={{ padding: '12px', borderRadius: 8, background: 'var(--black)', color: 'var(--white)' }}>
               <p style={{ fontSize: 11, fontFamily: 'var(--font-mono)', textTransform: 'uppercase', letterSpacing: '0.1em', opacity: 0.4, marginBottom: 4 }}>Plan</p>
-              <p style={{ fontSize: 13, fontWeight: 600, marginBottom: 8 }}>Free tier</p>
-              <Link href="/pricing" style={{ fontSize: 12, color: 'rgba(255,255,255,0.5)', textDecoration: 'underline' }}>Upgrade to Pro →</Link>
+              <p style={{ fontSize: 13, fontWeight: 600, marginBottom: billing?.plan === 'free' ? 10 : 0, textTransform: 'capitalize' }}>
+                {billing ? billing.plan === 'free' ? 'Free tier' : `${billing.plan} ✓` : '…'}
+              </p>
+              {billing?.plan === 'free' && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 10 }}>
+                  {(['store', 'search', 'ask'] as const).map(op => {
+                    const used = billing.usage[op]
+                    const limit = billing.limits[op]
+                    const pct = Math.min(100, Math.round((used / limit) * 100))
+                    const danger = pct >= 80
+                    return (
+                      <div key={op}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 2 }}>
+                          <span style={{ fontSize: 10, opacity: 0.5, fontFamily: 'var(--font-mono)', textTransform: 'capitalize' }}>{op}</span>
+                          <span style={{ fontSize: 10, opacity: 0.5, fontFamily: 'var(--font-mono)' }}>{used}/{limit}</span>
+                        </div>
+                        <div style={{ height: 3, background: 'rgba(255,255,255,0.15)', borderRadius: 2 }}>
+                          <div style={{ height: '100%', borderRadius: 2, width: `${pct}%`, background: danger ? '#f87171' : 'rgba(255,255,255,0.6)', transition: 'width 0.4s' }} />
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
+              {billing?.plan === 'free' && (
+                <Link href="/pricing" style={{ fontSize: 12, color: 'rgba(255,255,255,0.5)', textDecoration: 'underline' }}>Upgrade to Pro →</Link>
+              )}
             </div>
           </div>
         </aside>
@@ -321,6 +468,97 @@ export default function Dashboard() {
             </div>
           </div>
 
+          {/* API Keys */}
+          <div className="card">
+            <div className="card-header">
+              <span className="card-label">Engram API Keys</span>
+              <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', color: 'var(--gray-400)' }}>for Claude · Cursor · MCP</span>
+            </div>
+            <div className="card-body">
+              <p className="card-desc">
+                Generate a key to connect any MCP-compatible AI (Claude Desktop, Cursor, Windsurf) to your Engram memory. The key is shown once — save it.
+              </p>
+
+              {/* New key revealed */}
+              {newKeyValue && (
+                <div style={{ marginBottom: 16, padding: '12px 14px', borderRadius: 8, background: '#f0fff4', border: '1px solid #b2f2bb' }}>
+                  <p style={{ fontSize: 11, fontFamily: 'var(--font-mono)', color: '#2f9e44', fontWeight: 700, marginBottom: 8, letterSpacing: '0.06em' }}>
+                    ✓ KEY GENERATED — COPY IT NOW. It won't be shown again.
+                  </p>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <code style={{ flex: 1, fontSize: 12, fontFamily: 'var(--font-mono)', background: 'var(--white)', padding: '8px 10px', borderRadius: 6, border: '1px solid #b2f2bb', wordBreak: 'break-all', color: '#1a1a1a' }}>
+                      {newKeyValue}
+                    </code>
+                    <button onClick={() => copyKey(newKeyValue)} style={{ padding: '8px 14px', borderRadius: 6, fontSize: 12, fontWeight: 700, cursor: 'pointer', background: keyCopied ? '#2f9e44' : 'var(--black)', color: 'var(--white)', border: 'none', flexShrink: 0, transition: 'all 0.2s' }}>
+                      {keyCopied ? 'Copied!' : 'Copy'}
+                    </button>
+                  </div>
+                  <p style={{ fontSize: 11, color: '#2f9e44', marginTop: 8 }}>
+                    Add to Claude Desktop: <code style={{ background: '#d1fae5', padding: '1px 5px', borderRadius: 3, fontSize: 11 }}>Authorization: Bearer {newKeyValue.slice(0, 12)}…</code>
+                  </p>
+                  <button onClick={() => setNewKeyValue(null)} style={{ marginTop: 10, fontSize: 11, color: '#6b7280', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline' }}>
+                    I've saved it, dismiss
+                  </button>
+                </div>
+              )}
+
+              {/* Generate form */}
+              <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
+                <input
+                  value={keyName}
+                  onChange={e => setKeyName(e.target.value)}
+                  placeholder="Key name (e.g. Claude Desktop)"
+                  onKeyDown={e => { if (e.key === 'Enter') generateKey() }}
+                  style={{ flex: 1, border: '1px solid var(--gray-200)', borderRadius: 8, padding: '8px 12px', fontSize: 13, outline: 'none', background: 'var(--white)' }}
+                />
+                <button onClick={generateKey} disabled={generatingKey} style={{ padding: '8px 16px', borderRadius: 8, fontSize: 13, fontWeight: 700, cursor: 'pointer', background: 'var(--black)', color: 'var(--white)', border: 'none', flexShrink: 0, opacity: generatingKey ? 0.6 : 1 }}>
+                  {generatingKey ? 'Generating…' : '+ Generate key'}
+                </button>
+              </div>
+
+              {/* Key list */}
+              {apiKeys.length > 0 && (
+                <div style={{ border: '1px solid var(--gray-200)', borderRadius: 8, overflow: 'hidden' }}>
+                  {apiKeys.map((k, i) => (
+                    <div key={k.id} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 14px', borderBottom: i < apiKeys.length - 1 ? '1px solid var(--gray-200)' : 'none' }}>
+                      <div style={{ width: 7, height: 7, borderRadius: '50%', background: '#10b981', flexShrink: 0 }} />
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <p style={{ fontSize: 13, fontWeight: 600, margin: 0 }}>{k.name}</p>
+                        <p style={{ fontSize: 11, fontFamily: 'var(--font-mono)', color: 'var(--gray-400)', margin: 0 }}>
+                          Created {new Date(k.created_at).toLocaleDateString()} · {k.last_used_at ? `Last used ${new Date(k.last_used_at).toLocaleDateString()}` : 'Never used'}
+                        </p>
+                      </div>
+                      <button onClick={() => deleteKey(k.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--gray-300)', fontSize: 16, padding: '2px 4px', borderRadius: 4, lineHeight: 1, transition: 'color 0.15s' }}
+                        onMouseEnter={e => (e.currentTarget.style.color = '#ef4444')}
+                        onMouseLeave={e => (e.currentTarget.style.color = 'var(--gray-300)')}>×</button>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {apiKeys.length === 0 && !newKeyValue && (
+                <p style={{ fontSize: 13, color: 'var(--gray-400)', fontFamily: 'var(--font-mono)' }}>No keys yet. Generate one above.</p>
+              )}
+
+              {/* MCP config snippet */}
+              <details style={{ marginTop: 16 }}>
+                <summary style={{ fontSize: 12, color: 'var(--gray-500)', cursor: 'pointer', fontFamily: 'var(--font-mono)' }}>
+                  How to add to Claude Desktop ↓
+                </summary>
+                <pre style={{ marginTop: 10, padding: '12px 14px', background: '#1a1a1a', color: '#a8ff78', borderRadius: 8, fontSize: 11, fontFamily: 'var(--font-mono)', overflow: 'auto', lineHeight: 1.6 }}>{`{
+  "mcpServers": {
+    "engram": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "https://crossagent.tech/mcp"],
+      "env": {
+        "MCP_HEADER_AUTHORIZATION": "Bearer eng_YOUR_KEY_HERE"
+      }
+    }
+  }
+}`}</pre>
+              </details>
+            </div>
+          </div>
+
           {/* Workflow patterns */}
           <div className="card">
             <div className="card-header">
@@ -360,6 +598,30 @@ export default function Dashboard() {
                   <p style={{ fontSize: 13, color: 'var(--gray-500)', lineHeight: 1.5 }}>{s.desc}</p>
                 </div>
               ))}
+            </div>
+          </div>
+          {/* Weekly digest opt-in */}
+          <div className="card">
+            <div className="card-header">
+              <span className="card-label">Weekly memory digest</span>
+              <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', color: 'var(--gray-400)' }}>every monday</span>
+            </div>
+            <div className="card-body">
+              <p className="card-desc">
+                Get a weekly email showing what your AI learned about you, grouped by topic — Work, Tech, Projects, and more. Built on Engram auto-categorization.
+              </p>
+              <div className="input-row">
+                <input
+                  value={digestEmail}
+                  onChange={e => setDigestEmail(e.target.value)}
+                  onKeyDown={e => e.key === 'Enter' && saveDigestEmail()}
+                  placeholder="your@email.com"
+                  type="email"
+                />
+                <button onClick={saveDigestEmail} disabled={digestSaving || !digestEmail.trim()}>
+                  {digestSaved ? 'Saved!' : digestSaving ? '...' : 'Subscribe'}
+                </button>
+              </div>
             </div>
           </div>
         </main>

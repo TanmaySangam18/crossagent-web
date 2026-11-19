@@ -12,7 +12,7 @@ const ACCENT = '#2563eb'
 const GREEN = '#22c55e'
 const PURPLE = '#a855f7'
 
-const API_BASE = 'https://pleasing-art-production-e68e.up.railway.app'
+const API_BASE = 'https://backend-wine-phi-85.vercel.app'
 
 function Nav() {
   return (
@@ -70,13 +70,17 @@ function Section({ id, title, children }: { id: string; title: string; children:
 }
 
 const TOC = [
+  { id: 'quickstart', label: 'Quickstart (npm)' },
   { id: 'overview', label: 'Overview' },
   { id: 'auth', label: 'Authentication' },
+  { id: 'memory-store', label: 'POST /memory/store' },
+  { id: 'memory-search', label: 'GET /memory/search' },
+  { id: 'memory-ask', label: 'POST /memory/ask' },
+  { id: 'memory-list', label: 'GET /memory/list' },
+  { id: 'memory-profile', label: 'GET /memory/profile' },
   { id: 'chat', label: 'POST /v1/chat' },
-  { id: 'keys', label: 'POST /v1/keys' },
-  { id: 'usage', label: 'GET /v1/usage' },
-  { id: 'memories', label: 'GET /v1/memories' },
-  { id: 'routing', label: 'Smart Routing' },
+  { id: 'mcp', label: 'MCP Server' },
+  { id: 'limits', label: 'Rate Limits' },
   { id: 'errors', label: 'Errors' },
 ]
 
@@ -121,6 +125,35 @@ export default function DocsPage() {
               <code style={{ fontFamily: MONO, fontSize: 13, color: TEXT }}>{API_BASE}</code>
             </div>
           </div>
+
+          <Section id="quickstart" title="Quickstart — npm">
+            <p style={{ fontSize: 15, color: MUTED, lineHeight: 1.8, marginBottom: 16 }}>
+              The fastest way to add memory to your AI app. Zero dependencies, TypeScript-first.
+            </p>
+            <Code>{`npm install @tanmaysangam018/crossagent`}</Code>
+            <Code>{`import { Crossagent } from '@tanmaysangam018/crossagent'
+
+const ca = new Crossagent()
+
+// After any AI conversation, store what the user said
+await ca.memory.add({
+  userId: 'user_123',
+  message: 'I prefer TypeScript and work in fintech.',
+  response: 'Got it, noted!',
+})
+
+// Semantic search — finds relevant memories by meaning, not keyword
+const memories = await ca.memory.search('user_123', 'programming preferences')
+// → [{ content: 'User prefers TypeScript', score: 0.91 }]
+
+// Natural language Q&A over stored memories
+const answer = await ca.memory.ask('user_123', 'What does this user do for work?')
+// → "Based on your memories, you work in fintech."`}</Code>
+            <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 8, padding: '16px 20px', marginTop: 8 }}>
+              <p style={{ fontFamily: MONO, fontSize: 12, color: MUTED, marginBottom: 4 }}>MCP server (for AI agents)</p>
+              <code style={{ fontFamily: MONO, fontSize: 13, color: ACCENT }}>{API_BASE}/mcp</code>
+            </div>
+          </Section>
 
           <Section id="overview" title="Overview">
             <p style={{ fontSize: 15, color: MUTED, lineHeight: 1.8 }}>
@@ -259,6 +292,117 @@ const { response, model, memories_used } = await res.json()`}</Code>
             <p style={{ fontSize: 14, color: MUTED, marginTop: 16 }}>
               You can always override: pass <code style={{ fontFamily: MONO, fontSize: 13, color: TEXT }}>"model": "claude"</code>, <code style={{ fontFamily: MONO, fontSize: 13, color: TEXT }}>"groq"</code>, or <code style={{ fontFamily: MONO, fontSize: 13, color: TEXT }}>"gemini"</code> explicitly.
             </p>
+          </Section>
+
+          <Section id="memory-store" title="Memory — Store">
+            <Endpoint method="POST" path="/memory/store" desc="Extract facts from a conversation turn and store them as semantic memories.">
+              <Code>{`await ca.memory.add({
+  userId: 'user_123',
+  message: 'I live in New York and use React.',
+  response: 'Got it!',
+  sourceAgent: 'my-app',
+  targetAgent: 'claude',
+})`}</Code>
+              <Code>{`curl -X POST ${API_BASE}/memory/store \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "userId": "user_123",
+    "message": "I live in New York and use React.",
+    "response": "Got it!",
+    "sourceAgent": "my-app",
+    "targetAgent": "claude"
+  }'`}</Code>
+            </Endpoint>
+          </Section>
+
+          <Section id="memory-search" title="Memory — Search">
+            <Endpoint method="GET" path="/memory/search?userId=&q=" desc="Semantic vector search over a user's memories. Returns matches by meaning, not exact keyword.">
+              <Code>{`const results = await ca.memory.search('user_123', 'where does the user live')`}</Code>
+              <Code>{`curl "${API_BASE}/memory/search?userId=user_123&q=where+does+the+user+live"
+
+// Response
+{
+  "memories": [
+    { "content": "User lives in New York", "mem_type": "fact", "score": 0.94 }
+  ]
+}`}</Code>
+            </Endpoint>
+          </Section>
+
+          <Section id="memory-ask" title="Memory — Ask">
+            <Endpoint method="POST" path="/memory/ask" desc="Natural language Q&A over stored memories. Uses an LLM to synthesize an answer.">
+              <Code>{`const answer = await ca.memory.ask('user_123', 'What stack does this user prefer?')
+// → "Based on your memories, you prefer React and TypeScript."`}</Code>
+              <Code>{`curl -X POST ${API_BASE}/memory/ask \\
+  -H "Content-Type: application/json" \\
+  -d '{ "userId": "user_123", "question": "What stack does this user prefer?" }'`}</Code>
+            </Endpoint>
+          </Section>
+
+          <Section id="memory-list" title="Memory — List">
+            <Endpoint method="GET" path="/memory/list?userId=" desc="Return all active memories for a user, ordered by recency.">
+              <Code>{`const all = await ca.memory.list('user_123')`}</Code>
+            </Endpoint>
+          </Section>
+
+          <Section id="memory-profile" title="Memory — Profile">
+            <Endpoint method="GET" path="/memory/profile?userId=" desc="Pre-built user profile: permanent facts + recent activity. Ready to inject into any system prompt.">
+              <Code>{`const { static_facts, dynamic_ctx } = await ca.memory.profile('user_123')
+// static_facts: ['User lives in New York', 'User prefers React']
+// dynamic_ctx:  ['User is building a payments app']`}</Code>
+            </Endpoint>
+          </Section>
+
+          <Section id="mcp" title="MCP Server">
+            <p style={{ fontSize: 15, color: MUTED, lineHeight: 1.8, marginBottom: 16 }}>
+              Connect any MCP-compatible AI agent directly to Crossagent memory. Exposes 4 tools: <code style={{ fontFamily: MONO, fontSize: 13, color: TEXT }}>remember</code>, <code style={{ fontFamily: MONO, fontSize: 13, color: TEXT }}>recall</code>, <code style={{ fontFamily: MONO, fontSize: 13, color: TEXT }}>get_profile</code>, <code style={{ fontFamily: MONO, fontSize: 13, color: TEXT }}>list_memories</code>.
+            </p>
+            <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 8, padding: '16px 20px' }}>
+              <p style={{ fontFamily: MONO, fontSize: 12, color: MUTED, marginBottom: 4 }}>MCP endpoint</p>
+              <code style={{ fontFamily: MONO, fontSize: 14, color: ACCENT }}>{API_BASE}/mcp</code>
+            </div>
+            <Code>{`// claude_desktop_config.json
+{
+  "mcpServers": {
+    "crossagent": {
+      "url": "${API_BASE}/mcp"
+    }
+  }
+}`}</Code>
+          </Section>
+
+          <Section id="limits" title="Rate Limits">
+            <p style={{ fontSize: 15, color: MUTED, lineHeight: 1.8, marginBottom: 24 }}>
+              Limits apply per API key per calendar month. Operations that cost compute (LLM calls, embeddings) are capped on the free tier. Read-only operations are always unlimited.
+            </p>
+            <div style={{ border: `1px solid ${BORDER}`, borderRadius: 8, overflow: 'hidden', marginBottom: 24 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', background: '#161616', borderBottom: `1px solid ${BORDER}`, padding: '10px 20px' }}>
+                <span style={{ fontFamily: MONO, fontSize: 11, color: MUTED, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Operation</span>
+                <span style={{ fontFamily: MONO, fontSize: 11, color: MUTED, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Free</span>
+                <span style={{ fontFamily: MONO, fontSize: 11, color: ACCENT, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Pro</span>
+              </div>
+              {[
+                { op: 'POST /memory/store', note: 'LLM extraction + embedding', free: '500 / mo', pro: 'Unlimited' },
+                { op: 'GET /memory/search', note: 'Embedding + pgvector query', free: '500 / mo', pro: 'Unlimited' },
+                { op: 'POST /memory/ask', note: 'Embedding + LLM synthesis', free: '50 / mo', pro: 'Unlimited' },
+                { op: 'GET /memory/list', note: 'DB read only', free: 'Unlimited', pro: 'Unlimited' },
+                { op: 'GET /memory/profile', note: 'DB read only', free: 'Unlimited', pro: 'Unlimited' },
+                { op: 'DELETE /memory/delete/:id', note: 'DB write', free: 'Unlimited', pro: 'Unlimited' },
+              ].map((row, i) => (
+                <div key={i} style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', borderBottom: i < 5 ? `1px solid ${BORDER}` : 'none', padding: '14px 20px', background: i % 2 === 0 ? SURFACE : 'transparent', alignItems: 'center' }}>
+                  <div>
+                    <code style={{ fontFamily: MONO, fontSize: 12, color: TEXT, display: 'block' }}>{row.op}</code>
+                    <span style={{ fontFamily: SANS, fontSize: 11, color: MUTED }}>{row.note}</span>
+                  </div>
+                  <span style={{ fontFamily: MONO, fontSize: 13, color: row.free === 'Unlimited' ? '#22c55e' : TEXT }}>{row.free}</span>
+                  <span style={{ fontFamily: MONO, fontSize: 13, color: '#22c55e' }}>{row.pro}</span>
+                </div>
+              ))}
+            </div>
+            <div style={{ background: '#0f1a2e', border: `1px solid ${ACCENT}30`, borderRadius: 8, padding: '14px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <span style={{ fontFamily: SANS, fontSize: 14, color: MUTED }}>Need higher limits? Upgrade to Pro — $9/mo, cancel anytime.</span>
+              <a href="mailto:sangam.d@northeastern.edu?subject=Crossagent Pro" style={{ fontFamily: SANS, fontSize: 13, fontWeight: 700, color: '#fff', background: ACCENT, padding: '8px 18px', borderRadius: 6, textDecoration: 'none', whiteSpace: 'nowrap' }}>Get Pro →</a>
+            </div>
           </Section>
 
           <Section id="errors" title="Errors">

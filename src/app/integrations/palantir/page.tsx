@@ -42,7 +42,7 @@ const TOOLS = [
   },
   {
     name: 'pattern_signal',
-    color: '#2563eb',
+    color: '#22c55e',
     desc: 'Returns your cognitive fingerprint across all Foundry sessions — dominant data domain, velocity, and prediction of your next query direction.',
     example: 'pattern_signal() → "Dominant: counterintelligence datasets (34 sessions). Accelerating. Prediction: you are about to pivot to network analysis."',
   },
@@ -65,13 +65,19 @@ export default function PalantirIntegrationPage() {
     <div style={{ minHeight: '100vh', background: '#08080b', color: '#e5e5e5', fontFamily: 'system-ui, -apple-system, sans-serif' }}>
 
       {/* Nav */}
-      <nav style={{ borderBottom: '1px solid #1a1a1a', padding: '0 48px', display: 'flex', alignItems: 'center', height: 60, justifyContent: 'space-between' }}>
-        <Link href="/" style={{ fontFamily: 'monospace', fontSize: 15, fontWeight: 700, color: '#fff', textDecoration: 'none' }}>
-          crossagent<span style={{ color: '#2563eb' }}>.si</span>
-        </Link>
-        <div style={{ display: 'flex', gap: 24, alignItems: 'center' }}>
-          <Link href="/docs" style={{ fontSize: 13, color: '#555', textDecoration: 'none' }}>Docs</Link>
-          <Link href="/install" style={{ fontSize: 13, background: '#fff', padding: '7px 16px', borderRadius: 7, fontWeight: 700, textDecoration: 'none', color: '#000' }}>Get started free</Link>
+      <nav style={{ position: 'sticky', top: 0, zIndex: 50, background: 'rgba(10,10,10,0.95)', backdropFilter: 'blur(12px)', borderBottom: '1px solid #1e1e1e' }}>
+        <div style={{ maxWidth: 1100, margin: '0 auto', padding: '14px 32px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none', color: '#fff', fontFamily: '"JetBrains Mono", "SF Mono", "Fira Code", ui-monospace, monospace', fontSize: 15, fontWeight: 600 }}>
+            <span style={{ color: '#22c55e', fontSize: 16 }}>◈</span>
+            crossagent.si
+          </Link>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
+            <Link href="/install" style={{ color: '#555', textDecoration: 'none', fontSize: 14 }}>Install</Link>
+            <Link href="/changelog" style={{ color: '#555', textDecoration: 'none', fontSize: 14 }}>Changelog</Link>
+            <Link href="/pricing" style={{ color: '#555', textDecoration: 'none', fontSize: 14 }}>Pricing</Link>
+            <Link href="/docs" style={{ color: '#555', textDecoration: 'none', fontSize: 14 }}>Docs</Link>
+            <Link href="/dashboard" style={{ background: '#22c55e', color: '#000', padding: '8px 18px', borderRadius: 7, fontSize: 14, fontWeight: 600, textDecoration: 'none' }}>Dashboard</Link>
+          </div>
         </div>
       </nav>
 
@@ -195,10 +201,10 @@ export default function PalantirIntegrationPage() {
 
         {/* CTA */}
         <div style={{ textAlign: 'center' }}>
-          <Link href="/install" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '14px 28px', background: '#fff', color: '#000', borderRadius: 10, fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>
+          <Link href="/install" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '14px 28px', background: '#22c55e', color: '#000', borderRadius: 10, fontSize: 14, fontWeight: 700, textDecoration: 'none' }}>
             Get your Engram API key free →
           </Link>
-          <div style={{ marginTop: 12, fontSize: 12, color: '#444' }}>No credit card. Works with any Palantir AIP stack.</div>
+          <div style={{ marginTop: 12, fontSize: 12, color: '#888' }}>No credit card. Works with any Palantir AIP stack.</div>
         </div>
 
       </div>

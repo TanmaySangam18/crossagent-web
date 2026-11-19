@@ -1,22 +1,108 @@
 import Link from 'next/link'
 
-const BG = '#ffffff'
-const TEXT = '#0a0a0a'
-const MUTED = '#666666'
-const SUBTLE = '#444444'
-const BORDER = '#e5e5e5'
-const ACCENT = '#2563eb'
-const MONO = '"SF Mono", "Fira Code", ui-monospace, monospace'
-const SANS = '-apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Helvetica, Arial, sans-serif'
+const BG = '#0a0a0a'
+const TEXT = '#ffffff'
+const MUTED = '#888888'
+const SUBTLE = '#aaaaaa'
+const BORDER = '#1e1e1e'
+const ACCENT = '#22c55e'
+const MONO = '"JetBrains Mono", "SF Mono", "Fira Code", ui-monospace, monospace'
+const SANS = 'system-ui,-apple-system,sans-serif'
 const CWS_URL = '/install'
 
 const entries = [
   {
-    version: 'v2.5.0',
-    date: 'October 5, 2026',
+    version: 'v2.8.0',
+    date: 'November 16, 2026',
     label: 'Current',
     labelColor: '#137333',
     labelBg: '#e6f4ea',
+    summary: 'Enterprise-ready: SIEM webhooks, Edge extension, compliance PDF, and Azure AD SSO.',
+    groups: [
+      {
+        title: 'Enterprise',
+        items: [
+          'SIEM webhook integrations: Splunk HEC, Azure Sentinel (Logic Apps), Slack, and PagerDuty. High-risk events (score ≥ 70) fire automatically — no polling.',
+          'Azure AD / Microsoft Entra ID SSO support via SAML 2.0 and OIDC. Also supports Okta, Google Workspace, and any SAML 2.0 IdP.',
+          'Compliance PDF export: one-click chain-of-custody audit report with risk scoring, anomaly summary, and full event table.',
+          '/settings page: Enterprise SSO setup guide, organization management via Clerk, MCP server config reference.',
+        ],
+      },
+      {
+        title: 'Extension',
+        items: [
+          'Microsoft Edge extension: same codebase, adds Bing Chat and Microsoft 365 Copilot (m365.cloud.microsoft) host permissions.',
+          'Edge packaging script (package-edge.sh) for Edge Add-ons Store submission.',
+        ],
+      },
+    ],
+  },
+  {
+    version: 'v2.7.0',
+    date: 'November 14, 2026',
+    label: 'Minor',
+    labelColor: ACCENT,
+    labelBg: '#052e16',
+    summary: 'Real security audit log, real team invites, and real pattern intelligence. No more mock data.',
+    groups: [
+      {
+        title: 'Security',
+        items: [
+          'Live audit trail: every store/search/ask/relay writes to PostgreSQL with risk score (0–100) and flags: SENSITIVE_TOPIC, OFF_HOURS, HIGH_VOLUME, AI_SWITCH.',
+          'Live anomaly detection: HIGH_VOLUME (>15 calls/hr), AI_SWITCH (3+ AIs in 30 min), SENSITIVE_TOPIC (keyword match), OFF_HOURS (before 5am / after 10pm UTC).',
+          'Real memory purge: DELETE /security/purge hits Supabase directly, with purge logged to audit trail.',
+          '/security page rebuilt: live audit table, anomaly cards, real data controls. No fake military names.',
+        ],
+      },
+      {
+        title: 'Team',
+        items: [
+          'Real team invites: POST /team/invite generates crypto.randomBytes(32) token, sends email via Resend.',
+          '/team/accept page: invite token → DB update → redirect to /team.',
+          'Live activity feed: queries Supabase engram_memories for all team member user IDs.',
+        ],
+      },
+      {
+        title: 'Patterns',
+        items: [
+          '/patterns now fully live: real Gemini clustering — velocity, cluster labels, prediction, anomaly, cognitive fingerprint.',
+          'pattern_signal MCP tool added: dedicated pattern intelligence call for any AI via Model Context Protocol.',
+        ],
+      },
+    ],
+  },
+  {
+    version: 'v2.6.0',
+    date: 'November 5, 2026',
+    label: 'Minor',
+    labelColor: ACCENT,
+    labelBg: '#052e16',
+    summary: 'Backend migrated to Vercel, eng_ API key auth, and @all broadcast upgrades.',
+    groups: [
+      {
+        title: 'Backend',
+        items: [
+          'Migrated from Railway to Vercel serverless (Hono.js). All endpoints: /memory/*, /relay, /mcp, /patterns, /stripe/*, /v1/*.',
+          'Full eng_ API key authentication: SHA-256 hashed, stored in Supabase. Extension no longer sends userId/userEmail.',
+          'requireAnyAuth middleware: accepts Clerk JWT or eng_ Bearer token in the same Authorization header.',
+        ],
+      },
+      {
+        title: 'Extension',
+        items: [
+          'Auth rewritten: chrome.storage.sync stores API key, all fetches use Authorization: Bearer eng_xxx.',
+          '@all broadcast now uses Promise.allSettled() with individual timeout per agent.',
+          'Popup shows API key status, memory count, and usage meter.',
+        ],
+      },
+    ],
+  },
+  {
+    version: 'v2.5.0',
+    date: 'October 5, 2026',
+    label: 'Archive',
+    labelColor: '#92400e',
+    labelBg: '#fef3c7',
     summary: 'Cross-tab native routing, onboarding overlay, and Pro tier launch.',
     groups: [
       {
@@ -61,7 +147,7 @@ const entries = [
     date: 'October 4, 2026',
     label: 'Minor',
     labelColor: ACCENT,
-    labelBg: '#eff6ff',
+    labelBg: '#052e16',
     summary: '@all broadcast goes fully native across all 7 platforms.',
     groups: [
       {
@@ -87,7 +173,7 @@ const entries = [
     date: 'October 4, 2026',
     label: 'Minor',
     labelColor: ACCENT,
-    labelBg: '#eff6ff',
+    labelBg: '#052e16',
     summary: 'Memory UI, Agent Roles tab, and Engram memory types.',
     groups: [
       {
@@ -114,7 +200,7 @@ const entries = [
     date: 'October 3, 2026',
     label: 'Minor',
     labelColor: ACCENT,
-    labelBg: '#eff6ff',
+    labelBg: '#052e16',
     summary: 'Railway backend, 7-platform support, and Engram memory launch.',
     groups: [
       {
@@ -161,19 +247,18 @@ const entries = [
 export default function Changelog() {
   return (
     <div style={{ minHeight: '100vh', background: BG, fontFamily: SANS, color: TEXT }}>
-      <nav style={{ position: 'sticky', top: 0, zIndex: 50, background: 'rgba(255,255,255,0.92)', backdropFilter: 'blur(12px)', borderBottom: `1px solid ${BORDER}` }}>
+      <nav style={{ position: 'sticky', top: 0, zIndex: 50, background: 'rgba(10,10,10,0.95)', backdropFilter: 'blur(12px)', borderBottom: '1px solid #1e1e1e' }}>
         <div style={{ maxWidth: 1100, margin: '0 auto', padding: '14px 32px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none', color: TEXT, fontFamily: MONO, fontSize: 15, fontWeight: 600 }}>
-            <span style={{ color: ACCENT, fontSize: 16 }}>◈</span>
+          <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none', color: '#fff', fontFamily: MONO, fontSize: 15, fontWeight: 600 }}>
+            <span style={{ color: '#22c55e', fontSize: 16 }}>◈</span>
             crossagent.si
           </Link>
           <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-            <Link href="/" style={{ color: SUBTLE, textDecoration: 'none', fontSize: 14 }}>Home</Link>
-            <Link href="/dashboard" style={{ color: SUBTLE, textDecoration: 'none', fontSize: 14 }}>Dashboard</Link>
-            <a href={CWS_URL} target="_blank" rel="noreferrer"
-              style={{ background: TEXT, color: BG, padding: '8px 18px', borderRadius: 7, fontSize: 14, fontWeight: 500, textDecoration: 'none' }}>
-              Add to Chrome
-            </a>
+            <Link href="/install" style={{ color: '#555', textDecoration: 'none', fontSize: 14 }}>Install</Link>
+            <Link href="/changelog" style={{ color: '#555', textDecoration: 'none', fontSize: 14 }}>Changelog</Link>
+            <Link href="/pricing" style={{ color: '#555', textDecoration: 'none', fontSize: 14 }}>Pricing</Link>
+            <Link href="/docs" style={{ color: '#555', textDecoration: 'none', fontSize: 14 }}>Docs</Link>
+            <Link href="/dashboard" style={{ background: '#22c55e', color: '#000', padding: '8px 18px', borderRadius: 7, fontSize: 14, fontWeight: 600, textDecoration: 'none' }}>Dashboard</Link>
           </div>
         </div>
       </nav>
@@ -191,7 +276,7 @@ export default function Changelog() {
           </p>
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '6px 14px', background: '#0a0a0a', borderRadius: 999 }}>
             <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#22c55e', display: 'inline-block' }} />
-            <span style={{ fontFamily: MONO, fontSize: 12, color: '#fff', letterSpacing: '0.04em' }}>Built in 3 days · Launched Oct 5, 2026</span>
+            <span style={{ fontFamily: MONO, fontSize: 12, color: '#fff', letterSpacing: '0.04em' }}>v2.8.0 · Active development · Launched Oct 5, 2026</span>
           </div>
         </div>
 
@@ -251,20 +336,20 @@ export default function Changelog() {
         </div>
 
         {/* Bottom CTA */}
-        <div style={{ marginTop: 80, padding: '40px', border: `1px solid ${BORDER}`, borderRadius: 14, textAlign: 'center', background: '#fafafa' }}>
+        <div style={{ marginTop: 80, padding: '40px', border: `1px solid ${BORDER}`, borderRadius: 14, textAlign: 'center', background: '#111' }}>
           <div style={{ fontSize: 22, fontWeight: 600, color: TEXT, marginBottom: 12, letterSpacing: '-0.02em' }}>
             Always improving.
           </div>
           <p style={{ fontSize: 15, color: MUTED, lineHeight: 1.6, margin: '0 0 24px' }}>
-            v2.5.0 is live. Follow development on GitHub, or add the extension and update automatically.
+            v2.8.0 is live. SIEM webhooks, Edge extension, compliance PDF, and Azure AD SSO shipped Nov 16.
           </p>
           <div style={{ display: 'flex', justifyContent: 'center', gap: 16, flexWrap: 'wrap' }}>
             <a href={CWS_URL} target="_blank" rel="noreferrer"
-              style={{ background: TEXT, color: BG, padding: '11px 20px', borderRadius: 8, fontSize: 14, fontWeight: 500, textDecoration: 'none' }}>
+              style={{ background: '#22c55e', color: '#000', padding: '11px 20px', borderRadius: 8, fontSize: 14, fontWeight: 500, textDecoration: 'none' }}>
               Download v2.5.0 →
             </a>
             <a href="https://x.com/SangamTanmay" target="_blank" rel="noreferrer"
-              style={{ border: `1px solid ${BORDER}`, color: SUBTLE, padding: '11px 20px', borderRadius: 8, fontSize: 14, textDecoration: 'none', background: BG }}>
+              style={{ border: '1px solid #333', color: '#888', padding: '11px 20px', borderRadius: 8, fontSize: 14, textDecoration: 'none', background: 'transparent' }}>
               Follow updates ↗
             </a>
           </div>

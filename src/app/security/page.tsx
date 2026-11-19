@@ -1,515 +1,446 @@
 'use client'
-import { UserButton } from '@clerk/nextjs'
-import { useState } from 'react'
+import { UserButton, useAuth, useUser } from '@clerk/nextjs'
+import { useEffect, useState, useCallback } from 'react'
 import Link from 'next/link'
 
-const CLASSIFICATION_COLORS: Record<string, string> = {
-  'TOP SECRET': '#dc2626',
-  'SECRET': '#ea580c',
-  'CONFIDENTIAL': '#d97706',
-  'SENSITIVE': '#7c3aed',
-  'UNCLASSIFIED': '#059669',
+const API = process.env.NEXT_PUBLIC_API_URL || 'https://backend-wine-phi-85.vercel.app'
+
+const RISK_COLOR = (s: number) => s >= 70 ? '#dc2626' : s >= 40 ? '#d97706' : '#059669'
+const SEV_COLOR: Record<string, string> = { CRITICAL: '#dc2626', HIGH: '#ea580c', MEDIUM: '#d97706', LOW: '#059669' }
+
+const CAT_LABELS: Record<string, string> = {
+  work: 'Work', tech: 'Tech', personal: 'Personal', learning: 'Learning',
+  preferences: 'Preferences', projects: 'Projects', people: 'People', other: 'Other',
 }
 
-const RISK_COLORS = (score: number) =>
-  score >= 80 ? '#dc2626' : score >= 50 ? '#d97706' : '#059669'
-
-const AUDIT_LOGS = [
-  { id: 'EVT-9041', user: 'Priya Nair', userId: 'PN', ai: 'chatgpt', action: 'recall', query: 'historical infiltration patterns eastern border', classification: 'SECRET', risk: 72, time: '09:14:02', flag: 'HIGH_VOLUME' },
-  { id: 'EVT-9040', user: 'Lena Kovac', userId: 'LK', ai: 'mistral', action: 'store', query: 'adversary TTPs for red cell exercise 7', classification: 'TOP SECRET', risk: 91, time: '09:11:34', flag: 'SENSITIVE_TOPIC' },
-  { id: 'EVT-9039', user: 'Sarah Chen', userId: 'SC', ai: 'claude', action: 'recall', query: 'surveillance protocol urban grid delta', classification: 'CONFIDENTIAL', risk: 34, time: '09:08:17', flag: null },
-  { id: 'EVT-9038', user: 'Marcus Webb', userId: 'MW', ai: 'gemini', action: 'get_context', query: 'northern sector route clearance logistics', classification: 'CONFIDENTIAL', risk: 28, time: '08:57:51', flag: null },
-  { id: 'EVT-9037', user: 'Lena Kovac', userId: 'LK', ai: 'claude', action: 'recall', query: 'encryption bypass method legacy comms', classification: 'TOP SECRET', risk: 97, time: '08:44:09', flag: 'AI_SWITCH' },
-  { id: 'EVT-9036', user: 'James Okafor', userId: 'JO', ai: 'claude', action: 'get_profile', query: '—', classification: 'SENSITIVE', risk: 15, time: '08:31:22', flag: null },
-  { id: 'EVT-9035', user: 'Priya Nair', userId: 'PN', ai: 'perplexity', action: 'recall', query: 'foreign national contact network analysis', classification: 'SECRET', risk: 68, time: '08:19:04', flag: 'SENSITIVE_TOPIC' },
-  { id: 'EVT-9034', user: 'Tyler Brooks', userId: 'TB', ai: 'chatgpt', action: 'store', query: 'API integration specs for field device', classification: 'UNCLASSIFIED', risk: 12, time: '07:55:33', flag: null },
-  { id: 'EVT-9033', user: 'Sarah Chen', userId: 'SC', ai: 'mistral', action: 'recall', query: 'biometric signature match protocol', classification: 'SECRET', risk: 55, time: '07:41:18', flag: 'AI_SWITCH' },
-  { id: 'EVT-9032', user: 'Marcus Webb', userId: 'MW', ai: 'claude', action: 'recall', query: 'convoy deconfliction procedure night ops', classification: 'CONFIDENTIAL', risk: 31, time: '07:22:47', flag: null },
+const WEBHOOK_TYPES = [
+  { value: 'splunk', label: 'Splunk HEC', hint: 'HTTP Event Collector token as secret' },
+  { value: 'sentinel', label: 'Azure Sentinel', hint: 'Logic Apps HTTP trigger URL' },
+  { value: 'slack', label: 'Slack', hint: 'Incoming Webhook URL (no secret needed)' },
+  { value: 'pagerduty', label: 'PagerDuty', hint: 'Integration key as secret' },
 ]
 
-const ANOMALIES = [
-  {
-    id: 'ALT-301',
-    severity: 'CRITICAL',
-    type: 'Sensitive Topic Access',
-    description: 'Lena Kovac queried "encryption bypass method legacy comms" under TOP SECRET. Unusual query for Red Team role.',
-    user: 'Lena Kovac',
-    time: '08:44 today',
-    action: 'Review',
-  },
-  {
-    id: 'ALT-300',
-    severity: 'HIGH',
-    type: 'AI Model Switch Detected',
-    description: 'Lena Kovac switched from Mistral → Claude mid-session. 3 AI switches in 40 minutes — possible evasion pattern.',
-    user: 'Lena Kovac',
-    time: '08:44 today',
-    action: 'Investigate',
-  },
-  {
-    id: 'ALT-299',
-    severity: 'HIGH',
-    type: 'High Volume Queries',
-    description: 'Priya Nair executed 34 recalls in 90 minutes — 4.2× above her baseline. Possible bulk data extraction.',
-    user: 'Priya Nair',
-    time: '09:14 today',
-    action: 'Investigate',
-  },
-  {
-    id: 'ALT-298',
-    severity: 'MEDIUM',
-    type: 'Cross-Space Access',
-    description: 'Sarah Chen accessed Counterintel space without prior membership. Auto-granted via Director override.',
-    user: 'Sarah Chen',
-    time: 'Yesterday 22:07',
-    action: 'Acknowledge',
-  },
-]
-
-const CLASSIFICATION_SUMMARY = [
-  { level: 'TOP SECRET', count: 312, pct: 9, color: '#dc2626' },
-  { level: 'SECRET', count: 891, pct: 25, color: '#ea580c' },
-  { level: 'CONFIDENTIAL', count: 1203, pct: 34, color: '#d97706' },
-  { level: 'SENSITIVE', count: 847, pct: 24, color: '#7c3aed' },
-  { level: 'UNCLASSIFIED', count: 311, pct: 8, color: '#059669' },
-]
-
-const MEMBERS_FOR_PURGE = [
-  { id: 'SC', name: 'Sarah Chen', role: 'Lead Analyst', memories: 847 },
-  { id: 'MW', name: 'Marcus Webb', role: 'Operations', memories: 612 },
-  { id: 'PN', name: 'Priya Nair', role: 'Threat Intel', memories: 1203 },
-  { id: 'JO', name: 'James Okafor', role: 'Director', memories: 391 },
-  { id: 'LK', name: 'Lena Kovac', role: 'Red Team', memories: 988 },
-  { id: 'TB', name: 'Tyler Brooks', role: 'Engineer', memories: 523 },
-]
-
-const SEVERITY_COLORS: Record<string, string> = {
-  CRITICAL: '#dc2626',
-  HIGH: '#ea580c',
-  MEDIUM: '#d97706',
-  LOW: '#059669',
+type AuditEvent = {
+  id: string; action: string; query: string | null; ai_model: string | null;
+  risk_score: number; flags: string[]; created_at: string;
 }
-
-function AvatarCircle({ initials, color }: { initials: string; color: string }) {
-  return (
-    <div style={{
-      width: 28, height: 28, borderRadius: '50%', background: color + '22',
-      border: `1.5px solid ${color}44`, display: 'flex', alignItems: 'center',
-      justifyContent: 'center', fontSize: 11, fontWeight: 600, color, flexShrink: 0,
-    }}>{initials}</div>
-  )
-}
-
-const AVATAR_COLORS: Record<string, string> = {
-  SC: '#7c3aed', MW: '#0891b2', PN: '#059669', JO: '#dc2626', LK: '#d97706', TB: '#7c3aed',
-}
+type Anomaly = { id: string; severity: string; type: string; description: string; time: string }
+type Stats = { totalEvents: number; highRiskCount: number; sensitiveCount: number; recentCount: number }
+type WebhookConfig = { id: string; name: string; type: string; url: string; enabled: boolean; created_at: string }
 
 export default function SecurityPage() {
-  const [activeTab, setActiveTab] = useState<'audit' | 'anomalies' | 'classification' | 'purge'>('audit')
-  const [purgeTarget, setPurgeTarget] = useState<string>('')
-  const [purgeLevel, setPurgeLevel] = useState<string>('')
+  const { getToken } = useAuth()
+  const { user } = useUser()
+  const [tab, setTab] = useState<'audit' | 'anomalies' | 'purge' | 'integrations'>('audit')
+  const [events, setEvents] = useState<AuditEvent[]>([])
+  const [anomalies, setAnomalies] = useState<Anomaly[]>([])
+  const [stats, setStats] = useState<Stats>({ totalEvents: 0, highRiskCount: 0, sensitiveCount: 0, recentCount: 0 })
+  const [dismissed, setDismissed] = useState<string[]>([])
+  const [loading, setLoading] = useState(true)
+  const [purgeCategory, setPurgeCategory] = useState('')
   const [confirmPurge, setConfirmPurge] = useState(false)
-  const [purgeComplete, setPurgeComplete] = useState(false)
-  const [dismissedAlerts, setDismissedAlerts] = useState<string[]>([])
+  const [purging, setPurging] = useState(false)
+  const [purgeMsg, setPurgeMsg] = useState('')
+  const [memories, setMemories] = useState<{ category: string; count: number }[]>([])
+  const [webhooks, setWebhooks] = useState<WebhookConfig[]>([])
+  const [whForm, setWhForm] = useState({ name: '', type: 'slack', url: '', secret: '' })
+  const [whSaving, setWhSaving] = useState(false)
+  const [whMsg, setWhMsg] = useState('')
+  const [testing, setTesting] = useState(false)
 
-  const handlePurge = () => {
-    if (!purgeTarget && !purgeLevel) return
-    setPurgeComplete(true)
-    setTimeout(() => { setPurgeComplete(false); setConfirmPurge(false); setPurgeTarget(''); setPurgeLevel('') }, 3000)
+  const load = useCallback(async () => {
+    const token = await getToken()
+    const h = { Authorization: `Bearer ${token}` }
+    const [evRes, anRes, stRes, memRes, whRes] = await Promise.all([
+      fetch(`${API}/security/audit`, { headers: h }),
+      fetch(`${API}/security/anomalies`, { headers: h }),
+      fetch(`${API}/security/stats`, { headers: h }),
+      fetch(`${API}/memory/list`, { headers: h }),
+      fetch(`${API}/security/webhooks`, { headers: h }),
+    ])
+    if (evRes.ok) { const d = await evRes.json(); setEvents(d.events || []) }
+    if (anRes.ok) { const d = await anRes.json(); setAnomalies(d.anomalies || []) }
+    if (stRes.ok) setStats(await stRes.json())
+    if (memRes.ok) {
+      const d = await memRes.json()
+      const counts: Record<string, number> = {}
+      for (const m of d.memories || []) counts[m.category || 'other'] = (counts[m.category || 'other'] || 0) + 1
+      setMemories(Object.entries(counts).map(([category, count]) => ({ category, count })).sort((a, b) => b.count - a.count))
+    }
+    if (whRes.ok) { const d = await whRes.json(); setWebhooks(d.webhooks || []) }
+    setLoading(false)
+  }, [getToken])
+
+  useEffect(() => { load() }, [load])
+
+  async function doPurge() {
+    if (!confirmPurge) return
+    setPurging(true)
+    try {
+      const token = await getToken()
+      const body: Record<string, string> = {}
+      if (purgeCategory) body.category = purgeCategory
+      const res = await fetch(`${API}/security/purge`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      })
+      if (res.ok) {
+        setPurgeMsg(`✓ ${purgeCategory ? `${CAT_LABELS[purgeCategory] || purgeCategory} memories` : 'All memories'} purged. Logged in audit trail.`)
+        setPurgeCategory(''); setConfirmPurge(false); load()
+      }
+    } finally { setPurging(false) }
   }
 
-  const dismiss = (id: string) => setDismissedAlerts(prev => [...prev, id])
+  async function addWebhook(e: React.FormEvent) {
+    e.preventDefault()
+    if (!whForm.name || !whForm.url) return
+    setWhSaving(true); setWhMsg('')
+    try {
+      const token = await getToken()
+      const res = await fetch(`${API}/security/webhooks`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify(whForm),
+      })
+      const d = await res.json()
+      if (res.ok) { setWhMsg('✓ Webhook saved'); setWhForm({ name: '', type: 'slack', url: '', secret: '' }); load() }
+      else setWhMsg(d.error || 'Failed to save')
+    } finally { setWhSaving(false) }
+  }
 
-  const totalMemories = CLASSIFICATION_SUMMARY.reduce((a, b) => a + b.count, 0)
+  async function deleteWebhook(id: string) {
+    const token = await getToken()
+    await fetch(`${API}/security/webhooks/${id}`, { method: 'DELETE', headers: { Authorization: `Bearer ${token}` } })
+    load()
+  }
+
+  async function testWebhooks() {
+    setTesting(true); setWhMsg('')
+    try {
+      const token = await getToken()
+      const res = await fetch(`${API}/security/webhooks/test/test`, {
+        method: 'POST', headers: { Authorization: `Bearer ${token}` }
+      })
+      const d = await res.json()
+      setWhMsg(res.ok ? '✓ Test payload fired to all webhooks' : d.error || 'Test failed')
+    } finally { setTesting(false) }
+  }
+
+  function exportReport() {
+    const userEmail = user?.emailAddresses?.[0]?.emailAddress || 'user'
+    const html = `<!DOCTYPE html>
+<html><head>
+<title>Engram Audit Report — ${new Date().toLocaleDateString()}</title>
+<style>
+  body{font-family:'Courier New',monospace;background:#fff;color:#000;max-width:960px;margin:0 auto;padding:40px;font-size:12px}
+  h1{font-size:18px;border-bottom:2px solid #000;padding-bottom:8px;margin-bottom:4px}
+  .meta{font-size:10px;color:#666;margin-bottom:24px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+  .stat{border:1px solid #ddd;padding:10px;border-radius:4px}
+  .stat-label{font-size:9px;text-transform:uppercase;color:#999;letter-spacing:.5px}
+  .stat-value{font-size:20px;font-weight:bold;margin-top:3px}
+  .anomaly{border-left:3px solid #dc2626;padding:8px 12px;margin-bottom:8px;background:#fef2f2}
+  table{width:100%;border-collapse:collapse;margin-top:8px}
+  th{background:#f5f5f5;padding:7px 8px;text-align:left;border:1px solid #ddd;font-weight:bold;font-size:10px;text-transform:uppercase}
+  td{padding:6px 8px;border:1px solid #eee;vertical-align:top}
+  tr:nth-child(even){background:#fafafa}
+  .rh{color:#dc2626;font-weight:bold} .rm{color:#d97706} .rl{color:#059669}
+  .flag{background:#fee2e2;color:#991b1b;padding:1px 5px;border-radius:2px;font-size:9px;white-space:nowrap}
+  .footer{margin-top:24px;font-size:9px;color:#999;border-top:1px solid #ddd;padding-top:8px}
+  @media print{body{padding:20px} @page{margin:1.5cm}}
+</style>
+</head><body>
+<h1>◈ Engram — Security Audit Report</h1>
+<div class="meta">Generated: ${new Date().toUTCString()} &nbsp;·&nbsp; Period: Last 30 days &nbsp;·&nbsp; User: ${userEmail}</div>
+<div class="stats">
+  <div class="stat"><div class="stat-label">Total Events (30d)</div><div class="stat-value">${stats.totalEvents}</div></div>
+  <div class="stat"><div class="stat-label">High Risk Events</div><div class="stat-value" style="color:${stats.highRiskCount > 0 ? '#dc2626' : '#000'}">${stats.highRiskCount}</div></div>
+  <div class="stat"><div class="stat-label">Sensitive Topics</div><div class="stat-value">${stats.sensitiveCount}</div></div>
+  <div class="stat"><div class="stat-label">Active Anomalies</div><div class="stat-value" style="color:${anomalies.length > 0 ? '#dc2626' : '#059669'}">${anomalies.length}</div></div>
+</div>
+${anomalies.length > 0 ? `<h2 style="font-size:13px;margin:16px 0 8px">Active Anomalies</h2>${anomalies.map(a => `<div class="anomaly"><strong>[${a.severity}] ${a.type}</strong><br>${a.description}</div>`).join('')}` : ''}
+<h2 style="font-size:13px;margin:16px 0 8px">Audit Trail — ${events.length} events</h2>
+<table><thead><tr><th>#</th><th>Timestamp (UTC)</th><th>Action</th><th>AI Model</th><th>Risk</th><th>Flags</th><th>Query Preview</th></tr></thead>
+<tbody>${events.map((e, i) => `<tr><td>${i + 1}</td><td style="white-space:nowrap">${new Date(e.created_at).toUTCString()}</td><td><strong>${e.action.toUpperCase()}</strong></td><td>${e.ai_model || '—'}</td><td class="${e.risk_score >= 70 ? 'rh' : e.risk_score >= 40 ? 'rm' : 'rl'}">${e.risk_score}/100</td><td>${e.flags?.map(f => `<span class="flag">${f}</span>`).join(' ') || '—'}</td><td style="max-width:200px">${e.query ? e.query.slice(0, 80) + (e.query.length > 80 ? '…' : '') : '—'}</td></tr>`).join('')}</tbody></table>
+<div class="footer">Engram Cross-AI Behavioral Telemetry &nbsp;·&nbsp; crossagent.si &nbsp;·&nbsp; Chain of Custody: All events are immutable once written to audit log. This report reflects the state at time of export.</div>
+</body></html>`
+    const win = window.open('', '_blank')
+    if (win) { win.document.write(html); win.document.close(); win.print() }
+  }
+
+  const totalMem = memories.reduce((s, m) => s + m.count, 0)
+  const maxMem = memories[0]?.count || 1
 
   return (
-    <div style={{ minHeight: '100vh', background: '#0a0a0a', color: '#e5e5e5', fontFamily: 'system-ui, -apple-system, sans-serif' }}>
-
-      {/* Nav */}
+    <div style={{ minHeight: '100vh', background: '#0a0a0a', color: '#e5e5e5', fontFamily: 'system-ui,-apple-system,sans-serif' }}>
       <nav style={{ borderBottom: '1px solid #1a1a1a', padding: '0 24px', display: 'flex', alignItems: 'center', height: 56, gap: 32 }}>
-        <Link href="/dashboard" style={{ fontSize: 15, fontWeight: 700, color: '#fff', textDecoration: 'none', letterSpacing: '-0.3px' }}>
-          engram
-        </Link>
+        <Link href="/dashboard" style={{ fontSize: 15, fontWeight: 700, color: '#fff', textDecoration: 'none' }}>engram</Link>
         <div style={{ display: 'flex', gap: 24, flex: 1 }}>
-          {[
-            { href: '/dashboard', label: 'Dashboard' },
-            { href: '/memories', label: 'Memories' },
-            { href: '/patterns', label: 'Patterns' },
-            { href: '/team', label: 'Team' },
-            { href: '/security', label: 'Security' },
-          ].map(({ href, label }) => (
+          {['/dashboard', '/memories', '/patterns', '/team', '/security'].map(href => (
             <Link key={href} href={href} style={{
-              fontSize: 13, color: href === '/security' ? '#fff' : '#666',
-              textDecoration: 'none', fontWeight: href === '/security' ? 600 : 400,
-              borderBottom: href === '/security' ? '2px solid #dc2626' : '2px solid transparent',
-              paddingBottom: 2,
-            }}>{label}</Link>
+              fontSize: 13, color: href === '/security' ? '#fff' : '#555', textDecoration: 'none',
+              fontWeight: href === '/security' ? 600 : 400,
+              borderBottom: href === '/security' ? '2px solid #dc2626' : '2px solid transparent', paddingBottom: 2,
+            }}>{href.slice(1).charAt(0).toUpperCase() + href.slice(2)}</Link>
           ))}
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, color: '#dc2626', background: '#dc262610', padding: '3px 10px', borderRadius: 4, border: '1px solid #dc262630' }}>
-            <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#dc2626' }} />
-            SECURITY OPS
-          </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <Link href="/settings" style={{ fontSize: 12, color: '#555', textDecoration: 'none' }}>Settings</Link>
+          <span style={{ fontSize: 11, color: '#dc2626', background: '#dc262610', padding: '3px 10px', borderRadius: 4, border: '1px solid #dc262630' }}>● SECURITY OPS</span>
           <UserButton />
         </div>
       </nav>
 
       <div style={{ maxWidth: 1200, margin: '0 auto', padding: '32px 24px' }}>
-
-        {/* Header */}
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 32 }}>
           <div>
-            <h1 style={{ fontSize: 24, fontWeight: 700, color: '#fff', margin: 0, letterSpacing: '-0.5px' }}>
-              Security &amp; Compliance
-            </h1>
-            <p style={{ fontSize: 13, color: '#555', margin: '4px 0 0', fontFamily: 'monospace' }}>
-              UNIT: ECHO-7 &nbsp;·&nbsp; CLEARANCE: TOP SECRET/SCI &nbsp;·&nbsp; AUDIT TRAIL: ACTIVE
-            </p>
+            <h1 style={{ fontSize: 24, fontWeight: 700, color: '#fff', margin: 0 }}>Security &amp; Compliance</h1>
+            <p style={{ fontSize: 13, color: '#555', margin: '4px 0 0', fontFamily: 'monospace' }}>AUDIT TRAIL: ACTIVE · REAL-TIME ANOMALY DETECTION · SIEM WEBHOOKS</p>
           </div>
-          <button
-            onClick={() => alert('Compliance report downloaded.')}
-            style={{ padding: '8px 16px', background: 'transparent', border: '1px solid #333', borderRadius: 6, color: '#ccc', fontSize: 12, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 }}
-          >
-            ↓ Export Compliance Report
-          </button>
+          <button onClick={load} style={{ padding: '8px 16px', background: 'transparent', border: '1px solid #333', borderRadius: 6, color: '#ccc', fontSize: 12, cursor: 'pointer' }}>↻ Refresh</button>
         </div>
 
-        {/* Top Stats */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12, marginBottom: 28 }}>
           {[
-            { label: 'Total Memory Events', value: '3,564', sub: 'last 30 days', color: '#fff' },
-            { label: 'Active Anomalies', value: anomalies_active(), sub: `${ANOMALIES.filter(a => a.severity === 'CRITICAL').length} critical`, color: '#dc2626' },
-            { label: 'TOP SECRET Recalls', value: '47', sub: 'today', color: '#dc2626' },
-            { label: 'AI Switches Flagged', value: '12', sub: 'this week', color: '#d97706' },
-          ].map(stat => (
-            <div key={stat.label} style={{ background: '#111', border: '1px solid #1e1e1e', borderRadius: 10, padding: '16px 20px' }}>
-              <div style={{ fontSize: 11, color: '#555', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.5px' }}>{stat.label}</div>
-              <div style={{ fontSize: 24, fontWeight: 700, color: stat.color, letterSpacing: '-0.5px' }}>{stat.value}</div>
-              <div style={{ fontSize: 11, color: '#444', marginTop: 2 }}>{stat.sub}</div>
+            { label: 'Total Events (30d)', value: loading ? '…' : stats.totalEvents.toLocaleString(), color: '#fff' },
+            { label: 'Active Anomalies', value: loading ? '…' : anomalies.length.toString(), color: anomalies.length > 0 ? '#dc2626' : '#059669' },
+            { label: 'High Risk Events', value: loading ? '…' : stats.highRiskCount.toLocaleString(), color: stats.highRiskCount > 0 ? '#d97706' : '#fff' },
+            { label: 'SIEM Webhooks', value: loading ? '…' : webhooks.length.toString(), color: webhooks.length > 0 ? '#059669' : '#555' },
+          ].map(s => (
+            <div key={s.label} style={{ background: '#111', border: '1px solid #1e1e1e', borderRadius: 10, padding: '16px 20px' }}>
+              <div style={{ fontSize: 11, color: '#555', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.5px' }}>{s.label}</div>
+              <div style={{ fontSize: 24, fontWeight: 700, color: s.color }}>{s.value}</div>
             </div>
           ))}
         </div>
 
-        {/* Tabs */}
         <div style={{ display: 'flex', gap: 2, marginBottom: 20, background: '#111', border: '1px solid #1e1e1e', borderRadius: 8, padding: 4, width: 'fit-content' }}>
           {([
             { key: 'audit', label: 'Audit Log' },
-            { key: 'anomalies', label: `Anomalies ${ANOMALIES.filter(a => !dismissedAlerts.includes(a.id)).length > 0 ? `(${ANOMALIES.filter(a => !dismissedAlerts.includes(a.id)).length})` : ''}` },
-            { key: 'classification', label: 'Classification' },
+            { key: 'anomalies', label: `Anomalies${anomalies.filter(a => !dismissed.includes(a.id)).length > 0 ? ` (${anomalies.filter(a => !dismissed.includes(a.id)).length})` : ''}` },
             { key: 'purge', label: 'Data Controls' },
-          ] as const).map(tab => (
-            <button
-              key={tab.key}
-              onClick={() => setActiveTab(tab.key as typeof activeTab)}
-              style={{
-                padding: '6px 16px', borderRadius: 6, border: 'none', cursor: 'pointer',
-                background: activeTab === tab.key ? '#1e1e1e' : 'transparent',
-                color: activeTab === tab.key ? '#fff' : '#555',
-                fontSize: 13, fontWeight: activeTab === tab.key ? 600 : 400,
-              }}
-            >{tab.label}</button>
+            { key: 'integrations', label: `Integrations${webhooks.length > 0 ? ` (${webhooks.length})` : ''}` },
+          ] as const).map(t => (
+            <button key={t.key} onClick={() => setTab(t.key)}
+              style={{ padding: '6px 16px', borderRadius: 6, border: 'none', cursor: 'pointer', background: tab === t.key ? '#1e1e1e' : 'transparent', color: tab === t.key ? '#fff' : '#555', fontSize: 13, fontWeight: tab === t.key ? 600 : 400 }}>
+              {t.label}
+            </button>
           ))}
         </div>
 
         {/* AUDIT LOG */}
-        {activeTab === 'audit' && (
+        {tab === 'audit' && (
           <div style={{ background: '#111', border: '1px solid #1e1e1e', borderRadius: 10, overflow: 'hidden' }}>
-            <div style={{ padding: '14px 20px', borderBottom: '1px solid #1a1a1a', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div style={{ padding: '14px 20px', borderBottom: '1px solid #1a1a1a', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <span style={{ fontSize: 13, fontWeight: 600, color: '#fff' }}>Live Audit Trail</span>
-              <span style={{ fontSize: 11, color: '#444', fontFamily: 'monospace' }}>AUTO-REFRESH: ON &nbsp;·&nbsp; Showing last 10 events</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <span style={{ fontSize: 11, color: '#444', fontFamily: 'monospace' }}>Showing last {events.length} events</span>
+                <button onClick={exportReport} style={{ padding: '5px 14px', background: '#1e1e1e', border: '1px solid #333', borderRadius: 6, color: '#aaa', fontSize: 12, cursor: 'pointer' }}>
+                  ↓ Export PDF
+                </button>
+              </div>
             </div>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
-              <thead>
-                <tr style={{ background: '#0d0d0d' }}>
-                  {['Event ID', 'User', 'AI Model', 'Action', 'Query', 'Classification', 'Risk', 'Time', 'Flag'].map(h => (
-                    <th key={h} style={{ padding: '8px 14px', textAlign: 'left', color: '#444', fontWeight: 500, borderBottom: '1px solid #1a1a1a', whiteSpace: 'nowrap' }}>{h}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {AUDIT_LOGS.map((log, i) => (
-                  <tr key={log.id} style={{ borderBottom: '1px solid #141414', background: i % 2 === 0 ? 'transparent' : '#0d0d0d' }}>
-                    <td style={{ padding: '10px 14px', fontFamily: 'monospace', color: '#555', fontSize: 11 }}>{log.id}</td>
-                    <td style={{ padding: '10px 14px' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <AvatarCircle initials={log.userId} color={AVATAR_COLORS[log.userId]} />
-                        <span style={{ color: '#ccc', whiteSpace: 'nowrap' }}>{log.user}</span>
-                      </div>
-                    </td>
-                    <td style={{ padding: '10px 14px', color: '#888', textTransform: 'capitalize' }}>{log.ai}</td>
-                    <td style={{ padding: '10px 14px' }}>
-                      <span style={{
-                        fontSize: 10, fontWeight: 600, padding: '2px 7px', borderRadius: 4,
-                        background: log.action === 'store' ? '#1a3a2a' : log.action === 'recall' ? '#1a1a3a' : '#2a1a1a',
-                        color: log.action === 'store' ? '#4ade80' : log.action === 'recall' ? '#818cf8' : '#f87171',
-                      }}>{log.action.toUpperCase()}</span>
-                    </td>
-                    <td style={{ padding: '10px 14px', color: '#666', maxWidth: 220, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{log.query}</td>
-                    <td style={{ padding: '10px 14px' }}>
-                      <span style={{
-                        fontSize: 10, fontWeight: 700, padding: '2px 7px', borderRadius: 3,
-                        background: (CLASSIFICATION_COLORS[log.classification] || '#555') + '22',
-                        color: CLASSIFICATION_COLORS[log.classification] || '#aaa',
-                        border: `1px solid ${(CLASSIFICATION_COLORS[log.classification] || '#555')}44`,
-                      }}>{log.classification}</span>
-                    </td>
-                    <td style={{ padding: '10px 14px' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                        <div style={{ width: 36, height: 4, borderRadius: 2, background: '#1a1a1a', overflow: 'hidden' }}>
-                          <div style={{ width: `${log.risk}%`, height: '100%', background: RISK_COLORS(log.risk), borderRadius: 2 }} />
-                        </div>
-                        <span style={{ fontSize: 11, fontFamily: 'monospace', color: RISK_COLORS(log.risk) }}>{log.risk}</span>
-                      </div>
-                    </td>
-                    <td style={{ padding: '10px 14px', fontFamily: 'monospace', color: '#555', fontSize: 11, whiteSpace: 'nowrap' }}>{log.time}</td>
-                    <td style={{ padding: '10px 14px' }}>
-                      {log.flag ? (
-                        <span style={{ fontSize: 10, fontWeight: 600, padding: '2px 7px', borderRadius: 3, background: '#3a1a1a', color: '#f87171' }}>
-                          {log.flag.replace('_', ' ')}
-                        </span>
-                      ) : <span style={{ color: '#333' }}>—</span>}
-                    </td>
+            {loading ? (
+              <div style={{ padding: 32, textAlign: 'center', color: '#444' }}>Loading…</div>
+            ) : events.length === 0 ? (
+              <div style={{ padding: 40, textAlign: 'center', color: '#444', fontSize: 13 }}>No events yet. Use the extension to start building your audit trail.</div>
+            ) : (
+              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
+                <thead>
+                  <tr style={{ background: '#0d0d0d' }}>
+                    {['Action', 'AI Model', 'Query', 'Risk', 'Flags', 'Time'].map(h => (
+                      <th key={h} style={{ padding: '8px 14px', textAlign: 'left', color: '#444', fontWeight: 500, borderBottom: '1px solid #1a1a1a', whiteSpace: 'nowrap' }}>{h}</th>
+                    ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {events.map((e, i) => (
+                    <tr key={e.id} style={{ borderBottom: '1px solid #141414', background: i % 2 === 0 ? 'transparent' : '#0d0d0d' }}>
+                      <td style={{ padding: '10px 14px' }}>
+                        <span style={{ fontSize: 10, fontWeight: 600, padding: '2px 7px', borderRadius: 4, background: e.action === 'store' ? '#1a3a2a' : e.action === 'search' ? '#1a1a3a' : e.action === 'relay' ? '#2a1a2a' : '#2a2a1a', color: e.action === 'store' ? '#4ade80' : e.action === 'search' ? '#818cf8' : e.action === 'relay' ? '#c084fc' : '#fbbf24' }}>{e.action.toUpperCase()}</span>
+                      </td>
+                      <td style={{ padding: '10px 14px', color: '#888', textTransform: 'capitalize' }}>{e.ai_model || '—'}</td>
+                      <td style={{ padding: '10px 14px', color: '#666', maxWidth: 280, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{e.query || '—'}</td>
+                      <td style={{ padding: '10px 14px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                          <div style={{ width: 36, height: 4, borderRadius: 2, background: '#1a1a1a', overflow: 'hidden' }}>
+                            <div style={{ width: `${e.risk_score}%`, height: '100%', background: RISK_COLOR(e.risk_score), borderRadius: 2 }} />
+                          </div>
+                          <span style={{ fontSize: 11, fontFamily: 'monospace', color: RISK_COLOR(e.risk_score) }}>{e.risk_score}</span>
+                        </div>
+                      </td>
+                      <td style={{ padding: '10px 14px' }}>
+                        {e.flags?.length > 0 ? e.flags.map(f => <span key={f} style={{ fontSize: 10, fontWeight: 600, padding: '2px 6px', borderRadius: 3, background: '#3a1a1a', color: '#f87171', marginRight: 4 }}>{f.replace('_', ' ')}</span>) : <span style={{ color: '#333' }}>—</span>}
+                      </td>
+                      <td style={{ padding: '10px 14px', fontFamily: 'monospace', color: '#555', fontSize: 11, whiteSpace: 'nowrap' }}>{new Date(e.created_at).toLocaleTimeString()}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
           </div>
         )}
 
         {/* ANOMALIES */}
-        {activeTab === 'anomalies' && (
+        {tab === 'anomalies' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            {ANOMALIES.filter(a => !dismissedAlerts.includes(a.id)).length === 0 && (
-              <div style={{ background: '#111', border: '1px solid #1e1e1e', borderRadius: 10, padding: 40, textAlign: 'center', color: '#444' }}>
-                All anomalies cleared
+            {anomalies.filter(a => !dismissed.includes(a.id)).length === 0 ? (
+              <div style={{ background: '#111', border: '1px solid #1e1e1e', borderRadius: 10, padding: 40, textAlign: 'center', color: '#444', fontSize: 13 }}>
+                {loading ? 'Analyzing patterns…' : 'No anomalies detected. Your activity looks normal.'}
               </div>
-            )}
-            {ANOMALIES.filter(a => !dismissedAlerts.includes(a.id)).map(alert => (
-              <div key={alert.id} style={{
-                background: '#111', border: `1px solid ${SEVERITY_COLORS[alert.severity]}33`,
-                borderLeft: `3px solid ${SEVERITY_COLORS[alert.severity]}`, borderRadius: 10, padding: '20px 24px',
-              }}>
+            ) : anomalies.filter(a => !dismissed.includes(a.id)).map(a => (
+              <div key={a.id} style={{ background: '#111', border: `1px solid ${SEV_COLOR[a.severity]}33`, borderLeft: `3px solid ${SEV_COLOR[a.severity]}`, borderRadius: 10, padding: '20px 24px' }}>
                 <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16 }}>
                   <div style={{ flex: 1 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-                      <span style={{
-                        fontSize: 10, fontWeight: 700, padding: '2px 8px', borderRadius: 3,
-                        background: SEVERITY_COLORS[alert.severity] + '22', color: SEVERITY_COLORS[alert.severity],
-                      }}>{alert.severity}</span>
-                      <span style={{ fontSize: 13, fontWeight: 600, color: '#fff' }}>{alert.type}</span>
-                      <span style={{ fontSize: 11, color: '#444', fontFamily: 'monospace', marginLeft: 'auto' }}>{alert.id}</span>
+                      <span style={{ fontSize: 10, fontWeight: 700, padding: '2px 8px', borderRadius: 3, background: SEV_COLOR[a.severity] + '22', color: SEV_COLOR[a.severity] }}>{a.severity}</span>
+                      <span style={{ fontSize: 13, fontWeight: 600, color: '#fff' }}>{a.type}</span>
                     </div>
-                    <p style={{ fontSize: 13, color: '#888', margin: '0 0 12px', lineHeight: 1.5 }}>{alert.description}</p>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 16, fontSize: 11, color: '#555' }}>
-                      <span>User: <span style={{ color: '#aaa' }}>{alert.user}</span></span>
-                      <span>Detected: <span style={{ color: '#aaa' }}>{alert.time}</span></span>
-                    </div>
+                    <p style={{ fontSize: 13, color: '#888', margin: '0 0 10px', lineHeight: 1.5 }}>{a.description}</p>
+                    <span style={{ fontSize: 11, color: '#555' }}>Detected: <span style={{ color: '#aaa' }}>{a.time}</span></span>
                   </div>
-                  <div style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
-                    <button onClick={() => dismiss(alert.id)} style={{ padding: '6px 14px', background: 'transparent', border: '1px solid #333', borderRadius: 6, color: '#666', fontSize: 12, cursor: 'pointer' }}>
-                      Dismiss
-                    </button>
-                    <button style={{ padding: '6px 14px', background: SEVERITY_COLORS[alert.severity] + '22', border: `1px solid ${SEVERITY_COLORS[alert.severity]}44`, borderRadius: 6, color: SEVERITY_COLORS[alert.severity], fontSize: 12, cursor: 'pointer', fontWeight: 600 }}>
-                      {alert.action}
-                    </button>
-                  </div>
+                  <button onClick={() => setDismissed(d => [...d, a.id])} style={{ padding: '6px 14px', background: 'transparent', border: '1px solid #333', borderRadius: 6, color: '#666', fontSize: 12, cursor: 'pointer', flexShrink: 0 }}>Dismiss</button>
                 </div>
               </div>
             ))}
           </div>
         )}
 
-        {/* CLASSIFICATION */}
-        {activeTab === 'classification' && (
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
-            <div style={{ background: '#111', border: '1px solid #1e1e1e', borderRadius: 10, padding: 24 }}>
-              <div style={{ fontSize: 13, fontWeight: 600, color: '#fff', marginBottom: 20 }}>Memory Classification Breakdown</div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                {CLASSIFICATION_SUMMARY.map(c => (
-                  <div key={c.level}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 5 }}>
-                      <span style={{ fontSize: 11, fontWeight: 700, color: c.color }}>{c.level}</span>
-                      <span style={{ fontSize: 11, color: '#555', fontFamily: 'monospace' }}>{c.count.toLocaleString()} memories ({c.pct}%)</span>
-                    </div>
-                    <div style={{ height: 6, background: '#1a1a1a', borderRadius: 3 }}>
-                      <div style={{ width: `${c.pct}%`, height: '100%', background: c.color, borderRadius: 3 }} />
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <div style={{ marginTop: 20, paddingTop: 16, borderTop: '1px solid #1a1a1a', fontSize: 12, color: '#555', display: 'flex', justifyContent: 'space-between' }}>
-                <span>Total memories stored</span>
-                <span style={{ color: '#aaa', fontFamily: 'monospace', fontWeight: 600 }}>{totalMemories.toLocaleString()}</span>
-              </div>
-            </div>
-
-            <div style={{ background: '#111', border: '1px solid #1e1e1e', borderRadius: 10, padding: 24 }}>
-              <div style={{ fontSize: 13, fontWeight: 600, color: '#fff', marginBottom: 20 }}>Access by Classification Level</div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                {[
-                  { level: 'TOP SECRET', readers: ['James Okafor', 'Lena Kovac'], icon: '🔴' },
-                  { level: 'SECRET', readers: ['Priya Nair', 'Sarah Chen', 'Lena Kovac'], icon: '🟠' },
-                  { level: 'CONFIDENTIAL', readers: ['All members'], icon: '🟡' },
-                  { level: 'SENSITIVE', readers: ['All members'], icon: '🟣' },
-                  { level: 'UNCLASSIFIED', readers: ['All members'], icon: '🟢' },
-                ].map(item => (
-                  <div key={item.level} style={{ padding: '10px 14px', background: '#0d0d0d', borderRadius: 8, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                      <span style={{ fontSize: 14 }}>{item.icon}</span>
-                      <span style={{ fontSize: 12, fontWeight: 600, color: CLASSIFICATION_COLORS[item.level] }}>{item.level}</span>
-                    </div>
-                    <span style={{ fontSize: 11, color: '#555' }}>{item.readers.join(', ')}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div style={{ background: '#111', border: '1px solid #1e1e1e', borderRadius: 10, padding: 24, gridColumn: '1 / -1' }}>
-              <div style={{ fontSize: 13, fontWeight: 600, color: '#fff', marginBottom: 16 }}>AI Model Access by Classification</div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 10 }}>
-                {[
-                  { ai: 'Claude', levels: ['UNCLASSIFIED', 'SENSITIVE', 'CONFIDENTIAL', 'SECRET', 'TOP SECRET'] },
-                  { ai: 'ChatGPT', levels: ['UNCLASSIFIED', 'SENSITIVE', 'CONFIDENTIAL'] },
-                  { ai: 'Gemini', levels: ['UNCLASSIFIED', 'SENSITIVE'] },
-                  { ai: 'Mistral', levels: ['UNCLASSIFIED', 'SENSITIVE', 'CONFIDENTIAL', 'SECRET'] },
-                  { ai: 'Perplexity', levels: ['UNCLASSIFIED', 'SENSITIVE'] },
-                ].map(ai => (
-                  <div key={ai.ai} style={{ background: '#0d0d0d', borderRadius: 8, padding: '12px 14px' }}>
-                    <div style={{ fontSize: 12, fontWeight: 600, color: '#ccc', marginBottom: 8 }}>{ai.ai}</div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                      {['TOP SECRET', 'SECRET', 'CONFIDENTIAL', 'SENSITIVE', 'UNCLASSIFIED'].map(lvl => (
-                        <div key={lvl} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 10 }}>
-                          <div style={{
-                            width: 7, height: 7, borderRadius: '50%',
-                            background: ai.levels.includes(lvl) ? CLASSIFICATION_COLORS[lvl] : '#222',
-                          }} />
-                          <span style={{ color: ai.levels.includes(lvl) ? '#888' : '#333' }}>{lvl}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* DATA CONTROLS / PURGE */}
-        {activeTab === 'purge' && (
+        {/* DATA CONTROLS */}
+        {tab === 'purge' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-            {purgeComplete && (
-              <div style={{ padding: '12px 20px', background: '#0a2a1a', border: '1px solid #1a4a2a', borderRadius: 8, color: '#4ade80', fontSize: 13 }}>
-                ✓ Purge executed. {purgeTarget ? `${MEMBERS_FOR_PURGE.find(m => m.id === purgeTarget)?.name}'s memories` : `${purgeLevel}-classified memories`} have been permanently deleted. Logged in audit trail.
-              </div>
-            )}
-
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
-              {/* Purge by user */}
-              <div style={{ background: '#111', border: '1px solid #1e1e1e', borderRadius: 10, padding: 24 }}>
-                <div style={{ fontSize: 13, fontWeight: 600, color: '#fff', marginBottom: 4 }}>Purge by Member</div>
-                <div style={{ fontSize: 12, color: '#555', marginBottom: 16 }}>Permanently delete all memories for a user. Irreversible.</div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 16 }}>
-                  {MEMBERS_FOR_PURGE.map(m => (
-                    <div
-                      key={m.id}
-                      onClick={() => { setPurgeTarget(m.id); setPurgeLevel(''); setConfirmPurge(false) }}
-                      style={{
-                        padding: '10px 14px', borderRadius: 8, cursor: 'pointer',
-                        background: purgeTarget === m.id ? '#3a1a1a' : '#0d0d0d',
-                        border: `1px solid ${purgeTarget === m.id ? '#dc262644' : '#1a1a1a'}`,
-                        display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                      }}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                        <AvatarCircle initials={m.id} color={AVATAR_COLORS[m.id]} />
-                        <div>
-                          <div style={{ fontSize: 12, color: '#ccc', fontWeight: 500 }}>{m.name}</div>
-                          <div style={{ fontSize: 11, color: '#555' }}>{m.role}</div>
-                        </div>
+            {purgeMsg && <div style={{ padding: '12px 20px', background: '#0a2a1a', border: '1px solid #1a4a2a', borderRadius: 8, color: '#4ade80', fontSize: 13 }}>{purgeMsg}</div>}
+            <div style={{ background: '#111', border: '1px solid #1e1e1e', borderRadius: 10, padding: 24 }}>
+              <div style={{ fontSize: 13, fontWeight: 600, color: '#fff', marginBottom: 4 }}>Memory Categories</div>
+              <div style={{ fontSize: 12, color: '#555', marginBottom: 20 }}>Your {totalMem} stored memories by category.</div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 20 }}>
+                {memories.map(m => (
+                  <div key={m.category} onClick={() => { setPurgeCategory(m.category); setConfirmPurge(false); setPurgeMsg('') }}
+                    style={{ padding: '10px 14px', borderRadius: 8, cursor: 'pointer', background: purgeCategory === m.category ? '#3a1a1a' : '#0d0d0d', border: `1px solid ${purgeCategory === m.category ? '#dc262644' : '#1a1a1a'}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span style={{ fontSize: 12, fontWeight: 600, color: '#ccc' }}>{CAT_LABELS[m.category] || m.category}</span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                      <div style={{ width: 80, height: 4, background: '#1a1a1a', borderRadius: 2 }}>
+                        <div style={{ width: `${(m.count / maxMem) * 100}%`, height: '100%', background: '#dc2626', borderRadius: 2 }} />
                       </div>
-                      <span style={{ fontSize: 11, color: '#555', fontFamily: 'monospace' }}>{m.memories.toLocaleString()} memories</span>
+                      <span style={{ fontSize: 11, color: '#555', fontFamily: 'monospace', width: 40, textAlign: 'right' }}>{m.count}</span>
                     </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Purge by classification */}
-              <div style={{ background: '#111', border: '1px solid #1e1e1e', borderRadius: 10, padding: 24 }}>
-                <div style={{ fontSize: 13, fontWeight: 600, color: '#fff', marginBottom: 4 }}>Purge by Classification</div>
-                <div style={{ fontSize: 12, color: '#555', marginBottom: 16 }}>Wipe all memories at a classification level. Irreversible.</div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 16 }}>
-                  {CLASSIFICATION_SUMMARY.map(c => (
-                    <div
-                      key={c.level}
-                      onClick={() => { setPurgeLevel(c.level); setPurgeTarget(''); setConfirmPurge(false) }}
-                      style={{
-                        padding: '10px 14px', borderRadius: 8, cursor: 'pointer',
-                        background: purgeLevel === c.level ? '#3a1a1a' : '#0d0d0d',
-                        border: `1px solid ${purgeLevel === c.level ? c.color + '44' : '#1a1a1a'}`,
-                        display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                      }}
-                    >
-                      <span style={{ fontSize: 12, fontWeight: 700, color: c.color }}>{c.level}</span>
-                      <span style={{ fontSize: 11, color: '#555', fontFamily: 'monospace' }}>{c.count.toLocaleString()} memories</span>
-                    </div>
-                  ))}
+                  </div>
+                ))}
+                <div onClick={() => { setPurgeCategory(''); setConfirmPurge(false); setPurgeMsg('') }}
+                  style={{ padding: '10px 14px', borderRadius: 8, cursor: 'pointer', background: purgeCategory === '' && confirmPurge ? '#3a1a1a' : '#0d0d0d', border: `1px solid ${purgeCategory === '' && confirmPurge ? '#dc262644' : '#1a1a1a'}` }}>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: '#dc2626' }}>Purge everything ({totalMem} memories)</span>
                 </div>
               </div>
             </div>
-
-            {/* Confirm & execute */}
-            {(purgeTarget || purgeLevel) && !purgeComplete && (
+            {(purgeCategory || totalMem > 0) && (
               <div style={{ background: '#1a0a0a', border: '1px solid #3a1a1a', borderRadius: 10, padding: 24 }}>
-                <div style={{ fontSize: 13, fontWeight: 600, color: '#dc2626', marginBottom: 8 }}>
-                  ⚠ Confirm Purge
-                </div>
+                <div style={{ fontSize: 13, fontWeight: 600, color: '#dc2626', marginBottom: 8 }}>⚠ Confirm Purge</div>
                 <p style={{ fontSize: 13, color: '#888', margin: '0 0 16px' }}>
-                  {purgeTarget
-                    ? `This will permanently delete all ${MEMBERS_FOR_PURGE.find(m => m.id === purgeTarget)?.memories} memories belonging to ${MEMBERS_FOR_PURGE.find(m => m.id === purgeTarget)?.name}. This action cannot be undone.`
-                    : `This will permanently delete all ${CLASSIFICATION_SUMMARY.find(c => c.level === purgeLevel)?.count} ${purgeLevel}-classified memories across all users. This action cannot be undone.`
-                  }
+                  {purgeCategory ? `Permanently delete all ${memories.find(m => m.category === purgeCategory)?.count || 0} ${CAT_LABELS[purgeCategory] || purgeCategory} memories. This cannot be undone.` : `Permanently delete all ${totalMem} memories. This cannot be undone.`}
                 </p>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                   <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#888', cursor: 'pointer' }}>
                     <input type="checkbox" checked={confirmPurge} onChange={e => setConfirmPurge(e.target.checked)} />
-                    I understand this action is permanent and irreversible
+                    I understand this is permanent
                   </label>
                   <div style={{ flex: 1 }} />
-                  <button onClick={() => { setPurgeTarget(''); setPurgeLevel(''); setConfirmPurge(false) }} style={{ padding: '8px 16px', background: 'transparent', border: '1px solid #333', borderRadius: 6, color: '#666', fontSize: 12, cursor: 'pointer' }}>
-                    Cancel
-                  </button>
-                  <button
-                    onClick={handlePurge}
-                    disabled={!confirmPurge}
-                    style={{ padding: '8px 16px', background: confirmPurge ? '#dc2626' : '#3a1a1a', border: 'none', borderRadius: 6, color: confirmPurge ? '#fff' : '#555', fontSize: 12, fontWeight: 600, cursor: confirmPurge ? 'pointer' : 'not-allowed' }}
-                  >
-                    Execute Purge
+                  <button onClick={doPurge} disabled={!confirmPurge || purging}
+                    style={{ padding: '8px 16px', background: confirmPurge && !purging ? '#dc2626' : '#3a1a1a', border: 'none', borderRadius: 6, color: confirmPurge && !purging ? '#fff' : '#555', fontSize: 12, fontWeight: 600, cursor: confirmPurge && !purging ? 'pointer' : 'not-allowed' }}>
+                    {purging ? 'Purging…' : 'Execute Purge'}
                   </button>
                 </div>
               </div>
             )}
+          </div>
+        )}
 
-            {/* Legal hold */}
-            <div style={{ background: '#111', border: '1px solid #1e1e1e', borderRadius: 10, padding: 24 }}>
-              <div style={{ fontSize: 13, fontWeight: 600, color: '#fff', marginBottom: 4 }}>Legal Hold &amp; Retention</div>
-              <div style={{ fontSize: 12, color: '#555', marginBottom: 16 }}>Memories under hold are exempt from purge and deletion commands.</div>
-              <div style={{ display: 'flex', gap: 8 }}>
-                {['30 days', '90 days', '1 year', 'Indefinite'].map(period => (
-                  <button key={period} style={{ padding: '7px 14px', background: '#0d0d0d', border: '1px solid #1a1a1a', borderRadius: 6, color: '#888', fontSize: 12, cursor: 'pointer' }}>
-                    Hold: {period}
+        {/* INTEGRATIONS — SIEM WEBHOOKS */}
+        {tab === 'integrations' && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+            {whMsg && <div style={{ padding: '12px 20px', background: whMsg.startsWith('✓') ? '#0a2a1a' : '#1a0a0a', border: `1px solid ${whMsg.startsWith('✓') ? '#1a4a2a' : '#3a1a1a'}`, borderRadius: 8, color: whMsg.startsWith('✓') ? '#4ade80' : '#f87171', fontSize: 13 }}>{whMsg}</div>}
+
+            {/* Active webhooks */}
+            {webhooks.length > 0 && (
+              <div style={{ background: '#111', border: '1px solid #1e1e1e', borderRadius: 10, overflow: 'hidden' }}>
+                <div style={{ padding: '14px 20px', borderBottom: '1px solid #1a1a1a', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ fontSize: 13, fontWeight: 600, color: '#fff' }}>Active Webhooks</span>
+                  <button onClick={testWebhooks} disabled={testing} style={{ padding: '5px 14px', background: '#1e1e1e', border: '1px solid #333', borderRadius: 6, color: '#aaa', fontSize: 12, cursor: 'pointer' }}>
+                    {testing ? 'Firing…' : '▶ Test All'}
                   </button>
+                </div>
+                {webhooks.map(wh => (
+                  <div key={wh.id} style={{ padding: '14px 20px', borderBottom: '1px solid #141414', display: 'flex', alignItems: 'center', gap: 16 }}>
+                    <div style={{ width: 8, height: 8, borderRadius: '50%', background: wh.enabled ? '#059669' : '#555', flexShrink: 0 }} />
+                    <div style={{ flex: 1 }}>
+                      <div style={{ fontSize: 13, fontWeight: 600, color: '#fff' }}>{wh.name}</div>
+                      <div style={{ fontSize: 11, color: '#555', marginTop: 2, fontFamily: 'monospace' }}>
+                        <span style={{ color: '#888', marginRight: 10, background: '#1a1a1a', padding: '1px 6px', borderRadius: 3 }}>{wh.type.toUpperCase()}</span>
+                        {wh.url.length > 50 ? wh.url.slice(0, 50) + '…' : wh.url}
+                      </div>
+                    </div>
+                    <button onClick={() => deleteWebhook(wh.id)} style={{ padding: '5px 12px', background: 'transparent', border: '1px solid #3a1a1a', borderRadius: 6, color: '#dc2626', fontSize: 12, cursor: 'pointer' }}>Remove</button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Add webhook form */}
+            <div style={{ background: '#111', border: '1px solid #1e1e1e', borderRadius: 10, padding: 24 }}>
+              <div style={{ fontSize: 13, fontWeight: 600, color: '#fff', marginBottom: 4 }}>Add SIEM Integration</div>
+              <div style={{ fontSize: 12, color: '#555', marginBottom: 20 }}>High-risk events (score ≥ 70) are automatically forwarded to configured endpoints.</div>
+              <form onSubmit={addWebhook} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+                  <div>
+                    <div style={{ fontSize: 11, color: '#555', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '.5px' }}>Name</div>
+                    <input value={whForm.name} onChange={e => setWhForm(f => ({ ...f, name: e.target.value }))} placeholder="e.g. SOC Splunk" required
+                      style={{ width: '100%', padding: '9px 12px', background: '#0d0d0d', border: '1px solid #2a2a2a', borderRadius: 6, color: '#ccc', fontSize: 13, boxSizing: 'border-box' }} />
+                  </div>
+                  <div>
+                    <div style={{ fontSize: 11, color: '#555', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '.5px' }}>Type</div>
+                    <select value={whForm.type} onChange={e => setWhForm(f => ({ ...f, type: e.target.value }))}
+                      style={{ width: '100%', padding: '9px 12px', background: '#0d0d0d', border: '1px solid #2a2a2a', borderRadius: 6, color: '#ccc', fontSize: 13 }}>
+                      {WEBHOOK_TYPES.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <div style={{ fontSize: 11, color: '#555', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '.5px' }}>Webhook URL</div>
+                  <input value={whForm.url} onChange={e => setWhForm(f => ({ ...f, url: e.target.value }))} placeholder="https://…" required type="url"
+                    style={{ width: '100%', padding: '9px 12px', background: '#0d0d0d', border: '1px solid #2a2a2a', borderRadius: 6, color: '#ccc', fontSize: 13, boxSizing: 'border-box' }} />
+                  <div style={{ fontSize: 11, color: '#444', marginTop: 4 }}>{WEBHOOK_TYPES.find(t => t.value === whForm.type)?.hint}</div>
+                </div>
+                <div>
+                  <div style={{ fontSize: 11, color: '#555', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '.5px' }}>Token / Secret <span style={{ color: '#333', fontWeight: 400 }}>(optional)</span></div>
+                  <input value={whForm.secret} onChange={e => setWhForm(f => ({ ...f, secret: e.target.value }))} placeholder="API key, HEC token, or integration key"
+                    style={{ width: '100%', padding: '9px 12px', background: '#0d0d0d', border: '1px solid #2a2a2a', borderRadius: 6, color: '#ccc', fontSize: 13, boxSizing: 'border-box' }} />
+                </div>
+                <button type="submit" disabled={whSaving} style={{ padding: '10px 24px', background: '#dc2626', border: 'none', borderRadius: 6, color: '#fff', fontSize: 13, fontWeight: 600, cursor: 'pointer', width: 'fit-content' }}>
+                  {whSaving ? 'Saving…' : 'Add Webhook'}
+                </button>
+              </form>
+            </div>
+
+            {/* Format reference */}
+            <div style={{ background: '#0d0d0d', border: '1px solid #1a1a1a', borderRadius: 10, padding: 20 }}>
+              <div style={{ fontSize: 12, fontWeight: 600, color: '#555', marginBottom: 12, textTransform: 'uppercase', letterSpacing: '.5px' }}>Payload Format Reference</div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+                {[
+                  { type: 'Splunk HEC', fields: 'sourcetype: engram:audit · index: security · event.{action, risk_score, flags, ai_model, timestamp}' },
+                  { type: 'Azure Sentinel', fields: 'TimeGenerated, Type: EngramAuditLog, action, risk_score, flags, ai_model, query_preview' },
+                  { type: 'Slack', fields: 'Block Kit: header + 4-field section (action, risk, flags, model) + footer with dashboard link' },
+                  { type: 'PagerDuty', fields: 'Events v2: routing_key from secret · event_action: trigger · severity: critical/high/medium' },
+                ].map(r => (
+                  <div key={r.type} style={{ padding: '12px 14px', background: '#111', borderRadius: 6, border: '1px solid #1e1e1e' }}>
+                    <div style={{ fontSize: 12, fontWeight: 600, color: '#888', marginBottom: 4 }}>{r.type}</div>
+                    <div style={{ fontSize: 11, color: '#444', lineHeight: 1.5, fontFamily: 'monospace' }}>{r.fields}</div>
+                  </div>
                 ))}
               </div>
             </div>
           </div>
         )}
-
       </div>
     </div>
   )
-}
-
-function anomalies_active() {
-  return ANOMALIES.filter(a => a.severity === 'CRITICAL' || a.severity === 'HIGH').length.toString()
 }

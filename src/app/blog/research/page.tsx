@@ -1,29 +1,26 @@
 import Link from 'next/link'
 
-const BG = '#ffffff'
-const TEXT = '#0a0a0a'
-const MUTED = '#666666'
-const SUBTLE = '#444444'
-const BORDER = '#e5e5e5'
-const ACCENT = '#2563eb'
-const MONO = '"SF Mono", "Fira Code", ui-monospace, monospace'
-const SANS = '-apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Helvetica, Arial, sans-serif'
+const BG = '#0a0a0a'
+const TEXT = '#ffffff'
+const MUTED = '#888888'
+const SUBTLE = '#aaaaaa'
+const BORDER = '#1e1e1e'
+const ACCENT = '#22c55e'
+const MONO = '"JetBrains Mono", "SF Mono", "Fira Code", ui-monospace, monospace'
+const SANS = 'system-ui,-apple-system,sans-serif'
 const CWS_URL = '/install'
 
 function PostNav() {
   return (
-    <nav style={{ position: 'sticky', top: 0, zIndex: 50, background: BG, borderBottom: `1px solid ${BORDER}` }}>
+    <nav style={{ position: 'sticky', top: 0, zIndex: 50, background: 'rgba(10,10,10,0.95)', backdropFilter: 'blur(12px)', borderBottom: '1px solid #1e1e1e' }}>
       <div style={{ maxWidth: 1100, margin: '0 auto', padding: '14px 32px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none', color: TEXT, fontFamily: MONO, fontSize: 15, fontWeight: 500 }}>
-          <span style={{ color: ACCENT, fontSize: 16 }}>◈</span>
+        <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none', color: '#fff', fontFamily: MONO, fontSize: 15, fontWeight: 500 }}>
+          <span style={{ color: '#22c55e', fontSize: 16 }}>◈</span>
           crossagent.si
         </Link>
         <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
-          <Link href="/blog" style={{ color: SUBTLE, textDecoration: 'none', fontSize: 14 }}>← Blog</Link>
-          <a href={CWS_URL} target="_blank" rel="noreferrer"
-            style={{ background: TEXT, color: BG, padding: '8px 16px', borderRadius: 7, fontSize: 14, fontWeight: 500, textDecoration: 'none' }}>
-            Add to Chrome
-          </a>
+          <Link href="/blog" style={{ color: '#555', textDecoration: 'none', fontSize: 14 }}>← Blog</Link>
+          <Link href="/dashboard" style={{ background: '#22c55e', color: '#000', padding: '8px 18px', borderRadius: 7, fontSize: 14, fontWeight: 600, textDecoration: 'none' }}>Dashboard</Link>
         </div>
       </div>
     </nav>
@@ -33,8 +30,8 @@ function PostNav() {
 function QuoteCard({ text, author, platform, url }: { text: string; author: string; platform: string; url: string }) {
   return (
     <a href={url} target="_blank" rel="noreferrer" style={{ textDecoration: 'none', display: 'block' }}>
-      <div style={{ margin: '32px 0', padding: '24px 28px', background: '#fafafa', border: `1px solid ${BORDER}`, borderRadius: 12, cursor: 'pointer' }}>
-        <div style={{ fontSize: 22, color: '#e5e5e5', lineHeight: 1, marginBottom: 12 }}>&ldquo;</div>
+      <div style={{ margin: '32px 0', padding: '24px 28px', background: '#111', border: `1px solid ${BORDER}`, borderRadius: 12, cursor: 'pointer' }}>
+        <div style={{ fontSize: 22, color: '#1e1e1e', lineHeight: 1, marginBottom: 12 }}>&ldquo;</div>
         <p style={{ fontSize: 16, color: TEXT, lineHeight: 1.65, margin: '0 0 16px', fontStyle: 'italic' }}>{text}</p>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <span style={{ fontSize: 13, fontWeight: 600, color: SUBTLE }}>{author}</span>
@@ -209,24 +206,24 @@ export default function ResearchPost() {
           </div>
         </div>
 
-        <div style={{ marginTop: 64, padding: '36px', background: '#fafafa', border: `1px solid ${BORDER}`, borderRadius: 14, textAlign: 'center' }}>
+        <div style={{ marginTop: 64, padding: '36px', background: '#111', border: `1px solid ${BORDER}`, borderRadius: 14, textAlign: 'center' }}>
           <p style={{ fontSize: 18, fontWeight: 600, color: TEXT, margin: '0 0 8px' }}>You&apos;re probably doing this right now.</p>
           <p style={{ fontSize: 14, color: MUTED, margin: '0 0 20px' }}>Install Crossagent. Stop being the middleware.</p>
           <a href={CWS_URL} target="_blank" rel="noreferrer"
-            style={{ background: TEXT, color: BG, padding: '12px 24px', borderRadius: 8, fontSize: 14, fontWeight: 500, textDecoration: 'none' }}>
+            style={{ background: '#22c55e', color: '#000', padding: '12px 24px', borderRadius: 8, fontSize: 14, fontWeight: 500, textDecoration: 'none' }}>
             Add to Chrome — free →
           </a>
         </div>
 
         <div style={{ marginTop: 32, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
           <Link href="/blog/origin" style={{ textDecoration: 'none' }}>
-            <div style={{ padding: '20px 22px', border: `1px solid ${BORDER}`, borderRadius: 12, background: BG }}>
+            <div style={{ padding: '20px 22px', border: `1px solid ${BORDER}`, borderRadius: 12, background: '#111' }}>
               <p style={{ fontSize: 11, fontFamily: MONO, color: MUTED, margin: '0 0 8px' }}>← PREVIOUS</p>
               <p style={{ fontSize: 14, fontWeight: 600, color: TEXT, margin: 0, lineHeight: 1.4 }}>I built Crossagent in a weekend because I had 7 AI tabs open</p>
             </div>
           </Link>
           <Link href="/blog/how-it-works" style={{ textDecoration: 'none' }}>
-            <div style={{ padding: '20px 22px', border: `1px solid ${BORDER}`, borderRadius: 12, background: BG }}>
+            <div style={{ padding: '20px 22px', border: `1px solid ${BORDER}`, borderRadius: 12, background: '#111' }}>
               <p style={{ fontSize: 11, fontFamily: MONO, color: MUTED, margin: '0 0 8px' }}>NEXT →</p>
               <p style={{ fontSize: 14, fontWeight: 600, color: TEXT, margin: 0, lineHeight: 1.4 }}>How @mention routing works: the technical story</p>
             </div>

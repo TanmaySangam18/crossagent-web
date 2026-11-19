@@ -1,13 +1,13 @@
 import Link from 'next/link'
 
-const BG = '#ffffff'
-const TEXT = '#0a0a0a'
-const MUTED = '#666666'
-const SUBTLE = '#444444'
-const BORDER = '#e5e5e5'
-const ACCENT = '#2563eb'
-const MONO = '"SF Mono", "Fira Code", ui-monospace, monospace'
-const SANS = '-apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Helvetica, Arial, sans-serif'
+const BG = '#0a0a0a'
+const TEXT = '#ffffff'
+const MUTED = '#888888'
+const SUBTLE = '#aaaaaa'
+const BORDER = '#1e1e1e'
+const ACCENT = '#22c55e'
+const MONO = '"JetBrains Mono", "SF Mono", "Fira Code", ui-monospace, monospace'
+const SANS = 'system-ui,-apple-system,sans-serif'
 const CWS_URL = '/install'
 
 const posts = [
@@ -56,20 +56,18 @@ const posts = [
 export default function Blog() {
   return (
     <div style={{ minHeight: '100vh', background: BG, fontFamily: SANS, color: TEXT }}>
-      <nav style={{ position: 'sticky', top: 0, zIndex: 50, background: BG, borderBottom: `1px solid ${BORDER}` }}>
+      <nav style={{ position: 'sticky', top: 0, zIndex: 50, background: 'rgba(10,10,10,0.95)', backdropFilter: 'blur(12px)', borderBottom: '1px solid #1e1e1e' }}>
         <div style={{ maxWidth: 1100, margin: '0 auto', padding: '14px 32px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none', color: TEXT, fontFamily: MONO, fontSize: 15, fontWeight: 500 }}>
-            <span style={{ color: ACCENT, fontSize: 16 }}>◈</span>
+          <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none', color: '#fff', fontFamily: MONO, fontSize: 15, fontWeight: 500 }}>
+            <span style={{ color: '#22c55e', fontSize: 16 }}>◈</span>
             crossagent.si
           </Link>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 28 }}>
-            {[{ label: 'Home', href: '/' }, { label: 'Changelog', href: '/changelog' }, { label: 'Pricing', href: '/pricing' }].map(l => (
-              <Link key={l.label} href={l.href} style={{ color: SUBTLE, textDecoration: 'none', fontSize: 14 }}>{l.label}</Link>
-            ))}
-            <a href={CWS_URL} target="_blank" rel="noreferrer"
-              style={{ background: TEXT, color: BG, padding: '8px 16px', borderRadius: 7, fontSize: 14, fontWeight: 500, textDecoration: 'none' }}>
-              Add to Chrome
-            </a>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
+            <Link href="/install" style={{ color: '#555', textDecoration: 'none', fontSize: 14 }}>Install</Link>
+            <Link href="/changelog" style={{ color: '#555', textDecoration: 'none', fontSize: 14 }}>Changelog</Link>
+            <Link href="/pricing" style={{ color: '#555', textDecoration: 'none', fontSize: 14 }}>Pricing</Link>
+            <Link href="/docs" style={{ color: '#555', textDecoration: 'none', fontSize: 14 }}>Docs</Link>
+            <Link href="/dashboard" style={{ background: '#22c55e', color: '#000', padding: '8px 18px', borderRadius: 7, fontSize: 14, fontWeight: 600, textDecoration: 'none' }}>Dashboard</Link>
           </div>
         </div>
       </nav>
@@ -95,7 +93,7 @@ export default function Blog() {
                 cursor: 'pointer',
                 transition: 'background 0.1s',
               }}
-                onMouseEnter={e => (e.currentTarget as HTMLDivElement).style.background = '#fafafa'}
+                onMouseEnter={e => (e.currentTarget as HTMLDivElement).style.background = '#111'}
                 onMouseLeave={e => (e.currentTarget as HTMLDivElement).style.background = BG}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>

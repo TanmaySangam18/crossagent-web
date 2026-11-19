@@ -2,22 +2,22 @@ import Link from 'next/link'
 
 export const metadata = { title: 'Privacy Policy — Crossagent.si' }
 
-const BG = '#ffffff'
-const TEXT = '#0a0a0a'
-const MUTED = '#666666'
-const SUBTLE = '#444444'
-const BORDER = '#e5e5e5'
-const ACCENT = '#2563eb'
-const MONO = '"SF Mono", "Fira Code", ui-monospace, monospace'
-const SANS = '-apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Helvetica, Arial, sans-serif'
+const BG = '#0a0a0a'
+const TEXT = '#ffffff'
+const MUTED = '#888888'
+const SUBTLE = '#aaaaaa'
+const BORDER = '#1e1e1e'
+const ACCENT = '#22c55e'
+const MONO = '"JetBrains Mono", "SF Mono", "Fira Code", ui-monospace, monospace'
+const SANS = 'system-ui,-apple-system,sans-serif'
 
 export default function Privacy() {
   return (
     <div style={{ minHeight: '100vh', background: BG, color: TEXT, fontFamily: SANS }}>
-      <nav style={{ position: 'sticky', top: 0, zIndex: 50, background: BG, borderBottom: `1px solid ${BORDER}` }}>
+      <nav style={{ position: 'sticky', top: 0, zIndex: 50, background: 'rgba(10,10,10,0.95)', backdropFilter: 'blur(12px)', borderBottom: '1px solid #1e1e1e' }}>
         <div style={{ maxWidth: 1100, margin: '0 auto', padding: '14px 32px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none', color: TEXT, fontFamily: MONO, fontSize: 15, fontWeight: 500 }}>
-            <span style={{ color: ACCENT, fontSize: 16 }}>◈</span>
+          <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none', color: '#fff', fontFamily: MONO, fontSize: 15, fontWeight: 500 }}>
+            <span style={{ color: '#22c55e', fontSize: 16 }}>◈</span>
             crossagent.si
           </Link>
           <Link href="/" style={{ fontSize: 13, color: SUBTLE, textDecoration: 'none' }}>← Back</Link>

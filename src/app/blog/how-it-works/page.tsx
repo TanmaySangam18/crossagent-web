@@ -1,29 +1,26 @@
 import Link from 'next/link'
 
-const BG = '#ffffff'
-const TEXT = '#0a0a0a'
-const MUTED = '#666666'
-const SUBTLE = '#444444'
-const BORDER = '#e5e5e5'
-const ACCENT = '#2563eb'
-const MONO = '"SF Mono", "Fira Code", ui-monospace, monospace'
-const SANS = '-apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Helvetica, Arial, sans-serif'
+const BG = '#0a0a0a'
+const TEXT = '#ffffff'
+const MUTED = '#888888'
+const SUBTLE = '#aaaaaa'
+const BORDER = '#1e1e1e'
+const ACCENT = '#22c55e'
+const MONO = '"JetBrains Mono", "SF Mono", "Fira Code", ui-monospace, monospace'
+const SANS = 'system-ui,-apple-system,sans-serif'
 const CWS_URL = '/install'
 
 function PostNav() {
   return (
-    <nav style={{ position: 'sticky', top: 0, zIndex: 50, background: BG, borderBottom: `1px solid ${BORDER}` }}>
+    <nav style={{ position: 'sticky', top: 0, zIndex: 50, background: 'rgba(10,10,10,0.95)', backdropFilter: 'blur(12px)', borderBottom: '1px solid #1e1e1e' }}>
       <div style={{ maxWidth: 1100, margin: '0 auto', padding: '14px 32px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none', color: TEXT, fontFamily: MONO, fontSize: 15, fontWeight: 500 }}>
-          <span style={{ color: ACCENT, fontSize: 16 }}>◈</span>
+        <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none', color: '#fff', fontFamily: MONO, fontSize: 15, fontWeight: 500 }}>
+          <span style={{ color: '#22c55e', fontSize: 16 }}>◈</span>
           crossagent.si
         </Link>
         <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
-          <Link href="/blog" style={{ color: SUBTLE, textDecoration: 'none', fontSize: 14 }}>← Blog</Link>
-          <a href={CWS_URL} target="_blank" rel="noreferrer"
-            style={{ background: TEXT, color: BG, padding: '8px 16px', borderRadius: 7, fontSize: 14, fontWeight: 500, textDecoration: 'none' }}>
-            Add to Chrome
-          </a>
+          <Link href="/blog" style={{ color: '#555', textDecoration: 'none', fontSize: 14 }}>← Blog</Link>
+          <Link href="/dashboard" style={{ background: '#22c55e', color: '#000', padding: '8px 18px', borderRadius: 7, fontSize: 14, fontWeight: 600, textDecoration: 'none' }}>Dashboard</Link>
         </div>
       </div>
     </nav>
@@ -74,7 +71,7 @@ export default function HowItWorksPost() {
             Step 1: Intercepting the @mention
           </h2>
           <p>
-            Every content script on every supported AI tab attaches a <code style={{ fontFamily: MONO, fontSize: 15, background: '#f4f4f5', padding: '1px 6px', borderRadius: 4 }}>keydown</code> listener at the window capture phase — <em>before</em> the host application&apos;s own listeners fire. When you press Enter, this runs first:
+            Every content script on every supported AI tab attaches a <code style={{ fontFamily: MONO, fontSize: 15, background: '#1e1e1e', padding: '1px 6px', borderRadius: 4 }}>keydown</code> listener at the window capture phase — <em>before</em> the host application&apos;s own listeners fire. When you press Enter, this runs first:
           </p>
 
           <CodeBlock>{`window.addEventListener('keydown', (e) => {
@@ -88,14 +85,14 @@ export default function HowItWorksPost() {
 }, true); // capture phase`}</CodeBlock>
 
           <p>
-            The <code style={{ fontFamily: MONO, fontSize: 15, background: '#f4f4f5', padding: '1px 6px', borderRadius: 4 }}>true</code> at the end is the important part. Capture phase means our listener runs before React&apos;s synthetic event system. ChatGPT never sees the Enter key.
+            The <code style={{ fontFamily: MONO, fontSize: 15, background: '#1e1e1e', padding: '1px 6px', borderRadius: 4 }}>true</code> at the end is the important part. Capture phase means our listener runs before React&apos;s synthetic event system. ChatGPT never sees the Enter key.
           </p>
 
           <h2 style={{ fontSize: 24, fontWeight: 700, color: TEXT, margin: '48px 0 16px', letterSpacing: '-0.02em' }}>
             Step 2: Finding the target tab
           </h2>
           <p>
-            <code style={{ fontFamily: MONO, fontSize: 15, background: '#f4f4f5', padding: '1px 6px', borderRadius: 4 }}>handleMention</code> sends a message to the background service worker — the persistent script that can access Chrome APIs:
+            <code style={{ fontFamily: MONO, fontSize: 15, background: '#1e1e1e', padding: '1px 6px', borderRadius: 4 }}>handleMention</code> sends a message to the background service worker — the persistent script that can access Chrome APIs:
           </p>
 
           <CodeBlock>{`// content.js → background.js
@@ -224,7 +221,7 @@ panel.addMessage({
             @all is just this, seven times at once
           </h2>
           <p>
-            When you type <code style={{ fontFamily: MONO, fontSize: 15, background: '#f4f4f5', padding: '1px 6px', borderRadius: 4 }}>@all</code>, the same flow runs for all seven platforms in parallel:
+            When you type <code style={{ fontFamily: MONO, fontSize: 15, background: '#1e1e1e', padding: '1px 6px', borderRadius: 4 }}>@all</code>, the same flow runs for all seven platforms in parallel:
           </p>
 
           <CodeBlock>{`const agents = ['claude', 'chatgpt', 'gemini', 'perplexity', 'grok', 'mistral', 'copilot'];
@@ -254,7 +251,7 @@ const summary = await routeNative('claude',
             At no point in this flow does a message leave your browser on the native path. There is no network call to my backend. There is no API key lookup. There is no token counter. The only network traffic is the normal HTTPS connection from your browser to Claude&apos;s servers — the same connection that would have happened if you&apos;d typed it yourself.
           </p>
           <p>
-            You can verify this: open Chrome DevTools → Network → filter by XHR. Type <code style={{ fontFamily: MONO, fontSize: 15, background: '#f4f4f5', padding: '1px 6px', borderRadius: 4 }}>@claude test</code> in ChatGPT. You&apos;ll see a request to <code style={{ fontFamily: MONO, fontSize: 15, background: '#f4f4f5', padding: '1px 6px', borderRadius: 4 }}>claude.ai</code>. No request to <code style={{ fontFamily: MONO, fontSize: 15, background: '#f4f4f5', padding: '1px 6px', borderRadius: 4 }}>railway.app</code>.
+            You can verify this: open Chrome DevTools → Network → filter by XHR. Type <code style={{ fontFamily: MONO, fontSize: 15, background: '#1e1e1e', padding: '1px 6px', borderRadius: 4 }}>@claude test</code> in ChatGPT. You&apos;ll see a request to <code style={{ fontFamily: MONO, fontSize: 15, background: '#1e1e1e', padding: '1px 6px', borderRadius: 4 }}>claude.ai</code>. No request to <code style={{ fontFamily: MONO, fontSize: 15, background: '#1e1e1e', padding: '1px 6px', borderRadius: 4 }}>railway.app</code>.
           </p>
           <p>
             That&apos;s the whole architecture. I think it&apos;s the right way to build this.
@@ -267,16 +264,16 @@ const summary = await routeNative('claude',
           </div>
         </div>
 
-        <div style={{ marginTop: 64, padding: '36px', background: '#fafafa', border: `1px solid ${BORDER}`, borderRadius: 14, textAlign: 'center' }}>
+        <div style={{ marginTop: 64, padding: '36px', background: '#111', border: `1px solid ${BORDER}`, borderRadius: 14, textAlign: 'center' }}>
           <p style={{ fontSize: 18, fontWeight: 600, color: TEXT, margin: '0 0 8px' }}>See the source.</p>
           <p style={{ fontSize: 14, color: MUTED, margin: '0 0 20px' }}>The extension is MIT licensed. Every selector, every observer, every routing decision is auditable.</p>
           <div style={{ display: 'flex', justifyContent: 'center', gap: 14 }}>
             <a href="https://x.com/SangamTanmay" target="_blank" rel="noreferrer"
-              style={{ border: `1px solid ${BORDER}`, color: SUBTLE, padding: '11px 20px', borderRadius: 8, fontSize: 14, textDecoration: 'none' }}>
+              style={{ border: '1px solid #333', color: '#888', padding: '11px 20px', borderRadius: 8, fontSize: 14, textDecoration: 'none', background: 'transparent' }}>
               Follow on X ↗
             </a>
             <a href={CWS_URL} target="_blank" rel="noreferrer"
-              style={{ background: TEXT, color: BG, padding: '11px 20px', borderRadius: 8, fontSize: 14, fontWeight: 500, textDecoration: 'none' }}>
+              style={{ background: '#22c55e', color: '#000', padding: '11px 20px', borderRadius: 8, fontSize: 14, fontWeight: 500, textDecoration: 'none' }}>
               Add to Chrome — free →
             </a>
           </div>
@@ -284,7 +281,7 @@ const summary = await routeNative('claude',
 
         <div style={{ marginTop: 32 }}>
           <Link href="/blog/why-native" style={{ textDecoration: 'none' }}>
-            <div style={{ padding: '24px 28px', border: `1px solid ${BORDER}`, borderRadius: 12, background: BG }}>
+            <div style={{ padding: '24px 28px', border: `1px solid ${BORDER}`, borderRadius: 12, background: '#111' }}>
               <p style={{ fontSize: 11, fontFamily: MONO, color: MUTED, margin: '0 0 8px' }}>NEXT POST</p>
               <p style={{ fontSize: 16, fontWeight: 600, color: TEXT, margin: 0 }}>Why we route natively — and what it means for your data →</p>
             </div>
