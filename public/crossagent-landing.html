@@ -167,6 +167,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:200;height:52px;
 .pattern-cards{display:flex;flex-direction:column;gap:12px}
 .pcard{padding:0;opacity:0;transform:translateX(-20px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
 .pcard.vis{opacity:1;transform:none}
+.fp-tag{display:inline-block;padding:3px 9px;border:1px solid;border-radius:4px;font-family:var(--mono);font-size:11px}
 
 /* FEATURES */
 #features{padding:120px 0;background:var(--bg)}
@@ -373,7 +374,8 @@ footer{background:var(--bg);border-top:1px solid var(--border);padding:48px 0 32
           <div class="step-line">$ engram --extract</div>
           <div class="step-line" style="color:var(--cyan);font-size:11px;margin-bottom:14px">> extracted 3 facts · stored in vector db</div>
           <div class="step-title">Engram extracts facts</div>
-          <div class="step-desc">After every response, Engram pulls out 1–4 user-specific facts. Auto-categorized. Deduplicated. Stored in a vector database across all your AI sessions.</div>
+          <div class="step-desc">After every response, Engram pulls out 1–4 user-specific facts. Auto-categorized. Deduplicated. Stored encrypted in a vector database across all your AI sessions.</div>
+          <div style="font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:10px;line-height:1.5">↳ routing: browser-only, never proxied<br>↳ extracted facts: encrypted, server-stored</div>
         </div>
       </div>
 
@@ -386,7 +388,7 @@ footer{background:var(--bg);border-top:1px solid var(--border);padding:48px 0 32
           <div class="step-line">$ engram --cluster</div>
           <div class="step-line" style="color:var(--cyan);font-size:11px;margin-bottom:14px">> 4 clusters · dominant: accelerating</div>
           <div class="step-title">Pattern emerges</div>
-          <div class="step-desc">As memories accumulate, the pattern engine finds your clusters, tracks velocity, detects anomalies, and builds your cognitive fingerprint — things no single AI could ever see.</div>
+          <div class="step-desc">After ~50 memories, a fingerprint unique to you surfaces — not just what topics you explore, but how: research-first or build-first, specialist or multi-modal, focused or accelerating.</div>
         </div>
       </div>
 
@@ -444,7 +446,7 @@ footer{background:var(--bg);border-top:1px solid var(--border);padding:48px 0 32
           <div class="layer-title">Shared intelligence</div>
           <div class="layer-desc">One analyst's recall becomes the whole team's context. Shared memory spaces with classification levels. No institutional knowledge lives in one person's head.</div>
           <div class="layer-feats">
-            <div class="lf"><span style="color:var(--purple-l)">●</span> Shared spaces: SENSITIVE → UNCLASSIFIED</div>
+            <div class="lf"><span style="color:var(--purple-l)">●</span> Shared memory spaces with role-based access</div>
             <div class="lf"><span style="color:var(--purple-l)">●</span> Live activity feed per member</div>
             <div class="lf"><span style="color:var(--purple-l)">●</span> AI usage breakdown by person</div>
             <div class="lf"><span style="color:var(--purple-l)">●</span> Invite by email, role-based access</div>
@@ -456,18 +458,18 @@ footer{background:var(--bg);border-top:1px solid var(--border);padding:48px 0 32
       <div class="term layer-term" style="border-color:rgba(239,68,68,.22)">
         <div class="term-bar" style="border-color:rgba(239,68,68,.15)">
           <div class="term-dots"><div class="term-dot" style="background:#ff5f57"></div><div class="term-dot" style="background:#febc2e"></div><div class="term-dot" style="background:#28c840"></div></div>
-          <div class="term-title" style="color:var(--red)">scope: classified</div>
+          <div class="term-title" style="color:var(--red)">scope: security</div>
         </div>
         <div class="term-body">
-          <div class="layer-tier" style="color:var(--red)">Government · Defense</div>
+          <div class="layer-tier" style="color:var(--red)">Security &amp; Intel</div>
           <div class="layer-title">Audit. Detect. Control.</div>
-          <div class="layer-desc">Every query. Every AI switch. Every access. Risk scored 0–100. Anomaly alerts when an analyst queries outside their established pattern. Purge by user, classification, or date.</div>
+          <div class="layer-desc">Every query. Every AI switch. Every access. Risk scored 0–100. Anomaly alerts fire when behavior breaks an analyst's established pattern. Purge by user, category, or date.</div>
           <div class="layer-feats">
             <div class="lf"><span style="color:var(--red)">●</span> Live audit trail: event ID, risk score, flag</div>
             <div class="lf"><span style="color:var(--red)">●</span> Anomaly detection: AI switch, volume, topic</div>
-            <div class="lf"><span style="color:var(--red)">●</span> 5-level classification: TOP SECRET → UNCLASSIFIED</div>
-            <div class="lf"><span style="color:var(--red)">●</span> Purge controls and legal hold</div>
-            <div class="lf"><span style="color:var(--red)">●</span> Compliance export</div>
+            <div class="lf"><span style="color:var(--red)">●</span> SIEM webhooks: Splunk, Sentinel, Slack, PagerDuty</div>
+            <div class="lf"><span style="color:var(--red)">●</span> Prompt injection scanner — 8 vectors, OWASP LLM01</div>
+            <div class="lf"><span style="color:var(--red)">●</span> Purge controls and compliance export</div>
           </div>
         </div>
       </div>
@@ -491,6 +493,23 @@ footer{background:var(--bg);border-top:1px solid var(--border);padding:48px 0 32
         </p>
       </div>
       <div class="pattern-cards">
+
+        <div class="pcard" id="pc0">
+          <div class="term" style="border-color:rgba(124,58,237,.25)">
+            <div class="term-bar" style="border-color:rgba(124,58,237,.15)">
+              <div class="term-dots"><div class="term-dot" style="background:#ff5f57"></div><div class="term-dot" style="background:#febc2e"></div><div class="term-dot" style="background:#28c840"></div></div>
+              <div class="term-title" style="color:var(--purple-l)">cognitive profile · ENG-4A2F1C</div>
+            </div>
+            <div class="term-body" style="padding:16px 18px">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+                <span class="fp-tag" style="color:var(--purple-l);border-color:rgba(124,58,237,.25)">builds before researching</span>
+                <span class="fp-tag" style="color:var(--blue);border-color:rgba(37,99,235,.25)">multi-modal</span>
+                <span class="fp-tag" style="color:var(--green);border-color:rgba(34,197,94,.2)">accelerating</span>
+              </div>
+              <div style="font-family:var(--sans);font-size:13px;color:var(--muted2);font-style:italic;line-height:1.6">"Treats external constraints as design inputs. Pattern-decodes large information chunks before acting on them."</div>
+            </div>
+          </div>
+        </div>
 
         <div class="pcard" id="pc1">
           <div class="term">
@@ -957,7 +976,7 @@ footer{background:var(--bg);border-top:1px solid var(--border);padding:48px 0 32
 
 // ── PATTERN CARDS CASCADE ─────────────────────────────────────────────────────
 (function(){
-  var cards = ['pc1','pc2','pc3','pc4'].map(function(id){ return document.getElementById(id) });
+  var cards = ['pc0','pc1','pc2','pc3','pc4'].map(function(id){ return document.getElementById(id) });
   function run(){
     cards.forEach(function(c){ if(c) c.classList.remove('vis') });
     cards.forEach(function(c,i){ if(c) setTimeout(function(){ c.classList.add('vis') }, 150 + i * 250) });

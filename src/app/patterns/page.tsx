@@ -28,6 +28,13 @@ interface Cluster {
   aiBreakdown: Record<string, number>
 }
 
+interface CognitiveProfile {
+  thinkingStyle: string
+  aiPersonality: string
+  workTempo: string
+  fingerprint: string
+}
+
 interface PatternReport {
   dominant: Cluster | null
   clusters: Cluster[]
@@ -37,6 +44,7 @@ interface PatternReport {
   totalMemories: number
   aiDiversity: number
   generatedAt: string
+  cognitiveProfile: CognitiveProfile
 }
 
 function VelocityBar({ velocity }: { velocity: number }) {
@@ -119,9 +127,9 @@ export default function PatternsPage() {
 
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 32 }}>
           <div>
-            <h1 style={{ fontSize: 24, fontWeight: 700, color: '#fff', margin: 0, letterSpacing: '-0.5px' }}>Pattern Intelligence</h1>
+            <h1 style={{ fontSize: 24, fontWeight: 700, color: '#fff', margin: 0, letterSpacing: '-0.5px' }}>Your Cognitive Profile</h1>
             <p style={{ fontSize: 13, color: '#555', margin: '4px 0 0' }}>
-              What your memories reveal about how you think
+              How you think — derived from {report?.totalMemories ?? '…'} memories across your AI sessions
             </p>
           </div>
           {report && (
@@ -147,6 +155,45 @@ export default function PatternsPage() {
 
         {!loading && report && (
           <>
+            {/* Cognitive Profile Identity Card */}
+            {report.cognitiveProfile?.fingerprint && (
+              <div style={{
+                marginBottom: 20,
+                padding: '20px 24px',
+                background: 'linear-gradient(135deg, #0d0d1a 0%, #0a0a14 100%)',
+                border: '1px solid rgba(124,58,237,0.2)',
+                borderLeft: '3px solid #7c3aed',
+                borderRadius: 12,
+              }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
+                  <span style={{ fontSize: 10, fontWeight: 700, color: '#7c3aed', fontFamily: 'monospace', letterSpacing: '0.12em' }}>COGNITIVE PROFILE</span>
+                  <span style={{ fontSize: 10, color: '#2a2a3a', fontFamily: 'monospace' }}>
+                    ENG-{(report.totalMemories * 7 + Math.round(report.aiDiversity * 100)).toString(16).toUpperCase().padStart(6, '0')}
+                  </span>
+                </div>
+                <div style={{ display: 'flex', gap: 8, marginBottom: 14, flexWrap: 'wrap' as const }}>
+                  {report.cognitiveProfile.thinkingStyle && (
+                    <span style={{ padding: '4px 10px', border: '1px solid rgba(124,58,237,0.25)', borderRadius: 5, fontSize: 12, color: '#a78bfa', fontFamily: 'monospace' }}>
+                      {report.cognitiveProfile.thinkingStyle}
+                    </span>
+                  )}
+                  {report.cognitiveProfile.aiPersonality && (
+                    <span style={{ padding: '4px 10px', border: '1px solid rgba(37,99,235,0.25)', borderRadius: 5, fontSize: 12, color: '#60a5fa', fontFamily: 'monospace' }}>
+                      {report.cognitiveProfile.aiPersonality}
+                    </span>
+                  )}
+                  {report.cognitiveProfile.workTempo && (
+                    <span style={{ padding: '4px 10px', border: '1px solid rgba(34,197,94,0.2)', borderRadius: 5, fontSize: 12, color: '#4ade80', fontFamily: 'monospace' }}>
+                      {report.cognitiveProfile.workTempo}
+                    </span>
+                  )}
+                </div>
+                <p style={{ fontSize: 14, color: '#aaa', margin: 0, lineHeight: 1.65, fontStyle: 'italic' }}>
+                  &ldquo;{report.insight}&rdquo;
+                </p>
+              </div>
+            )}
+
             {/* Dominant pattern — the main signal */}
             {report.dominant ? (
               <div style={{
@@ -270,14 +317,20 @@ export default function PatternsPage() {
             {/* AI diversity bar */}
             <div style={{ padding: '20px 24px', background: '#111', border: '1px solid #1e1e1e', borderRadius: 10 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 12, fontSize: 12 }}>
-                <span style={{ color: '#888', fontWeight: 600 }}>AI Diversity</span>
-                <span style={{ color: '#ccc', fontFamily: 'monospace' }}>{Math.round(report.aiDiversity * 100)}% of tracked AIs used</span>
+                <span style={{ color: '#888', fontWeight: 600 }}>AI Fingerprint</span>
+                <span style={{ color: '#ccc', fontFamily: 'monospace' }}>
+                  {report.cognitiveProfile?.aiPersonality || `${Math.round(report.aiDiversity * 100)}% coverage`}
+                </span>
               </div>
               <div style={{ height: 6, background: '#1a1a1a', borderRadius: 3, overflow: 'hidden' }}>
                 <div style={{ width: `${report.aiDiversity * 100}%`, height: '100%', background: 'linear-gradient(90deg, #2563eb, #7c3aed, #db2777)', borderRadius: 3 }} />
               </div>
               <div style={{ fontSize: 11, color: '#444', marginTop: 8 }}>
-                Higher diversity = Engram sees more of your thinking across more contexts
+                {report.aiDiversity > 0.6
+                  ? 'Multi-modal thinker — you use different AIs as distinct cognitive tools'
+                  : report.aiDiversity > 0.3
+                  ? 'Balanced — you have preferred AIs but explore across platforms'
+                  : 'Specialist — you go deep with one or two AIs consistently'}
               </div>
             </div>
           </>
