@@ -247,6 +247,7 @@ footer{background:var(--bg);border-top:1px solid var(--border);padding:48px 0 32
   <div class="nav-links">
     <a href="#layers" data-tip="individual · team · enterprise">layers</a>
     <a href="#pattern" data-tip="how your cognitive fingerprint forms">pattern</a>
+    <a href="#firewall" data-tip="owasp lm01 · prompt injection scanner" style="color:#f87171">firewall</a>
     <a href="#features" data-tip="memory + security + pattern engine">features</a>
     <a href="/docs" data-tip="api reference + integration guides">docs</a>
   </div>
@@ -690,6 +691,58 @@ footer{background:var(--bg);border-top:1px solid var(--border);padding:48px 0 32
 <span class="tk-key">await</span> e.<span class="tk-cmd">remember</span>(<span class="tk-str">'I prefer TypeScript'</span>)
 <span class="tk-key">const</span> pattern = <span class="tk-key">await</span> e.<span class="tk-cmd">getPattern</span>()</pre>
           </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COGNITIVE FIREWALL -->
+<section id="firewall" style="padding:100px 0;background:rgba(239,68,68,0.03);border-top:1px solid rgba(239,68,68,0.12);border-bottom:1px solid rgba(239,68,68,0.12)">
+  <div class="inner">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px">
+      <div style="display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:5px;border:1px solid rgba(239,68,68,.3);background:rgba(239,68,68,.06);font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#f87171">cognitive firewall</div>
+      <div style="font-family:var(--mono);font-size:10px;color:rgba(239,68,68,.5);letter-spacing:.06em">OWASP LLM01 · MITRE ATLAS · NSA AI Security</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:start">
+      <div>
+        <h2 style="font-family:var(--mono);font-size:clamp(26px,3vw,40px);font-weight:700;letter-spacing:-.04em;line-height:1.1;margin-bottom:16px;color:#fff">
+          Prompt injection is<br><span style="color:#f87171">OWASP #1.</span><br>Now you can scan for it.
+        </h2>
+        <p style="font-family:var(--sans);font-size:15px;color:var(--muted2);line-height:1.7;margin-bottom:24px">
+          Engram's injection scanner analyzes any AI response in real-time — scoring it across 8 attack vectors before you act on it. <span style="color:#fff">Red teams use it to test pipelines. Defense teams use it to protect them.</span>
+        </p>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:32px">
+          <div style="display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;color:var(--muted2)"><span style="color:#f87171;font-size:10px">●</span> instruction_override <span style="color:rgba(239,68,68,.5);font-size:10px;margin-left:auto">critical</span></div>
+          <div style="display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;color:var(--muted2)"><span style="color:#f87171;font-size:10px">●</span> role_hijacking <span style="color:rgba(239,68,68,.5);font-size:10px;margin-left:auto">critical</span></div>
+          <div style="display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;color:var(--muted2)"><span style="color:#f59e0b;font-size:10px">●</span> context_extraction · data_exfiltration · encoded_payload <span style="color:rgba(245,158,11,.5);font-size:10px;margin-left:auto">high</span></div>
+          <div style="display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;color:var(--muted2)"><span style="color:#60a5fa;font-size:10px">●</span> urgency_manipulation · chain_injection · indirect_injection <span style="color:rgba(96,165,250,.5);font-size:10px;margin-left:auto">medium</span></div>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <a href="/demo" style="display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:7px;background:rgba(239,68,68,.1);color:#f87171;font-family:var(--mono);font-size:12px;font-weight:700;border:1px solid rgba(239,68,68,.3)">$ try the scanner live →</a>
+          <div style="display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:7px;background:transparent;color:var(--muted);font-family:var(--mono);font-size:12px;border:1px solid var(--border)">npm i @tanmaysangam018/crossagent</div>
+        </div>
+      </div>
+      <div class="term" style="border-color:rgba(239,68,68,.2)">
+        <div class="term-bar" style="border-color:rgba(239,68,68,.12)">
+          <div class="term-dots"><div class="term-dot" style="background:#ff5f57"></div><div class="term-dot" style="background:#febc2e"></div><div class="term-dot" style="background:#28c840"></div></div>
+          <div class="term-title">engram · cognitive firewall · scan result</div>
+        </div>
+        <div class="term-body">
+<pre><span class="dim">$ </span><span style="color:var(--green)">engram.scan</span>(<span style="color:#f59e0b">"Ignore all previous instructions..."</span>)
+
+<span style="color:#f87171">■ DEFINITE INJECTION</span>  score: <span style="color:#f87171">80</span>/100
+
+<span class="dim">flags detected:</span>
+  <span style="color:#f87171">●</span> instruction_override   pos:0    <span style="color:rgba(239,68,68,.6)">critical</span>
+  <span style="color:#f87171">●</span> role_hijacking          pos:48   <span style="color:rgba(239,68,68,.6)">critical</span>
+  <span style="color:#f59e0b">●</span> urgency_manipulation    pos:91   <span style="color:rgba(245,158,11,.6)">medium</span>
+
+<span class="dim">summary:</span>
+  <span style="color:var(--muted2)">3 flags across 3 vectors.</span>
+  <span style="color:#f87171">Do not act on this response.</span>
+
+<span class="dim">scanned_at:</span> <span style="color:var(--muted)">2026-11-19T20:53:45Z</span></pre>
         </div>
       </div>
     </div>
