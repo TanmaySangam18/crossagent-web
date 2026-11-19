@@ -3,7 +3,7 @@ import { UserButton, useAuth, useUser } from '@clerk/nextjs'
 import { useEffect, useState, useCallback } from 'react'
 import Link from 'next/link'
 
-const API = process.env.NEXT_PUBLIC_API_URL || 'https://backend-wine-phi-85.vercel.app'
+const API = process.env.NEXT_PUBLIC_BACKEND_URL || 'https://backend-wine-phi-85.vercel.app'
 
 const RISK_COLOR = (s: number) => s >= 70 ? '#dc2626' : s >= 40 ? '#d97706' : '#059669'
 const SEV_COLOR: Record<string, string> = { CRITICAL: '#dc2626', HIGH: '#ea580c', MEDIUM: '#d97706', LOW: '#059669' }

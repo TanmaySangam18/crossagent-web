@@ -185,7 +185,6 @@ export default function Dashboard() {
   const [digestSaving, setDigestSaving] = useState(false)
   const [answer, setAnswer] = useState('')
   const [loading, setLoading] = useState(false)
-  const [idCopied, setIdCopied] = useState(false)
   const backend = process.env.NEXT_PUBLIC_BACKEND_URL
 
   // API keys state
@@ -238,14 +237,6 @@ export default function Dashboard() {
 
   function copyKey(val: string) {
     navigator.clipboard.writeText(val).then(() => { setKeyCopied(true); setTimeout(() => setKeyCopied(false), 2000) })
-  }
-
-  function copyId() {
-    if (!user?.id) return
-    navigator.clipboard.writeText(user.id).then(() => {
-      setIdCopied(true)
-      setTimeout(() => setIdCopied(false), 2000)
-    })
   }
 
   async function saveDigestEmail() {
@@ -365,7 +356,7 @@ export default function Dashboard() {
                 </div>
               )}
               {billing?.plan === 'free' && (
-                <Link href="/pricing" style={{ fontSize: 12, color: 'rgba(255,255,255,0.5)', textDecoration: 'underline' }}>Upgrade to Pro →</Link>
+                <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.3)', fontFamily: 'var(--font-mono)' }}>paid plans coming soon</span>
               )}
             </div>
           </div>
@@ -448,22 +439,12 @@ export default function Dashboard() {
             </div>
             <div className="card-body">
               <p className="card-desc">
-                Open the extension popup (click the crossagent icon in Chrome toolbar) and paste your user ID below to link your account.
+                The extension authenticates using an Engram API key — not your user ID. Generate a key in the section below, then paste it into the extension popup.
               </p>
-              <div className="id-row" style={{ cursor: 'pointer' }} onClick={copyId} title="Click to copy">
-                <span style={{ color: 'var(--gray-400)', fontSize: 10, fontFamily: 'var(--font-mono)', textTransform: 'uppercase', letterSpacing: '0.1em', whiteSpace: 'nowrap' }}>Your ID</span>
-                <span className="id-value" style={{ fontSize: 11, wordBreak: 'break-all', flex: 1 }}>{user?.id || '—'}</span>
-                <button
-                  onClick={e => { e.stopPropagation(); copyId() }}
-                  style={{ background: idCopied ? '#dcfce7' : 'var(--gray-100)', border: '1px solid var(--gray-200)', borderRadius: 6, padding: '4px 10px', fontSize: 11, fontWeight: 600, cursor: 'pointer', color: idCopied ? '#166534' : 'var(--gray-600)', flexShrink: 0, transition: 'all 0.2s' }}
-                >
-                  {idCopied ? 'Copied!' : 'Copy'}
-                </button>
-              </div>
               <p className="hint-text">
-                1. Click <strong>Copy</strong> above.<br />
-                2. Open the Crossagent extension popup (click the icon in Chrome toolbar).<br />
-                3. Paste into the <strong>User ID</strong> field and save.
+                1. Generate an API key in <strong>Engram API Keys</strong> below (name it &quot;Extension&quot;).<br />
+                2. Open the Crossagent extension popup (click the icon in your Chrome toolbar).<br />
+                3. Paste the <strong>eng_…</strong> key into the API Key field and save.
               </p>
             </div>
           </div>
@@ -548,7 +529,7 @@ export default function Dashboard() {
   "mcpServers": {
     "engram": {
       "command": "npx",
-      "args": ["-y", "mcp-remote", "https://crossagent.tech/mcp"],
+      "args": ["-y", "mcp-remote", "https://backend-wine-phi-85.vercel.app/mcp"],
       "env": {
         "MCP_HEADER_AUTHORIZATION": "Bearer eng_YOUR_KEY_HERE"
       }

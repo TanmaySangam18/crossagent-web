@@ -11,7 +11,7 @@ const BORDER = '#1e1e1e'
 const ACCENT = '#22c55e'
 const MONO = '"JetBrains Mono", "SF Mono", "Fira Code", ui-monospace, monospace'
 const SANS = 'system-ui,-apple-system,sans-serif'
-const API = process.env.NEXT_PUBLIC_API_URL || 'https://backend-wine-phi-85.vercel.app'
+const API = process.env.NEXT_PUBLIC_BACKEND_URL || 'https://backend-wine-phi-85.vercel.app'
 
 const AI_COLORS: Record<string, string> = {
   claude: '#da7756', chatgpt: '#10a37f', gemini: '#4285f4',

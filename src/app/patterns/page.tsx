@@ -3,7 +3,7 @@ import { UserButton, useAuth } from '@clerk/nextjs'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 
-const API = process.env.NEXT_PUBLIC_API_URL || 'https://backend-wine-phi-85.vercel.app'
+const API = process.env.NEXT_PUBLIC_BACKEND_URL || 'https://backend-wine-phi-85.vercel.app'
 
 const CAT_COLORS: Record<string, string> = {
   work: '#2563eb', tech: '#7c3aed', personal: '#059669',

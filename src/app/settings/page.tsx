@@ -87,7 +87,7 @@ export default function SettingsPage() {
 
               <div style={{ marginTop: 24, padding: '14px 18px', background: '#0d0d0d', borderRadius: 8, border: '1px solid #1a1a1a' }}>
                 <div style={{ fontSize: 12, color: '#555', marginBottom: 6 }}>Enterprise SSO contact</div>
-                <a href="mailto:security@crossagent.si" style={{ fontSize: 13, color: '#818cf8', textDecoration: 'none' }}>security@crossagent.si</a>
+                <a href="https://x.com/TanmaySangam18" target="_blank" rel="noreferrer" style={{ fontSize: 13, color: '#818cf8', textDecoration: 'none' }}>DM @TanmaySangam18 on X</a>
                 <span style={{ fontSize: 12, color: '#444', marginLeft: 16 }}>→ typically configured within 24 hours</span>
               </div>
             </div>
