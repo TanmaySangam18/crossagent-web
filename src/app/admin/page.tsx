@@ -60,8 +60,9 @@ export default function AdminDashboard() {
     setError('')
     try {
       const res = await fetch(`${BACKEND}/admin/stats`, { headers: { 'x-admin-secret': s } })
-      if (!res.ok) { setError('Invalid secret'); setLoading(false); return }
+      if (res.status === 401) { setError('Invalid secret'); setLoading(false); return }
       const data = await res.json()
+      if (data.error) { setError(`Backend error: ${data.error}`); setLoading(false); return }
       setStats(data)
       setAuthed(true)
       fetchNpm()
