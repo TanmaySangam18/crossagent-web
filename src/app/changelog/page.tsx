@@ -12,11 +12,55 @@ const CWS_URL = '/install'
 
 const entries = [
   {
-    version: 'v2.8.0',
-    date: 'November 16, 2026',
+    version: 'v2.9.0',
+    date: 'November 19, 2026',
     label: 'Current',
     labelColor: '#137333',
     labelBg: '#e6f4ea',
+    summary: 'Cognitive Firewall, prompt injection scanner, npm SDK, and admin dashboard.',
+    groups: [
+      {
+        title: 'Security',
+        items: [
+          'Cognitive Firewall: 8-vector prompt injection scanner live at /demo (no auth required). Detects instruction_override, role_hijacking, context_extraction, data_exfiltration, encoded_payload, urgency_manipulation, chain_injection, indirect_injection.',
+          'Score 0 = clean, <20 = suspicious, <50 = likely_injection, ≥50 = definite_injection. Each flag includes severity level and matched evidence.',
+          'POST /memory/scan public endpoint — rate-limited 100 req/min. Integrates into CI pipelines and agent workflows via npm SDK.',
+          'Scanner core is BSL 1.1 licensed (server-side only). Cannot be used as a competing hosted service without written permission.',
+          'Palantir AIP Community Registry: PR #172 submitted — Engram listed as a third-party MCP server for AIP agent workflows.',
+        ],
+      },
+      {
+        title: 'SDK',
+        items: [
+          '@tanmaysangam018/crossagent@0.2.0 published to npm. 248 downloads in 13 days with zero paid marketing.',
+          'SDK is a typed fetch wrapper for the Engram API (store, search, ask, relay, scan). Scan core stays server-side.',
+          'Deprecated crossagent-memory (old package). Redirect message points to @tanmaysangam018/crossagent.',
+        ],
+      },
+      {
+        title: 'Admin',
+        items: [
+          'Admin dashboard at /admin: npm download stats (7d/30d/all-time), DAU/WAU/MAU, API calls by action, top users, scanner usage, hourly traffic bar chart, memory categories.',
+          'Password-protected via x-admin-secret header — backend enforces authorization.',
+          'All admin queries use Supabase JS client (HTTPS) — no direct Postgres dependency.',
+        ],
+      },
+      {
+        title: 'Landing',
+        items: [
+          'Cognitive Firewall section added to landing page: red-border terminal aesthetic, 8 attack vectors with severity colors, OWASP LLM01 / MITRE ATLAS / NSA AI Security credentialing.',
+          'Nav tooltips added: each nav link shows what it leads to on hover.',
+          'Footer link descriptors: each footer link now has a dim mono description beneath it.',
+        ],
+      },
+    ],
+  },
+  {
+    version: 'v2.8.0',
+    date: 'November 16, 2026',
+    label: 'Archive',
+    labelColor: '#92400e',
+    labelBg: '#fef3c7',
     summary: 'Enterprise-ready: SIEM webhooks, Edge extension, compliance PDF, and Azure AD SSO.',
     groups: [
       {
@@ -276,7 +320,7 @@ export default function Changelog() {
           </p>
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '6px 14px', background: '#0a0a0a', borderRadius: 999 }}>
             <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#22c55e', display: 'inline-block' }} />
-            <span style={{ fontFamily: MONO, fontSize: 12, color: '#fff', letterSpacing: '0.04em' }}>v2.8.0 · Active development · Launched Oct 5, 2026</span>
+            <span style={{ fontFamily: MONO, fontSize: 12, color: '#fff', letterSpacing: '0.04em' }}>v2.9.0 · Active development · Launched Oct 5, 2026</span>
           </div>
         </div>
 
@@ -341,12 +385,12 @@ export default function Changelog() {
             Always improving.
           </div>
           <p style={{ fontSize: 15, color: MUTED, lineHeight: 1.6, margin: '0 0 24px' }}>
-            v2.8.0 is live. SIEM webhooks, Edge extension, compliance PDF, and Azure AD SSO shipped Nov 16.
+            v2.9.0 is live. Prompt injection scanner, npm SDK, admin dashboard, and Cognitive Firewall shipped Nov 19.
           </p>
           <div style={{ display: 'flex', justifyContent: 'center', gap: 16, flexWrap: 'wrap' }}>
             <a href={CWS_URL} target="_blank" rel="noreferrer"
               style={{ background: '#22c55e', color: '#000', padding: '11px 20px', borderRadius: 8, fontSize: 14, fontWeight: 500, textDecoration: 'none' }}>
-              Download v2.5.0 →
+              Install extension →
             </a>
             <a href="https://x.com/SangamTanmay" target="_blank" rel="noreferrer"
               style={{ border: '1px solid #333', color: '#888', padding: '11px 20px', borderRadius: 8, fontSize: 14, textDecoration: 'none', background: 'transparent' }}>
