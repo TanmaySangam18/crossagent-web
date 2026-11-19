@@ -52,11 +52,11 @@ export default function Privacy() {
           },
           {
             title: 'Data retention and deletion',
-            body: `You can delete individual memories at any time from the Memory tab or dashboard. To delete your entire account and all associated data, email us at privacy@crossagent.si with your user ID. We will process deletion within 30 days.`,
+            body: `You can delete individual memories at any time from the Memory tab or dashboard. To delete your entire account and all associated data, DM us on X (Twitter) @tanmaysangam018 with your user ID. We will process deletion within 30 days.`,
           },
           {
             title: 'Contact',
-            body: `Questions about this policy: privacy@crossagent.si`,
+            body: `Questions about this policy: reach out on X (Twitter) @tanmaysangam018`,
           },
         ].map(({ title, body }) => (
           <section key={title} style={{ marginBottom: 44, paddingBottom: 44, borderBottom: `1px solid ${BORDER}` }}>
