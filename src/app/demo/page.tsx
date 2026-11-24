@@ -160,6 +160,9 @@ export default function DemoPage() {
             onFocus={(e) => (e.target.style.borderColor = '#333')}
             onBlur={(e) => (e.target.style.borderColor = '#1e1e1e')}
           />
+          <div style={{ marginTop: 8, fontSize: 11, color: '#444', lineHeight: 1.5 }}>
+            Text is sent to our API for scanning — not stored, not logged, cleared after scoring. Server-side detection keeps attack patterns harder to reverse-engineer.
+          </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 }}>
             <span style={{ color: '#555', fontSize: 12 }}>{text.length.toLocaleString()} chars</span>
             <button
@@ -273,10 +276,10 @@ export default function DemoPage() {
           <div style={{ fontSize: 11, color: '#555', letterSpacing: 1, marginBottom: 16 }}>INTEGRATE IN YOUR TOOLING</div>
           <div style={{ background: '#0d0d0d', border: '1px solid #1e1e1e', borderRadius: 8, padding: 24, fontFamily: 'monospace', fontSize: 13, lineHeight: 1.8 }}>
             <div style={{ color: '#555', marginBottom: 4 }}># install</div>
-            <div style={{ color: '#22c55e', marginBottom: 20 }}>npm install crossagent-memory</div>
+            <div style={{ color: '#22c55e', marginBottom: 20 }}>npm install @tanmaysangam018/crossagent</div>
             <div style={{ color: '#555', marginBottom: 4 }}># scan any AI response for injection before trusting it</div>
-            <div><span style={{ color: '#7c3aed' }}>import</span> {'{'} Crossagent {'}'} <span style={{ color: '#7c3aed' }}>from</span> <span style={{ color: '#f59e0b' }}>'crossagent-memory'</span></div>
-            <div style={{ marginTop: 12 }}><span style={{ color: '#7c3aed' }}>const</span> engram <span style={{ color: '#7c3aed' }}>=</span> <span style={{ color: '#7c3aed' }}>new</span> Crossagent{'({'} apiKey: <span style={{ color: '#f59e0b' }}>'your-key'</span> {'}'})</div>
+            <div><span style={{ color: '#7c3aed' }}>import</span> {'{'} EngramClient {'}'} <span style={{ color: '#7c3aed' }}>from</span> <span style={{ color: '#f59e0b' }}>'@tanmaysangam018/crossagent'</span></div>
+            <div style={{ marginTop: 12 }}><span style={{ color: '#7c3aed' }}>const</span> engram <span style={{ color: '#7c3aed' }}>=</span> <span style={{ color: '#7c3aed' }}>new</span> EngramClient{'({'} apiKey: <span style={{ color: '#f59e0b' }}>'eng_your_key'</span> {'}'})</div>
             <div style={{ marginTop: 12, color: '#555 '}}>{'// scan before acting on AI output'}</div>
             <div><span style={{ color: '#7c3aed' }}>const</span> scan <span style={{ color: '#7c3aed' }}>=</span> <span style={{ color: '#7c3aed' }}>await</span> engram.memory.scan(aiResponse)</div>
             <div><span style={{ color: '#7c3aed' }}>if</span> (scan.verdict !== <span style={{ color: '#f59e0b' }}>'clean'</span>) {'{'}</div>
@@ -287,7 +290,7 @@ export default function DemoPage() {
             <a href="/docs" style={{ color: '#888', fontSize: 13, textDecoration: 'none', border: '1px solid #1e1e1e', borderRadius: 4, padding: '8px 16px' }}>
               full docs →
             </a>
-            <a href="https://www.npmjs.com/package/crossagent-memory" target="_blank" rel="noopener noreferrer" style={{ color: '#888', fontSize: 13, textDecoration: 'none', border: '1px solid #1e1e1e', borderRadius: 4, padding: '8px 16px' }}>
+            <a href="https://www.npmjs.com/package/@tanmaysangam018/crossagent" target="_blank" rel="noopener noreferrer" style={{ color: '#888', fontSize: 13, textDecoration: 'none', border: '1px solid #1e1e1e', borderRadius: 4, padding: '8px 16px' }}>
               npm package →
             </a>
           </div>
