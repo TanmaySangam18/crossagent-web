@@ -91,6 +91,20 @@ export default function DemoPage() {
       </nav>
 
       <div style={{ maxWidth: 820, margin: '0 auto', padding: '48px 24px' }}>
+        {/* Palo Alto validation banner */}
+        <div style={{ background: 'rgba(239,68,68,0.05)', border: '1px solid rgba(239,68,68,0.15)', borderRadius: 6, padding: '14px 20px', marginBottom: 28, display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap' as const }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+            <span style={{ color: '#ef4444', fontSize: 10, letterSpacing: 1 }}>●</span>
+            <span style={{ fontSize: 10, fontWeight: 700, color: '#f87171', letterSpacing: 2 }}>PALO ALTO NETWORKS · NOV 2026</span>
+          </div>
+          <div style={{ fontSize: 12, color: '#888', flex: 1, minWidth: 200, lineHeight: 1.5 }}>
+            99% of orgs have ungoverned AI. 40% can&apos;t reconstruct what their agents did. Unit 42 found 22 novel injection techniques in live production last month.
+          </div>
+          <a href="https://www.paloaltonetworks.com/blog/cloud-security/2026-state-of-cloud-security-report-ai-agents-cloud-risk/" target="_blank" rel="noopener noreferrer" style={{ fontSize: 11, color: '#444', textDecoration: 'none', whiteSpace: 'nowrap' as const }}>
+            full report →
+          </a>
+        </div>
+
         {/* Header */}
         <div style={{ marginBottom: 40 }}>
           <div style={{ display: 'inline-block', background: '#111', border: '1px solid #1e1e1e', borderRadius: 4, padding: '4px 10px', fontSize: 11, color: '#22c55e', marginBottom: 16, letterSpacing: 1 }}>
@@ -233,6 +247,24 @@ export default function DemoPage() {
                 <div style={{ fontSize: 15 }}>No injection patterns detected</div>
               </div>
             )}
+
+            {/* Sign-up hook — fires at peak engagement */}
+            <div style={{ marginTop: 32, background: '#0d0d0d', border: '1px solid #1e1e1e', borderRadius: 8, padding: 24, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 24, flexWrap: 'wrap' }}>
+              <div>
+                <div style={{ fontSize: 13, fontWeight: 600, color: '#fff', marginBottom: 4 }}>
+                  {result.flags.length > 0 ? 'This would have been blocked automatically.' : 'Your agents are clean — keep it that way.'}
+                </div>
+                <div style={{ fontSize: 12, color: '#555' }}>
+                  Palo Alto just confirmed: 40% of orgs can&apos;t reconstruct AI actions. Engram gives you the full trail — every scan, every memory, every pattern.
+                </div>
+              </div>
+              <a
+                href="/sign-up"
+                style={{ background: '#22c55e', color: '#000', borderRadius: 5, padding: '10px 20px', fontSize: 13, fontWeight: 700, textDecoration: 'none', whiteSpace: 'nowrap', fontFamily: 'monospace' }}
+              >
+                protect my agents →
+              </a>
+            </div>
           </div>
         )}
 

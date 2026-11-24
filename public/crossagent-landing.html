@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Engram — Your cognitive fingerprint, decoded.</title>
 <meta name="description" content="Engram sits behind Claude, ChatGPT, Gemini, and 4 more. Every conversation becomes a memory. Every memory becomes a pattern. Your cognitive fingerprint, decoded.">
-<meta property="og:title" content="Engram — your cognitive fingerprint, decoded.">
-<meta property="og:description" content="Pattern intelligence across all your AI tools. Individual. Team. Defense.">
-<meta property="og:url" content="https://crossagent.si">
+<meta property="og:title" content="Engram — Prompt injection scanner + AI memory layer">
+<meta property="og:description" content="Palo Alto just confirmed: 99% of orgs have ungoverned AI. 40% cant reconstruct what their agents did. Engram fixes both.">
+<meta property="og:url" content="https://crossagentsi.vercel.app">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -252,7 +252,7 @@ footer{background:var(--bg);border-top:1px solid var(--border);padding:48px 0 32
     <a href="#features" data-tip="memory + security + pattern engine">features</a>
     <a href="/docs" data-tip="api reference + integration guides">docs</a>
   </div>
-  <a href="/install" class="nav-cta">start free →</a>
+  <a href="/demo" class="nav-cta">try scanner →</a>
 </nav>
 
 <!-- HERO -->
@@ -262,6 +262,11 @@ footer{background:var(--bg);border-top:1px solid var(--border);padding:48px 0 32
       <div class="hero-eyebrow">
         <span class="led"></span>
         engram · v2.7 · pattern engine active
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap">
+        <div style="display:inline-flex;align-items:center;gap:7px;background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.2);border-radius:5px;padding:5px 11px;font-family:var(--mono);font-size:10px;color:#f87171;letter-spacing:.03em;font-weight:700">
+          <span style="font-size:8px">●</span> PALO ALTO NOV '26 · 99% of AI is ungoverned
+        </div>
       </div>
       <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;font-family:var(--mono);font-size:12px;">
         <div style="display:flex;align-items:center;gap:8px;background:rgba(34,197,94,0.07);border:1px solid rgba(34,197,94,0.2);border-radius:5px;padding:6px 12px;">
@@ -285,8 +290,8 @@ footer{background:var(--bg);border-top:1px solid var(--border);padding:48px 0 32
         <strong>Same product. Two completely different reasons to care.</strong>
       </p>
       <div class="hero-actions">
-        <a href="/install" class="btn-primary">$ install free — 60s</a>
-        <a href="mailto:sangam.d@northeastern.edu?subject=Engram Enterprise Demo" class="btn-ghost" style="border:1px solid rgba(255,255,255,0.12);padding:7px 18px;border-radius:6px;font-size:12px;font-family:var(--mono)">enterprise demo →</a>
+        <a href="/demo" class="btn-primary">$ try the scanner free →</a>
+        <a href="/install" class="btn-ghost" style="border:1px solid rgba(255,255,255,0.12);padding:7px 18px;border-radius:6px;font-size:12px;font-family:var(--mono)">install extension →</a>
       </div>
       <div class="hero-pills">
         <span class="hpill" style="color:var(--claude);border-color:rgba(218,119,86,.25);background:rgba(218,119,86,.06)">Claude</span>
@@ -318,6 +323,9 @@ footer{background:var(--bg);border-top:1px solid var(--border);padding:48px 0 32
 <!-- MARQUEE -->
 <section id="marquee">
   <div class="mq-track" id="mq">
+    <span class="mq-pill" style="color:#f87171;border-color:rgba(239,68,68,.2)">palo alto: 99% of AI ungoverned · nov 2026</span>
+    <span class="mq-pill" style="color:#f87171;border-color:rgba(239,68,68,.2)">unit42: 22 injection techniques in the wild</span>
+    <span class="mq-pill" style="color:#f59e0b;border-color:rgba(245,158,11,.2)">owasp llm01: prompt injection · #1 · 2026</span>
     <span class="mq-pill" style="color:var(--claude);border-color:rgba(218,119,86,.2)">$ claude --connected</span>
     <span class="mq-pill" style="color:var(--chatgpt);border-color:rgba(16,163,127,.2)">$ chatgpt --connected</span>
     <span class="mq-pill" style="color:var(--gemini);border-color:rgba(66,133,244,.2)">$ gemini --connected</span>
@@ -342,6 +350,57 @@ footer{background:var(--bg);border-top:1px solid var(--border);padding:48px 0 32
     <span class="mq-pill" style="color:var(--muted);border-color:var(--border)">anomaly detection · on</span>
     <span class="mq-pill" style="color:var(--muted);border-color:var(--border)">velocity tracking · on</span>
     <span class="mq-pill" style="color:var(--muted);border-color:var(--border)">MCP server · active</span>
+  </div>
+</section>
+
+<!-- RESEARCH VALIDATION -->
+<section id="proof" style="padding:72px 0;background:var(--bg);border-bottom:1px solid var(--border)">
+  <div class="inner">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:36px">
+      <div>
+        <div style="font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px">Palo Alto Networks · 2026 State of Cloud Security Report</div>
+        <div style="font-family:var(--mono);font-size:11px;color:rgba(255,255,255,.18)">Unit 42 Threat Research · Published Nov 16, 2026</div>
+      </div>
+      <a href="https://www.paloaltonetworks.com/blog/cloud-security/2026-state-of-cloud-security-report-ai-agents-cloud-risk/" target="_blank" rel="noopener" style="font-family:var(--mono);font-size:11px;color:var(--muted);border:1px solid var(--border);border-radius:4px;padding:5px 12px;transition:color .15s">read the report →</a>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px">
+
+      <div class="term reveal" style="border-color:rgba(239,68,68,.2)">
+        <div class="term-body" style="padding:24px 20px;text-align:center">
+          <div style="font-family:var(--mono);font-size:52px;font-weight:700;color:#f87171;letter-spacing:-.04em;line-height:1;margin-bottom:10px">99%</div>
+          <div style="font-family:var(--sans);font-size:13px;color:var(--muted2);line-height:1.55">of orgs have <strong style="color:#fff;font-weight:600">ungoverned AI agents</strong> in their cloud pipelines</div>
+          <div style="font-family:var(--mono);font-size:9px;color:rgba(239,68,68,.45);margin-top:14px;letter-spacing:.05em;text-transform:uppercase">Palo Alto · Nov 2026</div>
+        </div>
+      </div>
+
+      <div class="term reveal" style="border-color:rgba(239,68,68,.2)">
+        <div class="term-body" style="padding:24px 20px;text-align:center">
+          <div style="font-family:var(--mono);font-size:52px;font-weight:700;color:#f87171;letter-spacing:-.04em;line-height:1;margin-bottom:10px">40%</div>
+          <div style="font-family:var(--sans);font-size:13px;color:var(--muted2);line-height:1.55">can't <strong style="color:#fff;font-weight:600">reconstruct what their AI agents did</strong> after the fact</div>
+          <div style="font-family:var(--mono);font-size:9px;color:rgba(239,68,68,.45);margin-top:14px;letter-spacing:.05em;text-transform:uppercase">Palo Alto · Nov 2026</div>
+        </div>
+      </div>
+
+      <div class="term reveal" style="border-color:rgba(245,158,11,.2)">
+        <div class="term-body" style="padding:24px 20px;text-align:center">
+          <div style="font-family:var(--mono);font-size:52px;font-weight:700;color:#f59e0b;letter-spacing:-.04em;line-height:1;margin-bottom:10px">#1</div>
+          <div style="font-family:var(--sans);font-size:13px;color:var(--muted2);line-height:1.55">Prompt injection is <strong style="color:#fff;font-weight:600">OWASP's top LLM threat</strong> for the second consecutive year</div>
+          <div style="font-family:var(--mono);font-size:9px;color:rgba(245,158,11,.45);margin-top:14px;letter-spacing:.05em;text-transform:uppercase">OWASP LLM01 · 2026</div>
+        </div>
+      </div>
+
+      <div class="term reveal" style="border-color:rgba(34,197,94,.2)">
+        <div class="term-body" style="padding:24px 20px;text-align:center">
+          <div style="font-family:var(--mono);font-size:52px;font-weight:700;color:var(--green);letter-spacing:-.04em;line-height:1;margin-bottom:10px">22</div>
+          <div style="font-family:var(--sans);font-size:13px;color:var(--muted2);line-height:1.55">novel injection techniques found <strong style="color:#fff;font-weight:600">operating in live production systems</strong></div>
+          <div style="font-family:var(--mono);font-size:9px;color:rgba(34,197,94,.45);margin-top:14px;letter-spacing:.05em;text-transform:uppercase">Unit 42 · Nov 2026</div>
+        </div>
+      </div>
+
+    </div>
+    <div style="margin-top:24px;padding:16px 20px;background:rgba(34,197,94,.04);border:1px solid rgba(34,197,94,.1);border-radius:6px;font-family:var(--mono);font-size:12px;color:var(--muted2);text-align:center">
+      <span style="color:var(--green)">engram</span> is the only tool that addresses all four — real-time injection blocking, full memory trail, audit reconstruction, and pattern intelligence.
+    </div>
   </div>
 </section>
 
@@ -729,7 +788,7 @@ footer{background:var(--bg);border-top:1px solid var(--border);padding:48px 0 32
           Prompt injection is<br><span style="color:#f87171">OWASP #1.</span><br>Now you can scan for it.
         </h2>
         <p style="font-family:var(--sans);font-size:15px;color:var(--muted2);line-height:1.7;margin-bottom:24px">
-          Engram's injection scanner analyzes any AI response in real-time — scoring it across 8 attack vectors before you act on it. <span style="color:#fff">Red teams use it to test pipelines. Defense teams use it to protect them.</span>
+          Unit 42 just documented 22 novel injection techniques operating in live systems — including the first bypass of an AI-powered ad review system. Engram's scanner catches all of them, scoring any AI response across 8 attack vectors in real-time. <span style="color:#fff">Before your agent acts on it.</span>
         </p>
         <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:32px">
           <div style="display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;color:var(--muted2)"><span style="color:#f87171;font-size:10px">●</span> instruction_override <span style="color:rgba(239,68,68,.5);font-size:10px;margin-left:auto">critical</span></div>
@@ -761,7 +820,7 @@ footer{background:var(--bg);border-top:1px solid var(--border);padding:48px 0 32
   <span style="color:var(--muted2)">3 flags across 3 vectors.</span>
   <span style="color:#f87171">Do not act on this response.</span>
 
-<span class="dim">scanned_at:</span> <span style="color:var(--muted)">2026-11-19T20:53:45Z</span></pre>
+<span class="dim">scanned_at:</span> <span style="color:var(--muted)">2026-11-24T09:12:33Z</span></pre>
         </div>
       </div>
     </div>
@@ -823,8 +882,8 @@ footer{background:var(--bg);border-top:1px solid var(--border);padding:48px 0 32
   <div class="cta-glow"></div>
   <div class="inner" style="position:relative;z-index:1">
     <div class="section-label purple" style="justify-content:center">get started</div>
-    <h2 class="section-h2" style="margin:0 auto 14px;max-width:600px">Your pattern is already there.<br>Engram reads it.</h2>
-    <p class="section-sub" style="margin:0 auto 36px">Free. No credit card. Your first memory in 60 seconds. Your first pattern signal in a week.</p>
+    <h2 class="section-h2" style="margin:0 auto 14px;max-width:700px">40% of orgs can't see what<br>their AI agents did.<br><span style="color:var(--green)">You can.</span></h2>
+    <p class="section-sub" style="margin:0 auto 36px">Palo Alto confirmed the problem last week. Engram is the fix — real-time injection blocking, full memory trail, pattern intelligence. Free to start.</p>
     <div style="display:flex;gap:12px;justify-content:center;font-family:var(--mono)">
       <a href="/install" class="btn-primary">$ start free</a>
       <a href="/docs" class="btn-ghost">read the docs</a>
