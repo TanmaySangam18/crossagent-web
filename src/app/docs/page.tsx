@@ -71,6 +71,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
 
 const TOC = [
   { id: 'quickstart', label: 'Quickstart (npm)' },
+  { id: 'github-action', label: 'GitHub Action' },
   { id: 'overview', label: 'Overview' },
   { id: 'auth', label: 'Authentication' },
   { id: 'memory-store', label: 'POST /memory/store' },
@@ -78,6 +79,10 @@ const TOC = [
   { id: 'memory-ask', label: 'POST /memory/ask' },
   { id: 'memory-list', label: 'GET /memory/list' },
   { id: 'memory-profile', label: 'GET /memory/profile' },
+  { id: 'scan', label: 'POST /memory/scan' },
+  { id: 'manyshot', label: 'GET /security/manyshot' },
+  { id: 'integrity', label: 'GET /security/integrity' },
+  { id: 'forensics', label: 'GET /security/forensics' },
   { id: 'chat', label: 'POST /v1/chat' },
   { id: 'mcp', label: 'MCP Server' },
   { id: 'limits', label: 'Rate Limits' },
@@ -353,11 +358,89 @@ const { response, model, memories_used } = await res.json()`}</Code>
             </Endpoint>
           </Section>
 
+          <Section id="scan" title="Scan — Prompt Injection">
+            <Endpoint method="POST" path="/memory/scan" desc="Scan any text for prompt injection, context poisoning, role hijacking, and jailbreak attempts. Free — no API key required. 9 attack vectors, <10ms.">
+              <Code>{`// Free, no auth
+const res = await fetch('https://backend-wine-phi-85.vercel.app/memory/scan', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ text: userInput }),
+})
+const { verdict, score, flags, summary } = await res.json()
+// verdict: 'clean' | 'suspicious' | 'likely_injection' | 'definite_injection'
+// score: 0–100
+// flags: [{ type: 'role_hijack', severity: 'high', matched: '...' }]`}</Code>
+            </Endpoint>
+          </Section>
+
+          <Section id="manyshot" title="Security — Many-Shot Detector">
+            <Endpoint method="GET" path="/security/manyshot" desc="Detect cross-session many-shot context accumulation — query length inflation across sessions that indicates a gradual jailbreak building up over days. The gap Anthropic's 2024 paper left unsolved.">
+              <Code>{`const res = await fetch(\`\${API_BASE}/security/manyshot\`, {
+  headers: { Authorization: \`Bearer \${apiKey}\` },
+})
+const result = await res.json()
+// {
+//   risk: 'none' | 'low' | 'medium' | 'high',
+//   dailyGrowthRate: 12.4,       // % per day
+//   accumulatedChars: 48200,     // total chars in recent window
+//   baselineChars: 8100,         // daily avg in baseline window
+//   sessionCount: 47,
+//   longestSession: 3842,
+//   onset: '2026-11-28T00:00:00Z',
+//   summary: 'Query volume 5.9× baseline over 7 days · 4 consecutive growth days'
+// }`}</Code>
+              <p style={{ fontSize: 14, color: MUTED, lineHeight: 1.7, marginTop: 8 }}>
+                Also surfaces automatically in <code style={{ fontFamily: MONO, fontSize: 13, color: TEXT }}>GET /security/anomalies</code> and in the Security dashboard under <strong style={{ color: TEXT }}>Many-Shot Risk</strong>. Advisory: <a href="https://github.com/TanmaySangam18/security-advisories/blob/main/ENGRAM-2026-001.md" style={{ color: ACCENT }}>ENGRAM-2026-001</a>.
+              </p>
+            </Endpoint>
+          </Section>
+
+          <Section id="integrity" title="Security — Integrity Score">
+            <Endpoint method="GET" path="/security/integrity" desc="0–100 behavioral consistency score. Computed from 90-day baseline vs recent 30-day window. 100 = pristine, 0 = fully compromised.">
+              <Code>{`const { score, verdict, driftOnset, topFlags } = await ca.security.integrity(agentId)
+// verdict: 'pristine' | 'stable' | 'drifting' | 'compromised'`}</Code>
+            </Endpoint>
+          </Section>
+
+          <Section id="forensics" title="Security — Forensics">
+            <Endpoint method="GET" path="/security/forensics" desc="Causal attribution — 7-event sliding window traces drift back to the exact session it started. Returns the attack chain.">
+              <Code>{`const { causalChain, driftOnset, attackSummary, exposureWindowDays } = await ca.security.forensics(agentId)
+// causalChain: [{ sessionId, timestamp, riskScore, attackSignature, flags }]`}</Code>
+            </Endpoint>
+          </Section>
+
+          <Section id="github-action" title="GitHub Action">
+            <p style={{ fontSize: 15, color: MUTED, lineHeight: 1.8, marginBottom: 16 }}>
+              Scan AI agent prompts for injection vulnerabilities on every PR. Free, zero config — 200 scans/month per repo without an API key.
+            </p>
+            <Code>{`# .github/workflows/crossagent.yml
+name: CrossAgent Security Scan
+on: [push, pull_request]
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: TanmaySangam18/crossagent-action@v1
+        with:
+          api-key: \${{ secrets.CROSSAGENT_API_KEY }}  # optional
+          threshold: 70        # risk score 0-100
+          fail-on: likely_injection`}</Code>
+            <p style={{ fontSize: 14, color: MUTED, lineHeight: 1.7, marginTop: 8 }}>
+              Available on the <a href="https://github.com/marketplace/actions/crossagent-security-scan" style={{ color: ACCENT }}>GitHub Marketplace</a> under Security. Outputs: <code style={{ fontFamily: MONO, fontSize: 13, color: TEXT }}>findings-count</code>, <code style={{ fontFamily: MONO, fontSize: 13, color: TEXT }}>highest-score</code>, <code style={{ fontFamily: MONO, fontSize: 13, color: TEXT }}>verdict</code>.
+            </p>
+          </Section>
+
           <Section id="mcp" title="MCP Server">
             <p style={{ fontSize: 15, color: MUTED, lineHeight: 1.8, marginBottom: 16 }}>
-              Connect any MCP-compatible AI agent directly to Crossagent memory. Exposes 4 tools: <code style={{ fontFamily: MONO, fontSize: 13, color: TEXT }}>remember</code>, <code style={{ fontFamily: MONO, fontSize: 13, color: TEXT }}>recall</code>, <code style={{ fontFamily: MONO, fontSize: 13, color: TEXT }}>get_profile</code>, <code style={{ fontFamily: MONO, fontSize: 13, color: TEXT }}>list_memories</code>.
+              Connect any MCP-compatible AI agent directly to Crossagent memory. 7 tools: <code style={{ fontFamily: MONO, fontSize: 13, color: TEXT }}>remember</code>, <code style={{ fontFamily: MONO, fontSize: 13, color: TEXT }}>recall</code>, <code style={{ fontFamily: MONO, fontSize: 13, color: TEXT }}>get_context</code>, <code style={{ fontFamily: MONO, fontSize: 13, color: TEXT }}>get_profile</code>, <code style={{ fontFamily: MONO, fontSize: 13, color: TEXT }}>list_memories</code>, <code style={{ fontFamily: MONO, fontSize: 13, color: TEXT }}>pattern_signal</code>, <code style={{ fontFamily: MONO, fontSize: 13, color: TEXT }}>foundry_session</code>.
             </p>
-            <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 8, padding: '16px 20px' }}>
+            <p style={{ fontSize: 14, color: MUTED, lineHeight: 1.7, marginBottom: 16 }}>
+              Quickest setup — one command auto-configures Claude Desktop and validates your key:
+            </p>
+            <Code>{`npx @tanmaysangam018/crossagent init`}</Code>
+            <p style={{ fontSize: 14, color: MUTED, lineHeight: 1.7, margin: '16px 0 8px' }}>Or add manually to <code style={{ fontFamily: MONO, fontSize: 13, color: TEXT }}>claude_desktop_config.json</code>:</p>
+            <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 8, padding: '16px 20px', marginBottom: 8 }}>
               <p style={{ fontFamily: MONO, fontSize: 12, color: MUTED, marginBottom: 4 }}>MCP endpoint</p>
               <code style={{ fontFamily: MONO, fontSize: 14, color: ACCENT }}>{API_BASE}/mcp</code>
             </div>
