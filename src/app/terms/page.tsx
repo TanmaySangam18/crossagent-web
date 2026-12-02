@@ -39,7 +39,7 @@ export default function Terms() {
           },
           {
             title: '2. What Crossagent.si does',
-            body: `Crossagent.si is a Chrome browser extension that routes messages between AI assistants (including Claude, ChatGPT, Gemini, Perplexity, Grok, Mistral, and Copilot) from inside their native chat interfaces. It does this by:\n\n• Native routing: injecting messages into the target AI's existing browser tab using your own logged-in account, without passing data through our servers.\n• API relay: routing messages through our Railway backend when native routing is unavailable (e.g. the target AI's tab is not open).\n• Memory (Engram): optionally storing a semantic summary of your cross-AI conversations in our database so future sessions have context.`,
+            body: `Crossagent.si is a behavioral firewall for AI agents. Engram is the security layer inside CrossAgent that monitors, audits, and protects AI agent memory and behavior. The Service includes:\n\n• Prompt injection and context poisoning detection (the scanner — available free, no account required)\n• Memory storage and semantic search for AI agents (store/search API)\n• Behavioral audit log with real-time risk scoring\n• Causal attribution and forensics (drift onset detection)\n• Collective behavioral intelligence (cross-agent pattern library)\n• Agent Integrity Score (0–100 behavioral consistency metric)\n• MCP server for integration with Claude, Cursor, and MCP-compatible agents\n• Chrome extension for browser-based monitoring\n• SDK (@tanmaysangam018/crossagent) for programmatic access`,
           },
           {
             title: '3. Permitted use',
@@ -55,7 +55,7 @@ export default function Terms() {
           },
           {
             title: '6. Free tier and Pro tier',
-            body: `The Service offers a free tier with up to 200 Engram memory API calls per month. Native routing (the default path) is unlimited and never counted against this cap. A Pro tier is available for purchase via Stripe, which removes the API call cap and enables additional dashboard features. Payments are processed by Stripe, Inc. We do not store your payment information. Subscription fees are non-refundable except where required by applicable law.`,
+            body: `The Service offers a free tier with up to 500 memory stores and 500 memory searches per month. The scanner (POST /memory/scan) is always free and unlimited and never counts toward your quota. A Pro tier ($29/month) is available for purchase via Stripe, which removes all quotas and enables additional features including pattern intelligence, causal attribution, and behavioral drift alerts. Payments are processed by Stripe, Inc. We do not store your payment information. Subscription fees are non-refundable except where required by applicable law.`,
           },
           {
             title: '7. Availability and modifications',

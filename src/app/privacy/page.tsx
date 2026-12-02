@@ -7,7 +7,6 @@ const TEXT = '#ffffff'
 const MUTED = '#888888'
 const SUBTLE = '#aaaaaa'
 const BORDER = '#1e1e1e'
-const ACCENT = '#22c55e'
 const MONO = '"JetBrains Mono", "SF Mono", "Fira Code", ui-monospace, monospace'
 const SANS = 'system-ui,-apple-system,sans-serif'
 
@@ -27,36 +26,40 @@ export default function Privacy() {
       <main style={{ maxWidth: 680, margin: '0 auto', padding: '64px 32px 96px' }}>
         <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: '.1em', textTransform: 'uppercase', color: MUTED, marginBottom: 12, fontFamily: MONO }}>Legal</p>
         <h1 style={{ fontSize: 40, fontWeight: 700, letterSpacing: '-0.025em', marginBottom: 8, lineHeight: 1.15, color: TEXT }}>Privacy Policy</h1>
-        <p style={{ fontSize: 14, color: MUTED, marginBottom: 56 }}>Last updated: October 4, 2026</p>
+        <p style={{ fontSize: 14, color: MUTED, marginBottom: 56 }}>Last updated: November 29, 2026</p>
 
         {[
           {
             title: 'What Crossagent.si is',
-            body: `Crossagent.si is a Chrome extension and optional web dashboard that lets you route messages between AI assistants (Claude, ChatGPT, Gemini, and others) from inside their native chat interfaces. Native routing sends your messages directly to the target AI's website tab using your own logged-in account — no API key, no token limits, no data passing through our servers.`,
+            body: `Crossagent.si is a behavioral firewall for AI agents. Engram is the security layer inside CrossAgent that monitors, audits, and protects AI agent memory and behavior in real time.\n\nThe Service processes AI agent interactions — messages sent to and from your agents — in order to detect prompt injection, context poisoning, behavioral drift, and other threats. This means content you pass through our API is processed by our systems. This policy explains exactly what we store, what we don't, and how long we keep it.`,
           },
           {
             title: 'What we collect',
-            body: `When you download or install Crossagent, we log:\n• A download event (timestamp, browser user-agent) when you click the download button\n• An install event (timestamp, extension version, your random user ID) when the extension is first installed\n\nWhen you use the optional Railway backend (API routing, memory storage), we additionally store:\n• Your user ID (a random string you generate or your Clerk account ID)\n• Messages routed through the API and the AI responses to those messages\n• Timestamps of interactions\n\nWe do not collect: your real name, payment info (handled entirely by Stripe), browsing history outside of AI chat pages, or any data from native-routing sessions (those bypass our servers entirely).`,
+            body: `When you use CrossAgent, we collect:\n\n• Your user ID (a Clerk account ID or an eng_ API key identifier) on authenticated requests\n• The content of memory store and memory search requests (the text you submit for storage or retrieval)\n• Audit log events: action type, risk score, flags triggered, timestamp, and agent ID — attached to your user ID\n• Scanner requests: the text submitted to POST /memory/scan, the resulting risk score and flags. Scanner requests from unauthenticated users are logged without a user ID.\n• SDK initialization events: SDK version, Node.js version, and platform (e.g. darwin, linux). No user ID, no API key, no message content.\n\nWe do not collect: your real name (unless you provide it), payment information (handled entirely by Stripe), the full content of AI model responses unless you explicitly store them via the memory API, or any data from integrations that bypass our servers.`,
           },
           {
-            title: 'Native routing — zero data collection',
-            body: `When you use native routing (the default — @claude in ChatGPT, for example), your message goes directly from your browser to the target AI's website tab. No data touches our servers. The only data stored locally is your panel history in chrome.storage.local, which you can wipe at any time by pressing ✕ in the panel.`,
+            title: 'Memory storage',
+            body: `When you use the memory store API (POST /memory/store), the content you submit is stored in our Supabase database (PostgreSQL + pgvector). This content is:\n\n• Encrypted at rest using AES-256 (Supabase Vault)\n• Scoped to your user ID — no other user can access your memories\n• Retained indefinitely until you delete them\n• Exportable at any time as JSON via GET /memory/list\n• Permanently deletable via DELETE /security/purge (no soft deletes, no recovery)\n\nMemory content is used only to provide the Service to you — to return relevant context in future searches and to power the behavioral audit features. We do not use your memory content to train models or sell to third parties.`,
           },
           {
-            title: 'Memory storage (Engram)',
-            body: `With your user ID configured, the extension stores a semantic summary of each API-routed conversation in our Railway database (PostgreSQL + pgvector). These summaries are used to provide context in future conversations. You can view and delete individual memories from the Memory tab in the extension panel or from the web dashboard at crossagent.si/memories.`,
+            title: 'Audit log',
+            body: `Every memory API call is logged to an append-only audit log. Each record contains: action type, risk score (0–100), flags triggered, timestamp, your user ID, and optionally an agent ID you provide. This log is the foundation of the behavioral drift detection and forensics features.\n\nAudit log retention is 90 days by default on Free and Pro plans. Enterprise plans can configure custom retention (30 days to 7 years). You can request deletion of your audit log by emailing privacy@crossagent.si.`,
+          },
+          {
+            title: 'SDK telemetry',
+            body: `The CrossAgent SDK (@tanmaysangam018/crossagent) sends one anonymous ping when first initialized: SDK version, Node.js version, and platform. No API key, no user ID, no message content is included. This helps us understand which environments the SDK is running in.\n\nYou can disable this by passing telemetry: false to the constructor:\nnew Crossagent({ apiKey: 'eng_...', telemetry: false })`,
           },
           {
             title: 'Third-party services',
-            body: `We use:\n• Railway — backend hosting (messages stored in their PostgreSQL infrastructure)\n• Clerk — authentication for the web dashboard (governed by Clerk's privacy policy)\n• Stripe — payment processing (we never see your card details)\n• Groq — API-based AI responses when native routing is unavailable\n• Anthropic and Google — Claude and Gemini API responses`,
+            body: `We use:\n• Vercel — backend hosting and edge compute (data processed in US-East-1 by default; EU region available on Enterprise)\n• Supabase — database and vector storage (US region by default; EU region available on Enterprise)\n• Clerk — authentication for the web dashboard (governed by Clerk's privacy policy)\n• Stripe — payment processing (we never see your card details)\n• Resend — transactional email (weekly digest, alerts)`,
           },
           {
             title: 'Data retention and deletion',
-            body: `You can delete individual memories at any time from the Memory tab or dashboard. To delete your entire account and all associated data, DM us on X (Twitter) @tanmaysangam018 with your user ID. We will process deletion within 30 days.`,
+            body: `Memory data: stored until you delete it. Use DELETE /security/purge to remove all memories immediately and permanently.\n\nAudit log: 90-day rolling retention by default.\n\nTo delete your entire account and all associated data, email privacy@crossagent.si with your user ID or the email associated with your Clerk account. We will process deletion within 30 days.`,
           },
           {
             title: 'Contact',
-            body: `Questions about this policy: reach out on X (Twitter) @tanmaysangam018`,
+            body: `Privacy questions or deletion requests: privacy@crossagent.si\nSecurity issues: security@crossagentsi.com\nGeneral: support@crossagent.si`,
           },
         ].map(({ title, body }) => (
           <section key={title} style={{ marginBottom: 44, paddingBottom: 44, borderBottom: `1px solid ${BORDER}` }}>

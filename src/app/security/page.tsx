@@ -27,6 +27,7 @@ type AuditEvent = {
 type Anomaly = { id: string; severity: string; type: string; description: string; time: string }
 type Stats = { totalEvents: number; highRiskCount: number; sensitiveCount: number; recentCount: number }
 type WebhookConfig = { id: string; name: string; type: string; url: string; enabled: boolean; created_at: string }
+type ManyShotResult = { risk: 'none' | 'low' | 'medium' | 'high'; dailyGrowthRate: number; accumulatedChars: number; baselineChars: number; sessionCount: number; longestSession: number; onset: string | null; summary: string }
 
 export default function SecurityPage() {
   const { getToken } = useAuth()
@@ -42,6 +43,7 @@ export default function SecurityPage() {
   const [purging, setPurging] = useState(false)
   const [purgeMsg, setPurgeMsg] = useState('')
   const [memories, setMemories] = useState<{ category: string; count: number }[]>([])
+  const [manyShot, setManyShot] = useState<ManyShotResult | null>(null)
   const [webhooks, setWebhooks] = useState<WebhookConfig[]>([])
   const [whForm, setWhForm] = useState({ name: '', type: 'slack', url: '', secret: '' })
   const [whSaving, setWhSaving] = useState(false)
@@ -51,16 +53,18 @@ export default function SecurityPage() {
   const load = useCallback(async () => {
     const token = await getToken()
     const h = { Authorization: `Bearer ${token}` }
-    const [evRes, anRes, stRes, memRes, whRes] = await Promise.all([
+    const [evRes, anRes, stRes, memRes, whRes, msRes] = await Promise.all([
       fetch(`${API}/security/audit`, { headers: h }),
       fetch(`${API}/security/anomalies`, { headers: h }),
       fetch(`${API}/security/stats`, { headers: h }),
       fetch(`${API}/memory/list`, { headers: h }),
       fetch(`${API}/security/webhooks`, { headers: h }),
+      fetch(`${API}/security/manyshot`, { headers: h }),
     ])
     if (evRes.ok) { const d = await evRes.json(); setEvents(d.events || []) }
     if (anRes.ok) { const d = await anRes.json(); setAnomalies(d.anomalies || []) }
     if (stRes.ok) setStats(await stRes.json())
+    if (msRes.ok) setManyShot(await msRes.json())
     if (memRes.ok) {
       const d = await memRes.json()
       const counts: Record<string, number> = {}
@@ -199,16 +203,23 @@ ${anomalies.length > 0 ? `<h2 style="font-size:13px;margin:16px 0 8px">Active An
           <button onClick={load} style={{ padding: '8px 16px', background: 'transparent', border: '1px solid #333', borderRadius: 6, color: '#ccc', fontSize: 12, cursor: 'pointer' }}>↻ Refresh</button>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12, marginBottom: 28 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 12, marginBottom: 28 }}>
           {[
-            { label: 'Total Events (30d)', value: loading ? '…' : stats.totalEvents.toLocaleString(), color: '#fff' },
-            { label: 'Active Anomalies', value: loading ? '…' : anomalies.length.toString(), color: anomalies.length > 0 ? '#dc2626' : '#059669' },
-            { label: 'High Risk Events', value: loading ? '…' : stats.highRiskCount.toLocaleString(), color: stats.highRiskCount > 0 ? '#d97706' : '#fff' },
-            { label: 'SIEM Webhooks', value: loading ? '…' : webhooks.length.toString(), color: webhooks.length > 0 ? '#059669' : '#555' },
+            { label: 'Total Events (30d)', value: loading ? '…' : stats.totalEvents.toLocaleString(), color: '#fff', sub: null },
+            { label: 'Active Anomalies', value: loading ? '…' : anomalies.length.toString(), color: anomalies.length > 0 ? '#dc2626' : '#059669', sub: null },
+            { label: 'High Risk Events', value: loading ? '…' : stats.highRiskCount.toLocaleString(), color: stats.highRiskCount > 0 ? '#d97706' : '#fff', sub: null },
+            { label: 'SIEM Webhooks', value: loading ? '…' : webhooks.length.toString(), color: webhooks.length > 0 ? '#059669' : '#555', sub: null },
+            {
+              label: 'Many-Shot Risk',
+              value: loading ? '…' : (manyShot?.risk === 'none' ? 'CLEAR' : (manyShot?.risk ?? '—').toUpperCase()),
+              color: !manyShot || manyShot.risk === 'none' ? '#059669' : manyShot.risk === 'low' ? '#d97706' : manyShot.risk === 'medium' ? '#ea580c' : '#dc2626',
+              sub: manyShot && manyShot.risk !== 'none' ? `${manyShot.dailyGrowthRate > 0 ? '+' : ''}${manyShot.dailyGrowthRate}%/day` : null,
+            },
           ].map(s => (
             <div key={s.label} style={{ background: '#111', border: '1px solid #1e1e1e', borderRadius: 10, padding: '16px 20px' }}>
               <div style={{ fontSize: 11, color: '#555', marginBottom: 6, textTransform: 'uppercase', letterSpacing: '0.5px' }}>{s.label}</div>
-              <div style={{ fontSize: 24, fontWeight: 700, color: s.color }}>{s.value}</div>
+              <div style={{ fontSize: 22, fontWeight: 700, color: s.color }}>{s.value}</div>
+              {s.sub && <div style={{ fontSize: 10, color: '#ea580c', marginTop: 2, fontFamily: 'monospace' }}>{s.sub}</div>}
             </div>
           ))}
         </div>
