@@ -46,7 +46,7 @@ const sections = [
     items: [
       { title: 'SOC 2 Type II', detail: 'In progress. Target: Q2 2027. Interim security questionnaire available on request for Enterprise evaluations.' },
       { title: 'License', detail: 'Core scanner logic (scanner.ts) is Business Source License 1.1 (BSL) — cannot be used as competing hosted SaaS without written permission. Converts to MIT on 2030-01-01.' },
-      { title: 'Vulnerability disclosure', detail: 'Report security issues to security@crossagentsi.com. We acknowledge within 24h and patch critical issues within 72h.' },
+      { title: 'Vulnerability disclosure', detail: 'Report security issues to sangam.d@northeastern.edu. We acknowledge within 24h and patch critical issues within 72h.' },
     ],
   },
 ]
@@ -98,7 +98,7 @@ export default function Trust() {
             <p style={{ fontSize: 14, color: 'var(--muted)', lineHeight: 1.7, marginBottom: 24 }}>
               Enterprise evaluations receive a full security questionnaire response, architecture diagram, and interim SOC 2 readiness report. Typical turnaround: 48h.
             </p>
-            <a href="mailto:security@crossagentsi.com?subject=Engram Enterprise Security Review" className="btn btn-primary btn-sm">
+            <a href="mailto:sangam.d@northeastern.edu?subject=Engram Enterprise Security Review" className="btn btn-primary btn-sm">
               Request security review →
             </a>
           </div>

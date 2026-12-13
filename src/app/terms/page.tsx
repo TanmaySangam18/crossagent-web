@@ -7,13 +7,13 @@ const clauses = [
   { title: '2. What CrossAgent does', body: `CrossAgent is a behavioral firewall for AI agents. The Service includes prompt injection detection, memory storage and semantic search, behavioral audit log with risk scoring, MCP server integration, and SDK access.` },
   { title: '3. Permitted use', body: `You may use the Service for personal and commercial purposes, subject to these terms. You agree not to violate any applicable law, attempt to reverse-engineer the Service, use the Service to transmit spam or malware, circumvent rate limits, or resell the Service without written permission.` },
   { title: '4. Third-party AI services', body: `The Service integrates with third-party AI platforms. Your use of those platforms is governed by their own terms of service. CrossAgent is not affiliated with or endorsed by any of these companies.` },
-  { title: '5. Accounts', body: `Your account is tied to a unique user ID. You are responsible for keeping your API keys confidential. You may delete your account and all associated data by contacting privacy@crossagent.si.` },
+  { title: '5. Accounts', body: `Your account is tied to a unique user ID. You are responsible for keeping your API keys confidential. You may delete your account and all associated data by contacting sangam.d@northeastern.edu.` },
   { title: '6. Free tier and Pro tier', body: `The scanner (POST /memory/scan) is always free and unlimited. A Pro tier ($29/month) removes quotas and enables advanced features. Payments are processed by Stripe, Inc. We do not store payment information. Subscription fees are non-refundable except where required by law.` },
   { title: '7. Availability', body: `We provide the Service on an "as is" and "as available" basis. We reserve the right to modify, suspend, or discontinue any part of the Service at any time. We may update these Terms at any time; continued use constitutes acceptance.` },
   { title: '8. Disclaimer of warranties', body: `TO THE MAXIMUM EXTENT PERMITTED BY LAW, THE SERVICE IS PROVIDED WITHOUT WARRANTIES OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING WARRANTIES OF MERCHANTABILITY OR FITNESS FOR A PARTICULAR PURPOSE.` },
   { title: '9. Limitation of liability', body: `TO THE MAXIMUM EXTENT PERMITTED BY LAW, OUR TOTAL LIABILITY FOR ANY CLAIMS SHALL NOT EXCEED THE AMOUNT YOU PAID US IN THE 12 MONTHS PRECEDING THE CLAIM, OR $10, WHICHEVER IS GREATER.` },
   { title: '10. Governing law', body: `These Terms are governed by the laws of the Commonwealth of Massachusetts, United States. Any disputes shall be resolved in the courts of Suffolk County, Massachusetts.` },
-  { title: '11. Contact', body: `Legal: legal@crossagent.si · Privacy: privacy@crossagent.si · Support: support@crossagent.si` },
+  { title: '11. Contact', body: `Legal: sangam.d@northeastern.edu · Privacy: sangam.d@northeastern.edu · Support: sangam.d@northeastern.edu` },
 ]
 
 export default function Terms() {
