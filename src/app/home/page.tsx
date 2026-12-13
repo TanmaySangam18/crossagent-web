@@ -168,22 +168,37 @@ const audit = await fetch('/security/scan-tools', {
             <div>
               <div className="eyebrow">One API, Every Agent</div>
               <h2 className="h2">Plug in anywhere.</h2>
-              <p className="lead">
+              <p className="lead" style={{ marginBottom: 24 }}>
                 SDK for Node.js and Python. MCP server for Claude Desktop, Cursor, Codex. REST API for everything else.
               </p>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                {[
+                  { lang: 'npm', cmd: 'npm install @tanmaysangam018/crossagent' },
+                  { lang: 'pip', cmd: 'pip install crossagent' },
+                  { lang: 'scaffold', cmd: 'npm create engram@latest my-agent' },
+                ].map(({ lang, cmd }) => (
+                  <div key={lang} style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 6, padding: '8px 14px', display: 'flex', gap: 12, alignItems: 'center' }}>
+                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: 10, color: 'var(--dim)', textTransform: 'uppercase', letterSpacing: '0.1em', minWidth: 52 }}>{lang}</span>
+                    <code style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--muted)' }}>{cmd}</code>
+                  </div>
+                ))}
+              </div>
             </div>
-            <div className="code-block">{`npm install @tanmaysangam018/crossagent
-
+            <div className="code-block">{`// Node.js
 import { Crossagent } from '@tanmaysangam018/crossagent'
+
+// Python
+# from crossagent import Crossagent
+
 const ca = new Crossagent({ apiKey: 'eng_...' })
 
-// scan any input
+// scan any input before the agent reads it
 await ca.memory.scan(text)
 
-// store behavioral memory
+// store behavioral memory with receipt chain
 await ca.memory.add({ userId, message, response })
 
-// ask your memory
+// query memory with natural language
 await ca.memory.ask(userId, 'What patterns does this user show?')`}</div>
           </div>
         </div>
