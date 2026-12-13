@@ -144,33 +144,15 @@ await ca.memory.ask(userId, 'What patterns does this user show?')`}</div>
         </div>
       </section>
 
-      {/* ── PRICING PREVIEW ── */}
+      {/* ── FREE DURING EARLY ACCESS ── */}
       <section className="sect">
-        <div className="w">
+        <div className="w" style={{ textAlign: 'center' }}>
           <div className="eyebrow">Pricing</div>
-          <h2 className="h2">Start free.</h2>
-          <div className="grid-3" style={{ marginBottom: 32 }}>
-            {[
-              { name: 'Developer', price: 'Free', features: ['500 memory ops/mo', 'Scanner unlimited', 'MCP access', '1 seat'] },
-              { name: 'Pro', price: '$29/mo', features: ['5,000 memory ops/mo', 'Everything in Developer', 'Priority support', '3 seats'] },
-              { name: 'Enterprise', price: 'Custom', features: ['Unlimited ops', 'Air-gapped deploy', 'Dedicated CSE', 'Custom SLA'] },
-            ].map(({ name, price, features }) => (
-              <div key={name} className="card">
-                <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--dim)', marginBottom: 8 }}>{name}</div>
-                <div style={{ fontSize: 28, fontWeight: 500, letterSpacing: '-0.03em', marginBottom: 20 }}>{price}</div>
-                <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  {features.map(f => (
-                    <li key={f} style={{ fontSize: 14, color: 'var(--muted)', display: 'flex', gap: 8, alignItems: 'flex-start' }}>
-                      <span style={{ color: 'var(--dim)', flexShrink: 0 }}>—</span>{f}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-          <Link href="/pricing" style={{ fontFamily: 'var(--font-mono)', fontSize: 13, color: 'var(--muted)', letterSpacing: '0.04em' }}>
-            See full pricing →
-          </Link>
+          <h2 className="h2">Free during early access.</h2>
+          <p style={{ fontSize: 17, color: 'var(--muted)', maxWidth: 480, margin: '16px auto 0', lineHeight: 1.7 }}>
+            Everything is open while we grow. No credit card, no limits, no catch.
+            Pricing comes later — after you've had time to decide if this is worth paying for.
+          </p>
         </div>
       </section>
 
