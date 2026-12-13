@@ -30,7 +30,7 @@ const rows: { feature: string; category: string; engram: React.ReactNode; superm
   { feature: 'User profile synthesis', category: 'Memory', engram: <Check />, supermemory: <Check />, memgpt: <Cross />, langchain: <Cross /> },
   // Integration
   { feature: 'npm SDK', category: 'Integration', engram: <Check />, supermemory: <Check />, memgpt: <Cross />, langchain: <Check /> },
-  { feature: 'Python SDK', category: 'Integration', engram: <Partial label="soon" />, supermemory: <Check />, memgpt: <Check />, langchain: <Check /> },
+  { feature: 'Python SDK', category: 'Integration', engram: <Check />, supermemory: <Check />, memgpt: <Check />, langchain: <Check /> },
   { feature: 'MCP server', category: 'Integration', engram: <Check />, supermemory: <Check />, memgpt: <Cross />, langchain: <Cross /> },
   { feature: 'REST API', category: 'Integration', engram: <Check />, supermemory: <Check />, memgpt: <Partial label="partial" />, langchain: <Cross /> },
   { feature: 'GitHub Action', category: 'Integration', engram: <Check />, supermemory: <Cross />, memgpt: <Cross />, langchain: <Cross /> },
