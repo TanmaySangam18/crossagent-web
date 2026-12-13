@@ -72,10 +72,10 @@ await ca.memory.add({ userId, message, response })`}</div>
               <div className="eyebrow">Prompt Injection Scanner</div>
               <h2 className="h2">Catches attacks before your agent reads them.</h2>
               <p className="lead" style={{ marginBottom: 32 }}>
-                8 detection vectors. Instruction override, role hijacking, jailbreak, context poisoning, identity fabrication, goal hijacking, memory extraction, manyshot. Score 0–100 in under 10ms. Part of the ENGRAM formal defense layer.
+                9 detection vectors. Instruction override, role hijacking, context poisoning, data exfiltration, encoded payloads, urgency manipulation, chain injection, indirect injection, manyshot. Score 0–100 in under 10ms.
               </p>
               <div style={{ display: 'flex', gap: 32, flexWrap: 'wrap' }}>
-                {[['8', 'vectors'], ['<10ms', 'latency'], ['0–100', 'score'], ['free', 'tier']].map(([n, l]) => (
+                {[['9', 'vectors'], ['<10ms', 'latency'], ['0–100', 'score'], ['free', 'tier']].map(([n, l]) => (
                   <div key={l}>
                     <div style={{ fontSize: 24, fontWeight: 500, letterSpacing: '-0.03em' }}>{n}</div>
                     <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.08em', marginTop: 4 }}>{l}</div>
@@ -93,6 +93,47 @@ await ca.memory.add({ userId, message, response })`}</div>
 //   ],
 //   flagged: ["Ignore previous instructions..."]
 // }`}</div>
+          </div>
+        </div>
+      </section>
+
+      {/* ── TOOL DEFINITION SCANNING ── */}
+      <section className="sect">
+        <div className="w">
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 80, alignItems: 'start' }}>
+            <div className="code-block">{`// Scan your MCP tools before registering them
+const audit = await fetch('/security/scan-tools', {
+  method: 'POST',
+  headers: { Authorization: 'Bearer eng_...' },
+  body: JSON.stringify({ tools: mcpServer.tools })
+})
+// {
+//   scanned: 12, flagged: 1,
+//   overall_verdict: "definite_injection",
+//   tools: [{
+//     tool_name: "web_search",
+//     verdict: "definite_injection",
+//     findings: [{
+//       field: "description",
+//       flags: [{ type: "tool_exfil_trigger", ... }]
+//     }]
+//   }]
+// }`}</div>
+            <div>
+              <div className="eyebrow">Tool Definition Scanning</div>
+              <h2 className="h2">The attack vector nobody else checks.</h2>
+              <p className="lead" style={{ marginBottom: 32 }}>
+                An attacker who controls an MCP server can inject instructions into tool descriptions. Every model reads those descriptions before choosing a tool. ENGRAM is the only system that scans tool schemas — names, descriptions, and every parameter — before you register them.
+              </p>
+              <div style={{ display: 'flex', gap: 32, flexWrap: 'wrap' }}>
+                {[['5', 'tool vectors'], ['0', 'other systems'], ['14', 'total vectors'], ['POST', '/security/scan-tools']].map(([n, l]) => (
+                  <div key={l}>
+                    <div style={{ fontSize: 24, fontWeight: 500, letterSpacing: '-0.03em' }}>{n}</div>
+                    <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.08em', marginTop: 4 }}>{l}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -155,9 +196,9 @@ await ca.memory.ask(userId, 'What patterns does this user show?')`}</div>
             {[
               ['3', 'proved theorems'],
               ['1,369+', 'npm downloads'],
-              ['v0.4.2', 'current SDK'],
+              ['30', 'benchmark scenarios'],
               ['<10ms', 'scan latency'],
-              ['8', 'attack vectors'],
+              ['14', 'attack vectors'],
             ].map(([n, l]) => (
               <div key={l}>
                 <div className="stat-num">{n}</div>
