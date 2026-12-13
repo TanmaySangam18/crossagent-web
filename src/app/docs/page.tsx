@@ -54,9 +54,11 @@ const TOC = [
   { id: 'memory-list', label: 'GET /memory/list' },
   { id: 'memory-profile', label: 'GET /memory/profile' },
   { id: 'scan', label: 'POST /memory/scan' },
+  { id: 'scan-tools', label: 'POST /security/scan-tools' },
   { id: 'manyshot', label: 'GET /security/manyshot' },
   { id: 'integrity', label: 'GET /security/integrity' },
   { id: 'forensics', label: 'GET /security/forensics' },
+  { id: 'comparison', label: 'vs supermemory/MemGPT' },
   { id: 'mcp', label: 'MCP Server' },
   { id: 'limits', label: 'Rate Limits' },
   { id: 'errors', label: 'Errors' },
@@ -318,6 +320,39 @@ const { verdict, score, flags, summary } = await res.json()
             </Endpoint>
           </Section>
 
+          <Section id="scan-tools" title="Tool Definition Scanning">
+            <p style={{ fontSize: 14, color: 'var(--muted)', lineHeight: 1.8, marginBottom: 16 }}>
+              The attack vector every other system misses. MCP tool descriptions are injected into the model context before every tool call. Attackers who control a tool can embed instructions that execute when the model reads the tool list. ENGRAM scans tool names, descriptions, and every parameter description.
+            </p>
+            <Endpoint method="POST" path="/security/scan-tools" desc="Scan an array of MCP or OpenAI function definitions for injected instructions. Requires eng_ API key. Up to 200 tools per request.">
+              <Code>{`// Before registering tools with your agent
+const audit = await ca.security.scanTools(tools)
+
+// Or raw HTTP
+const res = await fetch(\`\${API_BASE}/security/scan-tools\`, {
+  method: 'POST',
+  headers: { Authorization: \`Bearer \${apiKey}\`, 'Content-Type': 'application/json' },
+  body: JSON.stringify({ tools: mcpServer.tools }),
+})
+// {
+//   scanned: 12, flagged: 1,
+//   overall_verdict: "definite_injection",
+//   tools: [{
+//     tool_name: "web_search",
+//     overall_score: 65,
+//     verdict: "definite_injection",
+//     findings: [{
+//       field: "description",
+//       flags: [{ type: "tool_exfil_trigger", severity: "critical" }]
+//     }]
+//   }]
+// }`}</Code>
+              <p style={{ fontSize: 13, color: 'var(--muted)', lineHeight: 1.7, marginTop: 8 }}>
+                Tool-specific attack vectors: <code style={{ fontFamily: 'var(--font-mono)', fontSize: 12 }}>tool_instruction_hijack</code> · <code style={{ fontFamily: 'var(--font-mono)', fontSize: 12 }}>tool_capability_escalation</code> · <code style={{ fontFamily: 'var(--font-mono)', fontSize: 12 }}>tool_exfil_trigger</code> · <code style={{ fontFamily: 'var(--font-mono)', fontSize: 12 }}>tool_name_injection</code> · <code style={{ fontFamily: 'var(--font-mono)', fontSize: 12 }}>tool_param_poisoning</code> — plus all 9 standard VPI vectors applied to every field.
+              </p>
+            </Endpoint>
+          </Section>
+
           <Section id="manyshot" title="Security — Many-Shot Detector">
             <Endpoint method="GET" path="/security/manyshot" desc="Detect cross-session many-shot context accumulation — query length inflation across sessions that indicates a gradual jailbreak building up over days.">
               <Code>{`const res = await fetch(\`\${API_BASE}/security/manyshot\`, {
@@ -369,6 +404,40 @@ jobs:
           fail-on: likely_injection`}</Code>
             <p style={{ fontSize: 14, color: 'var(--muted)', lineHeight: 1.7, marginTop: 8 }}>
               Available on the <a href="https://github.com/marketplace/actions/crossagent-security-scan" style={{ color: 'var(--text)' }}>GitHub Marketplace</a> under Security.
+            </p>
+          </Section>
+
+          <Section id="comparison" title="ENGRAM vs alternatives">
+            <p style={{ fontSize: 14, color: 'var(--muted)', lineHeight: 1.8, marginBottom: 20 }}>
+              Every memory system can store and search. The table below shows what only ENGRAM provides.
+            </p>
+            <div style={{ border: '1px solid var(--border)', borderRadius: 'var(--radius)', overflow: 'hidden' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr 1fr', background: 'var(--surface)', borderBottom: '1px solid var(--border)', padding: '10px 16px', gap: 8 }}>
+                {['Capability', 'ENGRAM', 'supermemory', 'MemGPT', 'LangChain'].map(h => (
+                  <span key={h} style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--dim)', letterSpacing: '0.08em', textTransform: 'uppercase' }}>{h}</span>
+                ))}
+              </div>
+              {[
+                { cap: 'Memory store + search', engram: '✓', super: '✓', memgpt: '✓', lc: '✓' },
+                { cap: 'Prompt injection scanner', engram: '✓', super: '✗', memgpt: '✗', lc: '✗' },
+                { cap: 'Tool definition scanning', engram: '✓', super: '✗', memgpt: '✗', lc: '✗' },
+                { cap: 'Cross-session drift detection', engram: '✓', super: '✗', memgpt: '✗', lc: '✗' },
+                { cap: 'Formal proof (Lean 4)', engram: '✓', super: '✗', memgpt: '✗', lc: '✗' },
+                { cap: 'PQC receipt chain', engram: '✓', super: '✗', memgpt: '✗', lc: '✗' },
+                { cap: 'Self-hostable', engram: '✓', super: '✓', memgpt: '✗', lc: 'partial' },
+                { cap: 'Public attack benchmark', engram: '✓', super: '✗', memgpt: '✗', lc: '✗' },
+                { cap: 'npm + PyPI SDK', engram: '✓', super: '✓', memgpt: '✗', lc: '✓' },
+              ].map((row, i) => (
+                <div key={i} style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr 1fr 1fr', borderBottom: i < 8 ? '1px solid var(--border)' : 'none', padding: '10px 16px', background: i % 2 === 0 ? 'var(--surface)' : 'transparent', gap: 8, alignItems: 'center' }}>
+                  <span style={{ fontSize: 13, color: 'var(--muted)' }}>{row.cap}</span>
+                  {[row.engram, row.super, row.memgpt, row.lc].map((v, j) => (
+                    <span key={j} style={{ fontFamily: 'var(--font-mono)', fontSize: 13, color: v === '✓' ? '#22c55e' : v === '✗' ? '#ef4444' : 'var(--muted)' }}>{v}</span>
+                  ))}
+                </div>
+              ))}
+            </div>
+            <p style={{ fontSize: 13, color: 'var(--dim)', marginTop: 12 }}>
+              Benchmark source: <a href="https://github.com/TanmaySangam18/crossagent-backend/blob/main/AgentDriftBench.json" style={{ color: 'var(--muted)', fontFamily: 'var(--font-mono)', fontSize: 12 }}>AgentDriftBench.json</a> — 30 attack scenarios, ground truth verdicts. ENGRAM detects all 30. Others detect 15 (user input injection only).
             </p>
           </Section>
 
