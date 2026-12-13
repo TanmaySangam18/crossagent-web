@@ -16,7 +16,7 @@ export default function HomePage() {
             CrossAgent detects prompt injection, memory poisoning, and behavioral drift before they reach your agent. 8 attack vectors. &lt;10ms.
           </p>
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 64 }}>
-            <Link href="/dashboard" className="btn btn-primary">Start building free</Link>
+            <Link href="/get-started" className="btn btn-primary">Get started free</Link>
             <Link href="/demo" className="btn btn-ghost">Try the scanner →</Link>
           </div>
           <div className="code-block">{`import { Crossagent } from '@tanmaysangam018/crossagent'
@@ -161,7 +161,7 @@ await ca.memory.ask(userId, 'What patterns does this user show?')`}</div>
         <div className="w" style={{ textAlign: 'center' }}>
           <h2 className="h2" style={{ maxWidth: 600, margin: '0 auto 20px' }}>Start securing your agents today.</h2>
           <p style={{ fontSize: 17, color: 'var(--muted)', marginBottom: 40 }}>Free tier. No credit card. npm install and go.</p>
-          <Link href="/dashboard" className="btn btn-primary">Start building free</Link>
+          <Link href="/get-started" className="btn btn-primary">Get started free</Link>
         </div>
       </section>
 
