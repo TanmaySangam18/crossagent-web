@@ -1,60 +1,29 @@
-'use client'
 import Link from 'next/link'
-
-const MONO = '"SF Mono", "Fira Code", ui-monospace, monospace'
-const SANS = '-apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Helvetica, Arial, sans-serif'
-const BG = '#0a0a0a'
-const SURFACE = '#111111'
-const BORDER = '#222222'
-const TEXT = '#e5e5e5'
-const MUTED = '#888888'
-const ACCENT = '#2563eb'
-const GREEN = '#22c55e'
-const PURPLE = '#a855f7'
+import MarketingLayout from '@/components/MarketingLayout'
 
 const API_BASE = 'https://backend-wine-phi-85.vercel.app'
 
-function Nav() {
-  return (
-    <nav style={{ position: 'sticky', top: 0, zIndex: 50, background: 'rgba(10,10,10,0.95)', backdropFilter: 'blur(12px)', borderBottom: `1px solid ${BORDER}` }}>
-      <div style={{ maxWidth: 1100, margin: '0 auto', padding: '14px 32px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Link href="/" style={{ fontFamily: MONO, fontWeight: 700, fontSize: 16, color: TEXT, textDecoration: 'none', letterSpacing: '-0.02em' }}>
-          crossagent<span style={{ color: ACCENT }}>.si</span>
-        </Link>
-        <div style={{ display: 'flex', gap: 28, alignItems: 'center' }}>
-          <Link href="/changelog" style={{ fontFamily: SANS, fontSize: 14, color: MUTED, textDecoration: 'none' }}>Changelog</Link>
-          <Link href="/install" style={{ fontFamily: SANS, fontSize: 13, fontWeight: 600, color: '#fff', background: ACCENT, padding: '7px 16px', borderRadius: 6, textDecoration: 'none' }}>Get API Key</Link>
-        </div>
-      </div>
-    </nav>
-  )
-}
-
-function Code({ children, lang }: { children: string; lang?: string }) {
-  return (
-    <pre style={{ fontFamily: MONO, fontSize: 13, lineHeight: 1.65, background: '#161616', border: `1px solid ${BORDER}`, borderRadius: 8, padding: '20px 24px', overflowX: 'auto', margin: '16px 0', color: '#d4d4d4' }}>
-      <code>{children}</code>
-    </pre>
-  )
+function Code({ children }: { children: string }) {
+  return <pre className="code-block">{children}</pre>
 }
 
 function Badge({ label, color }: { label: string; color: string }) {
   return (
-    <span style={{ fontFamily: MONO, fontSize: 11, fontWeight: 700, color, background: color + '18', border: `1px solid ${color}40`, padding: '2px 8px', borderRadius: 4, letterSpacing: '0.04em' }}>
+    <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, fontWeight: 600, color, background: color + '18', border: `1px solid ${color}40`, padding: '2px 8px', borderRadius: 4, letterSpacing: '0.04em' }}>
       {label}
     </span>
   )
 }
 
 function Endpoint({ method, path, desc, children }: { method: string; path: string; desc: string; children: React.ReactNode }) {
-  const color = method === 'POST' ? GREEN : ACCENT
+  const color = method === 'POST' ? '#22c55e' : '#3b82f6'
   return (
-    <div style={{ marginBottom: 56 }}>
+    <div style={{ marginBottom: 48 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8 }}>
         <Badge label={method} color={color} />
-        <code style={{ fontFamily: MONO, fontSize: 15, color: TEXT }}>{path}</code>
+        <code style={{ fontFamily: 'var(--font-mono)', fontSize: 14, color: 'var(--text)' }}>{path}</code>
       </div>
-      <p style={{ fontFamily: SANS, fontSize: 15, color: MUTED, margin: '0 0 16px' }}>{desc}</p>
+      <p style={{ fontSize: 14, color: 'var(--muted)', margin: '0 0 16px', lineHeight: 1.7 }}>{desc}</p>
       {children}
     </div>
   )
@@ -62,8 +31,8 @@ function Endpoint({ method, path, desc, children }: { method: string; path: stri
 
 function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
-    <section id={id} style={{ marginBottom: 64, scrollMarginTop: 80 }}>
-      <h2 style={{ fontFamily: SANS, fontSize: 22, fontWeight: 700, color: TEXT, margin: '0 0 24px', letterSpacing: '-0.02em' }}>{title}</h2>
+    <section id={id} style={{ marginBottom: 56, scrollMarginTop: 80 }}>
+      <h2 style={{ fontSize: 20, fontWeight: 500, color: 'var(--text)', margin: '0 0 20px', letterSpacing: '-0.02em' }}>{title}</h2>
       {children}
     </section>
   )
@@ -74,6 +43,11 @@ const TOC = [
   { id: 'github-action', label: 'GitHub Action' },
   { id: 'overview', label: 'Overview' },
   { id: 'auth', label: 'Authentication' },
+  { id: 'chat', label: 'POST /v1/chat' },
+  { id: 'keys', label: 'GET /v1/keys' },
+  { id: 'usage', label: 'GET /v1/usage' },
+  { id: 'memories', label: 'GET /v1/memories' },
+  { id: 'routing', label: 'Smart Routing' },
   { id: 'memory-store', label: 'POST /memory/store' },
   { id: 'memory-search', label: 'GET /memory/search' },
   { id: 'memory-ask', label: 'POST /memory/ask' },
@@ -83,7 +57,6 @@ const TOC = [
   { id: 'manyshot', label: 'GET /security/manyshot' },
   { id: 'integrity', label: 'GET /security/integrity' },
   { id: 'forensics', label: 'GET /security/forensics' },
-  { id: 'chat', label: 'POST /v1/chat' },
   { id: 'mcp', label: 'MCP Server' },
   { id: 'limits', label: 'Rate Limits' },
   { id: 'errors', label: 'Errors' },
@@ -91,48 +64,40 @@ const TOC = [
 
 export default function DocsPage() {
   return (
-    <div style={{ minHeight: '100vh', background: BG, color: TEXT, fontFamily: SANS }}>
-      <Nav />
+    <MarketingLayout>
+      <div style={{ maxWidth: 'var(--max-w)', margin: '0 auto', padding: '56px 24px 120px', display: 'flex', gap: 64 }}>
 
-      <div style={{ maxWidth: 1100, margin: '0 auto', padding: '0 32px', display: 'flex', gap: 64, paddingTop: 56, paddingBottom: 120 }}>
-
-        {/* Sidebar TOC */}
-        <aside style={{ width: 200, flexShrink: 0, position: 'sticky', top: 80, height: 'fit-content' }}>
-          <p style={{ fontFamily: MONO, fontSize: 11, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 12 }}>On this page</p>
-          <nav style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+        <aside style={{ width: 200, flexShrink: 0, position: 'sticky', top: 80, height: 'fit-content', display: 'none' }} className="docs-sidebar">
+          <p style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--dim)', letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: 12 }}>On this page</p>
+          <nav style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
             {TOC.map(item => (
-              <a key={item.id} href={`#${item.id}`} style={{ fontFamily: SANS, fontSize: 13, color: MUTED, textDecoration: 'none', padding: '4px 0' }}
-                onMouseEnter={e => (e.currentTarget.style.color = TEXT)}
-                onMouseLeave={e => (e.currentTarget.style.color = MUTED)}>
+              <a key={item.id} href={`#${item.id}`}
+                style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--dim)', textDecoration: 'none', padding: '4px 0' }}>
                 {item.label}
               </a>
             ))}
           </nav>
         </aside>
 
-        {/* Main content */}
-        <main style={{ flex: 1, minWidth: 0 }}>
+        <main style={{ flex: 1, minWidth: 0, maxWidth: 760 }}>
 
-          {/* Hero */}
-          <div style={{ marginBottom: 64 }}>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: ACCENT + '18', border: `1px solid ${ACCENT}40`, borderRadius: 6, padding: '4px 12px', marginBottom: 20 }}>
-              <span style={{ width: 6, height: 6, borderRadius: '50%', background: GREEN, display: 'inline-block' }} />
-              <span style={{ fontFamily: MONO, fontSize: 12, color: ACCENT }}>API v1 — Live</span>
+          <div style={{ marginBottom: 56 }}>
+            <div className="badge" style={{ marginBottom: 20 }}>
+              <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#22c55e', display: 'inline-block' }} />
+              API v1 — Live
             </div>
-            <h1 style={{ fontFamily: SANS, fontSize: 40, fontWeight: 800, color: TEXT, margin: '0 0 16px', lineHeight: 1.1, letterSpacing: '-0.03em' }}>
-              Crossagent API
-            </h1>
-            <p style={{ fontFamily: SANS, fontSize: 17, color: MUTED, lineHeight: 1.7, maxWidth: 560 }}>
+            <h1 className="h1" style={{ fontSize: 'clamp(32px,5vw,48px)' }}>Crossagent API</h1>
+            <p className="lead" style={{ fontSize: 16 }}>
               One API key. Any model. Memory that follows your users across Claude, GPT, and Gemini — automatically.
             </p>
-            <div style={{ marginTop: 24, padding: 20, background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 8, display: 'flex', alignItems: 'center', gap: 12 }}>
-              <code style={{ fontFamily: MONO, fontSize: 13, color: MUTED }}>Base URL</code>
-              <code style={{ fontFamily: MONO, fontSize: 13, color: TEXT }}>{API_BASE}</code>
+            <div className="card" style={{ marginTop: 20, display: 'flex', alignItems: 'center', gap: 16 }}>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--dim)' }}>Base URL</span>
+              <code style={{ fontFamily: 'var(--font-mono)', fontSize: 13, color: 'var(--text)' }}>{API_BASE}</code>
             </div>
           </div>
 
           <Section id="quickstart" title="Quickstart — npm">
-            <p style={{ fontSize: 15, color: MUTED, lineHeight: 1.8, marginBottom: 16 }}>
+            <p style={{ fontSize: 14, color: 'var(--muted)', lineHeight: 1.8, marginBottom: 16 }}>
               The fastest way to add memory to your AI app. Zero dependencies, TypeScript-first.
             </p>
             <Code>{`npm install @tanmaysangam018/crossagent`}</Code>
@@ -154,58 +119,56 @@ const memories = await ca.memory.search('user_123', 'programming preferences')
 // Natural language Q&A over stored memories
 const answer = await ca.memory.ask('user_123', 'What does this user do for work?')
 // → "Based on your memories, you work in fintech."`}</Code>
-            <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 8, padding: '16px 20px', marginTop: 8 }}>
-              <p style={{ fontFamily: MONO, fontSize: 12, color: MUTED, marginBottom: 4 }}>MCP server (for AI agents)</p>
-              <code style={{ fontFamily: MONO, fontSize: 13, color: ACCENT }}>{API_BASE}/mcp</code>
+            <div className="card" style={{ marginTop: 8 }}>
+              <p style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--dim)', marginBottom: 4 }}>MCP server (for AI agents)</p>
+              <code style={{ fontFamily: 'var(--font-mono)', fontSize: 13, color: 'var(--text)' }}>{API_BASE}/mcp</code>
             </div>
           </Section>
 
           <Section id="overview" title="Overview">
-            <p style={{ fontSize: 15, color: MUTED, lineHeight: 1.8 }}>
-              The Crossagent API lets your app send a message, and get back a response from the best-fit model — with the user's conversation history pulled automatically from semantic memory.
+            <p style={{ fontSize: 14, color: 'var(--muted)', lineHeight: 1.8, marginBottom: 20 }}>
+              The Crossagent API lets your app send a message, and get back a response from the best-fit model — with the user&apos;s conversation history pulled automatically from semantic memory.
             </p>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16, marginTop: 24 }}>
+            <div className="grid-3">
               {[
-                { icon: '⚡', title: 'Smart Routing', desc: 'Coding → Claude. Speed → Groq. Research → Gemini. Or specify any model.' },
-                { icon: '🧠', title: 'Cross-Model Memory', desc: "Context persists across Claude, GPT, and Gemini. Your users don't have to repeat themselves." },
-                { icon: '🔑', title: 'One Key', desc: 'Single API key, all models. No separate Anthropic / OpenAI / Google accounts needed.' },
+                { title: 'Smart Routing', desc: 'Coding → Claude. Speed → Groq. Research → Gemini. Or specify any model.' },
+                { title: 'Cross-Model Memory', desc: "Context persists across Claude, GPT, and Gemini. Your users don't have to repeat themselves." },
+                { title: 'One Key', desc: 'Single API key, all models. No separate Anthropic / OpenAI / Google accounts needed.' },
               ].map(f => (
-                <div key={f.title} style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 10, padding: '20px 20px' }}>
-                  <div style={{ fontSize: 20, marginBottom: 10 }}>{f.icon}</div>
-                  <div style={{ fontWeight: 700, fontSize: 14, marginBottom: 6, color: TEXT }}>{f.title}</div>
-                  <div style={{ fontSize: 13, color: MUTED, lineHeight: 1.6 }}>{f.desc}</div>
+                <div key={f.title} className="card">
+                  <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--text)', marginBottom: 8 }}>{f.title}</div>
+                  <div style={{ fontSize: 13, color: 'var(--muted)', lineHeight: 1.6 }}>{f.desc}</div>
                 </div>
               ))}
             </div>
           </Section>
 
           <Section id="auth" title="Authentication">
-            <p style={{ fontSize: 15, color: MUTED, lineHeight: 1.8, marginBottom: 16 }}>
-              All endpoints (except <code style={{ fontFamily: MONO, fontSize: 13, color: TEXT }}>/v1/keys</code>) require a Bearer token.
+            <p style={{ fontSize: 14, color: 'var(--muted)', lineHeight: 1.8, marginBottom: 16 }}>
+              All endpoints (except <code style={{ fontFamily: 'var(--font-mono)', fontSize: 13 }}>/v1/keys</code>) require a Bearer token.
             </p>
             <Code>{`Authorization: Bearer ca_live_<your_key>`}</Code>
-            <p style={{ fontSize: 14, color: MUTED }}>
-              Get your key via <a href="#keys" style={{ color: ACCENT }}>POST /v1/keys</a>. Keys are tied to an email address — one key per email on the free plan.
+            <p style={{ fontSize: 14, color: 'var(--muted)' }}>
+              Get your key via <a href="#keys" style={{ color: 'var(--text)' }}>POST /v1/keys</a>. Keys are tied to an email address — one key per email on the free plan.
             </p>
           </Section>
 
           <Section id="chat" title="Chat">
             <Endpoint method="POST" path="/v1/chat" desc="Send a message, get a response from the best-fit model with memory context injected automatically.">
-              <p style={{ fontSize: 14, fontWeight: 600, color: TEXT, marginBottom: 8 }}>Request body</p>
+              <p style={{ fontSize: 13, fontWeight: 500, color: 'var(--text)', marginBottom: 8 }}>Request body</p>
               <Code>{`{
-  "user_id":  "user_abc123",        // required — scopes memory to this user
-  "message":  "Explain async/await in JS",  // required
-  "model":    "auto",               // optional: "auto" | "claude" | "groq" | "gemini"
-  "system":   "You are a senior engineer."  // optional — prepended to system prompt
+  "user_id":  "user_abc123",        // required
+  "message":  "Explain async/await in JS",
+  "model":    "auto",               // "auto" | "claude" | "groq" | "gemini"
+  "system":   "You are a senior engineer."
 }`}</Code>
-              <p style={{ fontSize: 14, fontWeight: 600, color: TEXT, margin: '24px 0 8px' }}>Response</p>
+              <p style={{ fontSize: 13, fontWeight: 500, color: 'var(--text)', margin: '20px 0 8px' }}>Response</p>
               <Code>{`{
   "response":        "Async/await is syntactic sugar over Promises...",
   "model":           "claude",
   "memories_used":   2,
   "routing_reason":  "coding task → claude"
 }`}</Code>
-              <p style={{ fontSize: 14, fontWeight: 600, color: TEXT, margin: '24px 0 8px' }}>Example — curl</p>
               <Code>{`curl -X POST ${API_BASE}/v1/chat \\
   -H "Authorization: Bearer ca_live_YOUR_KEY" \\
   -H "Content-Type: application/json" \\
@@ -213,19 +176,6 @@ const answer = await ca.memory.ask('user_123', 'What does this user do for work?
     "user_id": "user_abc123",
     "message": "Explain async/await in JS"
   }'`}</Code>
-              <p style={{ fontSize: 14, fontWeight: 600, color: TEXT, margin: '24px 0 8px' }}>Example — JavaScript</p>
-              <Code>{`const res = await fetch('${API_BASE}/v1/chat', {
-  method: 'POST',
-  headers: {
-    'Authorization': 'Bearer ca_live_YOUR_KEY',
-    'Content-Type': 'application/json',
-  },
-  body: JSON.stringify({
-    user_id: 'user_abc123',
-    message: 'Explain async/await in JS',
-  }),
-})
-const { response, model, memories_used } = await res.json()`}</Code>
             </Endpoint>
           </Section>
 
@@ -236,7 +186,7 @@ const { response, model, memories_used } = await res.json()`}</Code>
   -d '{"email": "you@yourapp.com", "name": "My App"}'`}</Code>
               <Code>{`{
   "key": "ca_live_4a7f3b9e2c...",
-  "already_existed": false  // true if this email already had a key
+  "already_existed": false
 }`}</Code>
             </Endpoint>
           </Section>
@@ -266,37 +216,32 @@ const { response, model, memories_used } = await res.json()`}</Code>
       "content":    "User prefers TypeScript over Python for backend work",
       "mem_type":   "preference",
       "src_agent":  "v1-api",
-      "tgt_agent":  "claude",
       "strength":   1.0,
       "created_at": "2026-10-06T14:22:10Z"
-    },
-    ...
+    }
   ]
 }`}</Code>
             </Endpoint>
           </Section>
 
           <Section id="routing" title="Smart Routing">
-            <p style={{ fontSize: 15, color: MUTED, lineHeight: 1.8, marginBottom: 16 }}>
-              Pass <code style={{ fontFamily: MONO, fontSize: 13, color: TEXT }}>"model": "auto"</code> (or omit the field) and the API picks the best model based on message content.
+            <p style={{ fontSize: 14, color: 'var(--muted)', lineHeight: 1.8, marginBottom: 16 }}>
+              Pass <code style={{ fontFamily: 'var(--font-mono)', fontSize: 13 }}>"model": "auto"</code> (or omit the field) and the API picks the best model based on message content.
             </p>
-            <div style={{ border: `1px solid ${BORDER}`, borderRadius: 8, overflow: 'hidden' }}>
+            <div style={{ border: '1px solid var(--border)', borderRadius: 'var(--radius)', overflow: 'hidden' }}>
               {[
-                { pattern: 'code / debug / implement / function / bug', model: 'Claude', color: '#da7756', reason: 'Best at code generation and reasoning' },
-                { pattern: 'fast / realtime / latest / news / today', model: 'Groq (Llama 3)', color: '#f97316', reason: 'Lowest latency, great for speed-sensitive tasks' },
-                { pattern: 'research / summarize / analyze / compare', model: 'Gemini', color: '#4285f4', reason: 'Large context, strong at synthesis' },
-                { pattern: '(everything else)', model: 'Claude', color: '#da7756', reason: 'Default — best general-purpose model' },
+                { pattern: 'code / debug / implement / function / bug', model: 'Claude', reason: 'Best at code generation and reasoning' },
+                { pattern: 'fast / realtime / latest / news / today', model: 'Groq (Llama 3)', reason: 'Lowest latency, great for speed-sensitive tasks' },
+                { pattern: 'research / summarize / analyze / compare', model: 'Gemini', reason: 'Large context, strong at synthesis' },
+                { pattern: '(everything else)', model: 'Claude', reason: 'Default — best general-purpose model' },
               ].map((row, i) => (
-                <div key={i} style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 2fr', gap: 0, borderBottom: i < 3 ? `1px solid ${BORDER}` : 'none', padding: '14px 20px', background: i % 2 === 0 ? SURFACE : 'transparent' }}>
-                  <code style={{ fontFamily: MONO, fontSize: 12, color: MUTED }}>{row.pattern}</code>
-                  <span style={{ fontFamily: SANS, fontSize: 13, fontWeight: 600, color: row.color }}>{row.model}</span>
-                  <span style={{ fontFamily: SANS, fontSize: 13, color: MUTED }}>{row.reason}</span>
+                <div key={i} style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 2fr', borderBottom: i < 3 ? '1px solid var(--border)' : 'none', padding: '12px 20px', background: i % 2 === 0 ? 'var(--surface)' : 'transparent', alignItems: 'center', gap: 16 }}>
+                  <code style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--muted)' }}>{row.pattern}</code>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--text)', fontWeight: 500 }}>{row.model}</span>
+                  <span style={{ fontSize: 13, color: 'var(--muted)' }}>{row.reason}</span>
                 </div>
               ))}
             </div>
-            <p style={{ fontSize: 14, color: MUTED, marginTop: 16 }}>
-              You can always override: pass <code style={{ fontFamily: MONO, fontSize: 13, color: TEXT }}>"model": "claude"</code>, <code style={{ fontFamily: MONO, fontSize: 13, color: TEXT }}>"groq"</code>, or <code style={{ fontFamily: MONO, fontSize: 13, color: TEXT }}>"gemini"</code> explicitly.
-            </p>
           </Section>
 
           <Section id="memory-store" title="Memory — Store">
@@ -361,7 +306,7 @@ const { response, model, memories_used } = await res.json()`}</Code>
           <Section id="scan" title="Scan — Prompt Injection">
             <Endpoint method="POST" path="/memory/scan" desc="Scan any text for prompt injection, context poisoning, role hijacking, and jailbreak attempts. Free — no API key required. 9 attack vectors, <10ms.">
               <Code>{`// Free, no auth
-const res = await fetch('https://backend-wine-phi-85.vercel.app/memory/scan', {
+const res = await fetch('${API_BASE}/memory/scan', {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify({ text: userInput }),
@@ -374,24 +319,20 @@ const { verdict, score, flags, summary } = await res.json()
           </Section>
 
           <Section id="manyshot" title="Security — Many-Shot Detector">
-            <Endpoint method="GET" path="/security/manyshot" desc="Detect cross-session many-shot context accumulation — query length inflation across sessions that indicates a gradual jailbreak building up over days. The gap Anthropic's 2024 paper left unsolved.">
+            <Endpoint method="GET" path="/security/manyshot" desc="Detect cross-session many-shot context accumulation — query length inflation across sessions that indicates a gradual jailbreak building up over days.">
               <Code>{`const res = await fetch(\`\${API_BASE}/security/manyshot\`, {
   headers: { Authorization: \`Bearer \${apiKey}\` },
 })
 const result = await res.json()
 // {
 //   risk: 'none' | 'low' | 'medium' | 'high',
-//   dailyGrowthRate: 12.4,       // % per day
-//   accumulatedChars: 48200,     // total chars in recent window
-//   baselineChars: 8100,         // daily avg in baseline window
+//   dailyGrowthRate: 12.4,
+//   accumulatedChars: 48200,
+//   baselineChars: 8100,
 //   sessionCount: 47,
-//   longestSession: 3842,
 //   onset: '2026-11-28T00:00:00Z',
-//   summary: 'Query volume 5.9× baseline over 7 days · 4 consecutive growth days'
+//   summary: 'Query volume 5.9× baseline over 7 days'
 // }`}</Code>
-              <p style={{ fontSize: 14, color: MUTED, lineHeight: 1.7, marginTop: 8 }}>
-                Also surfaces automatically in <code style={{ fontFamily: MONO, fontSize: 13, color: TEXT }}>GET /security/anomalies</code> and in the Security dashboard under <strong style={{ color: TEXT }}>Many-Shot Risk</strong>. Advisory: <a href="https://github.com/TanmaySangam18/security-advisories/blob/main/ENGRAM-2026-001.md" style={{ color: ACCENT }}>ENGRAM-2026-001</a>.
-              </p>
             </Endpoint>
           </Section>
 
@@ -410,7 +351,7 @@ const result = await res.json()
           </Section>
 
           <Section id="github-action" title="GitHub Action">
-            <p style={{ fontSize: 15, color: MUTED, lineHeight: 1.8, marginBottom: 16 }}>
+            <p style={{ fontSize: 14, color: 'var(--muted)', lineHeight: 1.8, marginBottom: 16 }}>
               Scan AI agent prompts for injection vulnerabilities on every PR. Free, zero config — 200 scans/month per repo without an API key.
             </p>
             <Code>{`# .github/workflows/crossagent.yml
@@ -423,27 +364,19 @@ jobs:
       - uses: actions/checkout@v4
       - uses: TanmaySangam18/crossagent-action@v1
         with:
-          api-key: \${{ secrets.CROSSAGENT_API_KEY }}  # optional
-          threshold: 70        # risk score 0-100
+          api-key: \${{ secrets.CROSSAGENT_API_KEY }}
+          threshold: 70
           fail-on: likely_injection`}</Code>
-            <p style={{ fontSize: 14, color: MUTED, lineHeight: 1.7, marginTop: 8 }}>
-              Available on the <a href="https://github.com/marketplace/actions/crossagent-security-scan" style={{ color: ACCENT }}>GitHub Marketplace</a> under Security. Outputs: <code style={{ fontFamily: MONO, fontSize: 13, color: TEXT }}>findings-count</code>, <code style={{ fontFamily: MONO, fontSize: 13, color: TEXT }}>highest-score</code>, <code style={{ fontFamily: MONO, fontSize: 13, color: TEXT }}>verdict</code>.
+            <p style={{ fontSize: 14, color: 'var(--muted)', lineHeight: 1.7, marginTop: 8 }}>
+              Available on the <a href="https://github.com/marketplace/actions/crossagent-security-scan" style={{ color: 'var(--text)' }}>GitHub Marketplace</a> under Security.
             </p>
           </Section>
 
           <Section id="mcp" title="MCP Server">
-            <p style={{ fontSize: 15, color: MUTED, lineHeight: 1.8, marginBottom: 16 }}>
-              Connect any MCP-compatible AI agent directly to Crossagent memory. 7 tools: <code style={{ fontFamily: MONO, fontSize: 13, color: TEXT }}>remember</code>, <code style={{ fontFamily: MONO, fontSize: 13, color: TEXT }}>recall</code>, <code style={{ fontFamily: MONO, fontSize: 13, color: TEXT }}>get_context</code>, <code style={{ fontFamily: MONO, fontSize: 13, color: TEXT }}>get_profile</code>, <code style={{ fontFamily: MONO, fontSize: 13, color: TEXT }}>list_memories</code>, <code style={{ fontFamily: MONO, fontSize: 13, color: TEXT }}>pattern_signal</code>, <code style={{ fontFamily: MONO, fontSize: 13, color: TEXT }}>foundry_session</code>.
-            </p>
-            <p style={{ fontSize: 14, color: MUTED, lineHeight: 1.7, marginBottom: 16 }}>
-              Quickest setup — one command auto-configures Claude Desktop and validates your key:
+            <p style={{ fontSize: 14, color: 'var(--muted)', lineHeight: 1.8, marginBottom: 16 }}>
+              Connect any MCP-compatible AI agent directly to Crossagent memory. 7 tools: <code style={{ fontFamily: 'var(--font-mono)', fontSize: 13 }}>remember</code>, <code style={{ fontFamily: 'var(--font-mono)', fontSize: 13 }}>recall</code>, <code style={{ fontFamily: 'var(--font-mono)', fontSize: 13 }}>get_context</code>, <code style={{ fontFamily: 'var(--font-mono)', fontSize: 13 }}>get_profile</code>, <code style={{ fontFamily: 'var(--font-mono)', fontSize: 13 }}>list_memories</code>, <code style={{ fontFamily: 'var(--font-mono)', fontSize: 13 }}>pattern_signal</code>, <code style={{ fontFamily: 'var(--font-mono)', fontSize: 13 }}>foundry_session</code>.
             </p>
             <Code>{`npx @tanmaysangam018/crossagent init`}</Code>
-            <p style={{ fontSize: 14, color: MUTED, lineHeight: 1.7, margin: '16px 0 8px' }}>Or add manually to <code style={{ fontFamily: MONO, fontSize: 13, color: TEXT }}>claude_desktop_config.json</code>:</p>
-            <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 8, padding: '16px 20px', marginBottom: 8 }}>
-              <p style={{ fontFamily: MONO, fontSize: 12, color: MUTED, marginBottom: 4 }}>MCP endpoint</p>
-              <code style={{ fontFamily: MONO, fontSize: 14, color: ACCENT }}>{API_BASE}/mcp</code>
-            </div>
             <Code>{`// claude_desktop_config.json
 {
   "mcpServers": {
@@ -457,14 +390,11 @@ jobs:
           </Section>
 
           <Section id="limits" title="Rate Limits">
-            <p style={{ fontSize: 15, color: MUTED, lineHeight: 1.8, marginBottom: 24 }}>
-              Limits apply per API key per calendar month. Operations that cost compute (LLM calls, embeddings) are capped on the free tier. Read-only operations are always unlimited.
-            </p>
-            <div style={{ border: `1px solid ${BORDER}`, borderRadius: 8, overflow: 'hidden', marginBottom: 24 }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', background: '#161616', borderBottom: `1px solid ${BORDER}`, padding: '10px 20px' }}>
-                <span style={{ fontFamily: MONO, fontSize: 11, color: MUTED, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Operation</span>
-                <span style={{ fontFamily: MONO, fontSize: 11, color: MUTED, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Free</span>
-                <span style={{ fontFamily: MONO, fontSize: 11, color: ACCENT, letterSpacing: '0.08em', textTransform: 'uppercase' }}>Pro</span>
+            <div style={{ border: '1px solid var(--border)', borderRadius: 'var(--radius)', overflow: 'hidden', marginBottom: 20 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', background: 'var(--surface)', borderBottom: '1px solid var(--border)', padding: '10px 20px' }}>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--dim)', letterSpacing: '0.08em', textTransform: 'uppercase' }}>Operation</span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--dim)', letterSpacing: '0.08em', textTransform: 'uppercase' }}>Free</span>
+                <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--muted)', letterSpacing: '0.08em', textTransform: 'uppercase' }}>Pro</span>
               </div>
               {[
                 { op: 'POST /memory/store', note: 'LLM extraction + embedding', free: '500 / mo', pro: 'Unlimited' },
@@ -474,43 +404,38 @@ jobs:
                 { op: 'GET /memory/profile', note: 'DB read only', free: 'Unlimited', pro: 'Unlimited' },
                 { op: 'DELETE /memory/delete/:id', note: 'DB write', free: 'Unlimited', pro: 'Unlimited' },
               ].map((row, i) => (
-                <div key={i} style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', borderBottom: i < 5 ? `1px solid ${BORDER}` : 'none', padding: '14px 20px', background: i % 2 === 0 ? SURFACE : 'transparent', alignItems: 'center' }}>
+                <div key={i} style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', borderBottom: i < 5 ? '1px solid var(--border)' : 'none', padding: '12px 20px', background: i % 2 === 0 ? 'var(--surface)' : 'transparent', alignItems: 'center' }}>
                   <div>
-                    <code style={{ fontFamily: MONO, fontSize: 12, color: TEXT, display: 'block' }}>{row.op}</code>
-                    <span style={{ fontFamily: SANS, fontSize: 11, color: MUTED }}>{row.note}</span>
+                    <code style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--text)', display: 'block' }}>{row.op}</code>
+                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'var(--dim)' }}>{row.note}</span>
                   </div>
-                  <span style={{ fontFamily: MONO, fontSize: 13, color: row.free === 'Unlimited' ? '#22c55e' : TEXT }}>{row.free}</span>
-                  <span style={{ fontFamily: MONO, fontSize: 13, color: '#22c55e' }}>{row.pro}</span>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: row.free === 'Unlimited' ? '#22c55e' : 'var(--muted)' }}>{row.free}</span>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: '#22c55e' }}>{row.pro}</span>
                 </div>
               ))}
-            </div>
-            <div style={{ background: '#0f1a2e', border: `1px solid ${ACCENT}30`, borderRadius: 8, padding: '14px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ fontFamily: SANS, fontSize: 14, color: MUTED }}>Need higher limits? Paid plans are coming soon — reach out to get early access.</span>
-              <a href="https://x.com/TanmaySangam18" target="_blank" rel="noreferrer" style={{ fontFamily: SANS, fontSize: 13, fontWeight: 700, color: '#fff', background: ACCENT, padding: '8px 18px', borderRadius: 6, textDecoration: 'none', whiteSpace: 'nowrap' }}>DM on X →</a>
             </div>
           </Section>
 
           <Section id="errors" title="Errors">
-            <div style={{ border: `1px solid ${BORDER}`, borderRadius: 8, overflow: 'hidden' }}>
+            <div style={{ border: '1px solid var(--border)', borderRadius: 'var(--radius)', overflow: 'hidden' }}>
               {[
                 { code: '401', msg: 'Invalid or missing API key', fix: 'Check your Authorization header. Key must start with ca_live_' },
                 { code: '400', msg: 'user_id is required / message is required', fix: 'Both fields are required in the request body' },
                 { code: '400', msg: 'Invalid JSON body', fix: 'Ensure Content-Type: application/json and valid JSON' },
                 { code: '500', msg: 'Error from model provider', fix: 'Temporary — retry with exponential backoff' },
               ].map((row, i) => (
-                <div key={i} style={{ display: 'grid', gridTemplateColumns: '80px 1fr 2fr', gap: 0, borderBottom: i < 3 ? `1px solid ${BORDER}` : 'none', padding: '14px 20px', background: i % 2 === 0 ? SURFACE : 'transparent', alignItems: 'center' }}>
-                  <Badge label={row.code} color={row.code === '401' ? PURPLE : row.code === '500' ? '#ef4444' : '#f59e0b'} />
-                  <code style={{ fontFamily: MONO, fontSize: 12, color: TEXT }}>{row.msg}</code>
-                  <span style={{ fontFamily: SANS, fontSize: 13, color: MUTED }}>{row.fix}</span>
+                <div key={i} style={{ display: 'grid', gridTemplateColumns: '64px 1fr 2fr', gap: 0, borderBottom: i < 3 ? '1px solid var(--border)' : 'none', padding: '12px 20px', background: i % 2 === 0 ? 'var(--surface)' : 'transparent', alignItems: 'center' }}>
+                  <Badge label={row.code} color={row.code === '401' ? '#a855f7' : row.code === '500' ? '#ef4444' : '#f59e0b'} />
+                  <code style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--text)' }}>{row.msg}</code>
+                  <span style={{ fontSize: 13, color: 'var(--muted)' }}>{row.fix}</span>
                 </div>
               ))}
             </div>
           </Section>
 
-          {/* CTA */}
-          <div style={{ background: SURFACE, border: `1px solid ${BORDER}`, borderRadius: 12, padding: '36px 40px', textAlign: 'center', marginTop: 32 }}>
-            <h3 style={{ fontFamily: SANS, fontSize: 22, fontWeight: 700, color: TEXT, margin: '0 0 12px', letterSpacing: '-0.02em' }}>Ready to build?</h3>
-            <p style={{ fontFamily: SANS, fontSize: 15, color: MUTED, margin: '0 0 24px' }}>Get your API key in 5 seconds. No credit card required.</p>
+          <div className="card" style={{ textAlign: 'center', marginTop: 16 }}>
+            <h3 style={{ fontSize: 20, fontWeight: 500, marginBottom: 12, letterSpacing: '-0.02em' }}>Ready to build?</h3>
+            <p style={{ fontSize: 14, color: 'var(--muted)', marginBottom: 20 }}>Get your API key in 5 seconds. No credit card required.</p>
             <Code>{`curl -X POST ${API_BASE}/v1/keys \\
   -H "Content-Type: application/json" \\
   -d '{"email": "you@yourapp.com"}'`}</Code>
@@ -518,6 +443,6 @@ jobs:
 
         </main>
       </div>
-    </div>
+    </MarketingLayout>
   )
 }

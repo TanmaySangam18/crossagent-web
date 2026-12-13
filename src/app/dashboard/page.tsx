@@ -306,7 +306,7 @@ export default function Dashboard() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--white)', display: 'flex', flexDirection: 'column' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--page)', display: 'flex', flexDirection: 'column' }}>
       {/* Upgrade success banner */}
       <Suspense>
         <UpgradeBanner />
@@ -325,7 +325,7 @@ export default function Dashboard() {
               { href: '/security', label: 'Security' },
               { href: '/settings', label: 'Settings' },
             ].map(({ href, label }) => (
-              <Link key={href} href={href} style={{ fontSize: 13, color: href === '/dashboard' ? '#fff' : 'var(--gray-600)', fontWeight: href === '/dashboard' ? 600 : 400, textDecoration: 'none' }}>{label}</Link>
+              <Link key={href} href={href} style={{ fontSize: 13, color: href === '/dashboard' ? 'var(--blue)' : 'var(--ink-68)', fontWeight: href === '/dashboard' ? 600 : 400, textDecoration: 'none' }}>{label}</Link>
             ))}
             <UserButton />
           </div>
@@ -335,11 +335,11 @@ export default function Dashboard() {
       <div style={{ display: 'flex', flex: 1, paddingTop: 56 }}>
         {/* Sidebar */}
         <aside style={{
-          width: 220, flexShrink: 0, borderRight: '1px solid #1e1e1e',
+          width: 220, flexShrink: 0, borderRight: '1px solid var(--line)',
           padding: '32px 16px', position: 'sticky', top: 56, height: 'calc(100vh - 56px)',
-          background: '#0d0d0d',
+          background: 'var(--page)',
         }}>
-          <p style={{ fontSize: 11, fontFamily: 'var(--font-mono)', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--gray-400)', marginBottom: 12, paddingLeft: 12 }}>Navigation</p>
+          <p style={{ fontSize: 11, fontFamily: 'var(--font-mono)', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--ink-45)', marginBottom: 12, paddingLeft: 12 }}>Navigation</p>
           {[
             { href: '/dashboard', label: 'Overview', active: true },
             { href: '/memories', label: 'Memories' },
@@ -352,15 +352,15 @@ export default function Dashboard() {
             <Link key={item.href} href={item.href} style={{
               display: 'block', padding: '8px 12px', borderRadius: 8, fontSize: 14,
               fontWeight: item.active ? 600 : 400,
-              background: item.active ? '#1a1a1a' : 'transparent',
-              color: item.active ? '#ffffff' : 'var(--gray-600)',
-              border: item.active ? '1px solid #1e1e1e' : '1px solid transparent',
+              background: item.active ? 'var(--blue)' : 'transparent',
+              color: item.active ? '#fff' : 'var(--ink-68)',
+              border: '1px solid transparent',
               marginBottom: 4, textDecoration: 'none',
             }}>{item.label}</Link>
           ))}
 
           <div style={{ position: 'absolute', bottom: 24, left: 16, right: 16 }}>
-            <div style={{ padding: '12px', borderRadius: 8, background: 'var(--black)', color: 'var(--white)' }}>
+            <div style={{ padding: '12px', borderRadius: 8, background: 'var(--bg-1)', border: '1px solid var(--line)', color: 'var(--ink)' }}>
               <p style={{ fontSize: 11, fontFamily: 'var(--font-mono)', textTransform: 'uppercase', letterSpacing: '0.1em', opacity: 0.4, marginBottom: 4 }}>Plan</p>
               <p style={{ fontSize: 13, fontWeight: 600, marginBottom: billing?.plan === 'free' ? 10 : 0, textTransform: 'capitalize' }}>
                 {billing ? billing.plan === 'free' ? 'Free tier' : `${billing.plan} ✓` : '…'}
@@ -378,8 +378,8 @@ export default function Dashboard() {
                           <span style={{ fontSize: 10, opacity: 0.5, fontFamily: 'var(--font-mono)', textTransform: 'capitalize' }}>{op}</span>
                           <span style={{ fontSize: 10, opacity: 0.5, fontFamily: 'var(--font-mono)' }}>{used}/{limit}</span>
                         </div>
-                        <div style={{ height: 3, background: 'rgba(255,255,255,0.15)', borderRadius: 2 }}>
-                          <div style={{ height: '100%', borderRadius: 2, width: `${pct}%`, background: danger ? '#f87171' : 'rgba(255,255,255,0.6)', transition: 'width 0.4s' }} />
+                        <div style={{ height: 3, background: 'var(--line)', borderRadius: 2 }}>
+                          <div style={{ height: '100%', borderRadius: 2, width: `${pct}%`, background: danger ? '#f87171' : 'var(--blue)', transition: 'width 0.4s' }} />
                         </div>
                       </div>
                     )
@@ -387,7 +387,7 @@ export default function Dashboard() {
                 </div>
               )}
               {billing?.plan === 'free' && (
-                <span style={{ fontSize: 11, color: 'rgba(255,255,255,0.3)', fontFamily: 'var(--font-mono)' }}>paid plans coming soon</span>
+                <span style={{ fontSize: 11, color: 'var(--ink-45)', fontFamily: 'var(--font-mono)' }}>paid plans coming soon</span>
               )}
             </div>
           </div>
@@ -407,7 +407,7 @@ export default function Dashboard() {
           <div className="card">
             <div className="card-header">
               <span className="card-label">Ask your memory</span>
-              <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, letterSpacing: '0.08em', background: 'var(--black)', color: 'var(--white)', padding: '2px 7px', borderRadius: 4 }}>Engram</span>
+              <span style={{ fontSize: 11, fontFamily: 'var(--font-mono)', fontWeight: 700, letterSpacing: '0.08em', background: 'var(--ink)', color: '#fff', padding: '2px 7px', borderRadius: 4 }}>Engram</span>
             </div>
             <div className="card-body">
               <p className="card-desc">

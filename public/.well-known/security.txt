@@ -1,0 +1,5 @@
+Contact: mailto:security@crossagentsi.com
+Preferred-Languages: en
+Policy: https://crossagentsi.vercel.app/trust
+Acknowledgments: https://crossagentsi.vercel.app/trust
+Expires: 2027-12-31T23:59:00.000Z

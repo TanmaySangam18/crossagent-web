@@ -1,36 +1,18 @@
 import Link from 'next/link'
+import MarketingLayout from '@/components/MarketingLayout'
 
-const BG = '#0a0a0a'
-const TEXT = '#ffffff'
-const MUTED = '#888888'
-const SUBTLE = '#aaaaaa'
-const BORDER = '#1e1e1e'
+const TEXT = 'var(--text)'
+const MUTED = 'var(--muted)'
+const SUBTLE = 'rgba(255,255,255,0.65)'
+const BORDER = 'var(--border)'
 const ACCENT = '#22c55e'
-const MONO = '"JetBrains Mono", "SF Mono", "Fira Code", ui-monospace, monospace'
-const SANS = 'system-ui,-apple-system,sans-serif'
+const MONO = 'var(--font-mono)'
 const CWS_URL = '/install'
-
-function PostNav() {
-  return (
-    <nav style={{ position: 'sticky', top: 0, zIndex: 50, background: 'rgba(10,10,10,0.95)', backdropFilter: 'blur(12px)', borderBottom: '1px solid #1e1e1e' }}>
-      <div style={{ maxWidth: 1100, margin: '0 auto', padding: '14px 32px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none', color: '#fff', fontFamily: MONO, fontSize: 15, fontWeight: 500 }}>
-          <span style={{ color: '#22c55e', fontSize: 16 }}>◈</span>
-          crossagent.si
-        </Link>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
-          <Link href="/blog" style={{ color: '#555', textDecoration: 'none', fontSize: 14 }}>← Blog</Link>
-          <Link href="/dashboard" style={{ background: '#22c55e', color: '#000', padding: '8px 18px', borderRadius: 7, fontSize: 14, fontWeight: 600, textDecoration: 'none' }}>Dashboard</Link>
-        </div>
-      </div>
-    </nav>
-  )
-}
 
 function CodeBlock({ children }: { children: string }) {
   return (
-    <div style={{ margin: '28px 0', padding: '20px 24px', background: '#0a0a0a', borderRadius: 10, overflow: 'auto' }}>
-      <pre style={{ fontFamily: MONO, fontSize: 13, color: '#e4e4e7', lineHeight: 1.7, margin: 0, whiteSpace: 'pre-wrap', wordBreak: 'break-all' }}>
+    <div style={{ margin: '28px 0' }}>
+      <pre className="code-block" style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-all' }}>
         {children}
       </pre>
     </div>
@@ -39,8 +21,7 @@ function CodeBlock({ children }: { children: string }) {
 
 export default function HowItWorksPost() {
   return (
-    <div style={{ minHeight: '100vh', background: BG, fontFamily: SANS, color: TEXT }}>
-      <PostNav />
+    <MarketingLayout>
       <article style={{ maxWidth: 680, margin: '0 auto', padding: '72px 32px 120px' }}>
 
         <div style={{ marginBottom: 48 }}>
@@ -288,6 +269,6 @@ const summary = await routeNative('claude',
           </Link>
         </div>
       </article>
-    </div>
+    </MarketingLayout>
   )
 }

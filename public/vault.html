@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CrossAgent Vault — Unbreakable AI Communication</title>
+<meta name="description" content="The only API for AI agents that neither quantum computers nor AI can crack. The key changes every millisecond. It doesn't exist long enough to steal.">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black:  #000;
+    --white:  #fff;
+    --green:  #00ff88;
+    --dim:    #666;
+    --mono:   'JetBrains Mono', 'Fira Mono', 'Courier New', monospace;
+  }
+
+  html { background: var(--black); color: var(--white); font-family: var(--mono); scroll-behavior: smooth; }
+
+  body { max-width: 900px; margin: 0 auto; padding: 0 32px; }
+
+  /* ── hero ── */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 80px 0 60px;
+  }
+
+  .eyebrow {
+    font-size: 13px;
+    letter-spacing: 0.18em;
+    color: var(--green);
+    text-transform: uppercase;
+    margin-bottom: 32px;
+  }
+
+  h1 {
+    font-size: clamp(42px, 8vw, 88px);
+    font-weight: 800;
+    line-height: 1.0;
+    letter-spacing: -0.03em;
+    margin-bottom: 40px;
+  }
+
+  h1 em {
+    font-style: normal;
+    color: var(--green);
+  }
+
+  .sub {
+    font-size: clamp(18px, 2.5vw, 24px);
+    color: #aaa;
+    line-height: 1.5;
+    max-width: 600px;
+    margin-bottom: 56px;
+  }
+
+  .cta-row { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+
+  .btn {
+    display: inline-block;
+    padding: 16px 32px;
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-decoration: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .btn:hover { opacity: 0.8; }
+  .btn-primary { background: var(--green); color: var(--black); }
+  .btn-ghost   { background: transparent; color: var(--white); border: 1px solid #333; }
+
+  /* ── divider ── */
+  .rule { border: none; border-top: 1px solid #1a1a1a; margin: 80px 0; }
+
+  /* ── how it works ── */
+  .section-label {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--dim);
+    text-transform: uppercase;
+    margin-bottom: 48px;
+  }
+
+  .flow {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    flex-wrap: wrap;
+    margin-bottom: 80px;
+  }
+
+  .flow-step {
+    flex: 1;
+    min-width: 160px;
+    text-align: center;
+    padding: 32px 16px;
+    border: 1px solid #111;
+    position: relative;
+  }
+
+  .flow-step .icon { font-size: 32px; margin-bottom: 12px; }
+  .flow-step .label { font-size: 13px; color: var(--dim); margin-bottom: 6px; letter-spacing: 0.08em; }
+  .flow-step .name  { font-size: 16px; font-weight: 700; }
+
+  .flow-arrow {
+    font-size: 20px;
+    color: #333;
+    padding: 0 8px;
+    flex-shrink: 0;
+  }
+
+  .flow-step.vault-step { border-color: var(--green); background: #001a0a; }
+  .flow-step.vault-step .name { color: var(--green); }
+
+  /* ── three facts ── */
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1px;
+    background: #111;
+    border: 1px solid #111;
+    margin-bottom: 80px;
+  }
+
+  .fact {
+    background: var(--black);
+    padding: 40px 32px;
+  }
+
+  .fact-num {
+    font-size: clamp(36px, 5vw, 54px);
+    font-weight: 800;
+    color: var(--green);
+    line-height: 1;
+    margin-bottom: 12px;
+  }
+
+  .fact-text {
+    font-size: 14px;
+    color: #888;
+    line-height: 1.6;
+  }
+
+  /* ── code ── */
+  .code-block {
+    background: #0a0a0a;
+    border: 1px solid #1a1a1a;
+    border-left: 3px solid var(--green);
+    padding: 32px;
+    font-size: 14px;
+    line-height: 1.8;
+    margin-bottom: 80px;
+    overflow-x: auto;
+  }
+
+  .code-block .comment { color: #444; }
+  .code-block .key     { color: #888; }
+  .code-block .val     { color: var(--green); }
+  .code-block .str     { color: #aaa; }
+  .code-block .url     { color: #6af; }
+
+  /* ── big statement ── */
+  .statement {
+    font-size: clamp(28px, 5vw, 52px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 80px;
+  }
+
+  .statement em {
+    font-style: normal;
+    color: var(--green);
+  }
+
+  /* ── news banner ── */
+  .news {
+    background: #0a0a0a;
+    border: 1px solid #1a1a1a;
+    border-left: 3px solid #ff4444;
+    padding: 24px 32px;
+    margin-bottom: 80px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: #aaa;
+  }
+  .news strong { color: var(--white); }
+  .news .date  { color: var(--dim); font-size: 12px; letter-spacing: 0.1em; }
+
+  /* ── footer ── */
+  footer {
+    padding: 60px 0;
+    border-top: 1px solid #111;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-size: 13px;
+    color: var(--dim);
+  }
+
+  footer a { color: var(--dim); text-decoration: none; }
+  footer a:hover { color: var(--white); }
+
+  /* ── ticker ── */
+  .ticker {
+    font-size: 12px;
+    color: var(--green);
+    letter-spacing: 0.05em;
+    margin-top: 24px;
+  }
+
+  #epoch { font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+
+<!-- ── HERO ─────────────────────────────────────────────────────────────── -->
+<section class="hero">
+  <p class="eyebrow">CrossAgent Vault</p>
+
+  <h1>The key doesn't<br>exist long enough<br>to <em>steal.</em></h1>
+
+  <p class="sub">
+    One API. The key changes every millisecond.<br>
+    Not even AI can crack what it cannot predict.
+  </p>
+
+  <div class="cta-row">
+    <a href="https://crossagentsi.vercel.app/dashboard" class="btn btn-primary">Get API Key</a>
+    <a href="#how" class="btn btn-ghost">See how it works</a>
+  </div>
+
+  <p class="ticker">KEY EPOCH: <span id="epoch">—</span></p>
+</section>
+
+<!-- ── NEWS HOOK ─────────────────────────────────────────────────────────── -->
+<hr class="rule">
+
+<div class="news">
+  <p class="date">DEC 2, 2026 — NSA · CISA · WHITE HOUSE</p>
+  <br>
+  <p><strong>Anthropic and OpenAI told the US government:</strong> their AI models found mathematical weaknesses in the encryption protecting the internet. Amazon, Apple, Google, Microsoft, Cloudflare, and Oracle co-signed a joint statement.</p>
+  <br>
+  <p>Cloudflare CEO: <strong>"This is no longer a drill."</strong></p>
+  <br>
+  <p>The same day, we finished building Vault.</p>
+</div>
+
+<!-- ── HOW IT WORKS ───────────────────────────────────────────────────────── -->
+<hr class="rule">
+<a id="how"></a>
+
+<p class="section-label">How it works</p>
+
+<div class="flow">
+  <div class="flow-step">
+    <div class="icon">🤖</div>
+    <div class="label">your agent</div>
+    <div class="name">sends a message</div>
+  </div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-step vault-step">
+    <div class="icon">🔐</div>
+    <div class="label">vault</div>
+    <div class="name">encrypts + destroys key</div>
+  </div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-step">
+    <div class="icon">📦</div>
+    <div class="label">wire</div>
+    <div class="name">ciphertext only</div>
+  </div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-step vault-step">
+    <div class="icon">🔐</div>
+    <div class="label">vault</div>
+    <div class="name">decrypts + scans</div>
+  </div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-step">
+    <div class="icon">🤖</div>
+    <div class="label">receiving agent</div>
+    <div class="name">gets plaintext</div>
+  </div>
+</div>
+
+<p class="section-label">Why it's unbreakable</p>
+
+<div class="facts">
+  <div class="fact">
+    <div class="fact-num">1ms</div>
+    <div class="fact-text">Key lifetime. Derived from hardware entropy + timestamp. Gone before you could use it.</div>
+  </div>
+  <div class="fact">
+    <div class="fact-num">0</div>
+    <div class="fact-text">Keys stored. We never log them. CrossAgent itself cannot decrypt past messages.</div>
+  </div>
+  <div class="fact">
+    <div class="fact-num">PQC</div>
+    <div class="fact-text">Session handshake uses ML-KEM-768 — the NIST post-quantum standard. Quantum-safe from day one.</div>
+  </div>
+</div>
+
+<!-- ── BIG STATEMENT ──────────────────────────────────────────────────────── -->
+<p class="statement">
+  RSA stores the key.<br>
+  Vault <em>erases</em> it.
+</p>
+
+<!-- ── CODE ──────────────────────────────────────────────────────────────── -->
+<p class="section-label">2 endpoints. That's it.</p>
+
+<div class="code-block"><pre><span class="comment">// send a message</span>
+<span class="key">const</span> <span class="val">envelope</span> = <span class="key">await</span> fetch(<span class="str">'<span class="url">https://backend-wine-phi-85.vercel.app/vault/send</span>'</span>, {
+  <span class="key">method</span>: <span class="str">'POST'</span>,
+  <span class="key">body</span>: JSON.stringify({
+    <span class="key">session_id</span>: <span class="str">'your-session'</span>,
+    <span class="key">message</span>:    <span class="str">'agent payload here'</span>
+  })
+})
+<span class="comment">// key is derived and immediately destroyed
+// returns ciphertext locked to this millisecond</span>
+
+<span class="comment">// receive a message</span>
+<span class="key">const</span> <span class="val">result</span> = <span class="key">await</span> fetch(<span class="str">'<span class="url">https://backend-wine-phi-85.vercel.app/vault/receive</span>'</span>, {
+  <span class="key">method</span>: <span class="str">'POST'</span>,
+  <span class="key">body</span>: JSON.stringify(envelope)
+})
+<span class="comment">// injection-scanned. replay-protected. plaintext returned.</span></pre></div>
+
+<!-- ── FINAL STATEMENT ────────────────────────────────────────────────────── -->
+<p class="statement">
+  Every AI agent message<br>
+  is being <em>harvested</em> right now.<br>
+  Vault stops it.
+</p>
+
+<div class="cta-row" style="margin-bottom: 80px;">
+  <a href="https://crossagentsi.vercel.app/dashboard" class="btn btn-primary">Get API Key — Free</a>
+  <a href="https://crossagentsi.vercel.app/docs" class="btn btn-ghost">Read the docs</a>
+</div>
+
+<!-- ── FOOTER ──────────────────────────────────────────────────────────────── -->
+<footer>
+  <span>CrossAgent Vault — <a href="https://crossagentsi.vercel.app">crossagentsi.vercel.app</a></span>
+  <span>
+    <a href="https://crossagentsi.vercel.app/docs">Docs</a> ·
+    <a href="https://crossagentsi.vercel.app/dashboard">Dashboard</a> ·
+    <a href="https://github.com/TanmaySangam18">GitHub</a>
+  </span>
+</footer>
+
+<script>
+  // Live millisecond ticker — shows key epoch changing in real time
+  const el = document.getElementById('epoch')
+  setInterval(() => { el.textContent = Date.now() }, 1)
+</script>
+
+</body>
+</html>

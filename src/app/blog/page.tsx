@@ -1,15 +1,11 @@
-'use client'
 import Link from 'next/link'
+import MarketingLayout from '@/components/MarketingLayout'
 
-const BG = '#0a0a0a'
-const TEXT = '#ffffff'
-const MUTED = '#888888'
-const SUBTLE = '#aaaaaa'
-const BORDER = '#1e1e1e'
+const BORDER = 'var(--border)'
+const MUTED = 'var(--muted)'
+const TEXT = 'var(--text)'
 const ACCENT = '#22c55e'
-const MONO = '"JetBrains Mono", "SF Mono", "Fira Code", ui-monospace, monospace'
-const SANS = 'system-ui,-apple-system,sans-serif'
-const CWS_URL = '/install'
+const MONO = 'var(--font-mono)'
 
 const posts = [
   {
@@ -56,23 +52,7 @@ const posts = [
 
 export default function Blog() {
   return (
-    <div style={{ minHeight: '100vh', background: BG, fontFamily: SANS, color: TEXT }}>
-      <nav style={{ position: 'sticky', top: 0, zIndex: 50, background: 'rgba(10,10,10,0.95)', backdropFilter: 'blur(12px)', borderBottom: '1px solid #1e1e1e' }}>
-        <div style={{ maxWidth: 1100, margin: '0 auto', padding: '14px 32px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none', color: '#fff', fontFamily: MONO, fontSize: 15, fontWeight: 500 }}>
-            <span style={{ color: '#22c55e', fontSize: 16 }}>◈</span>
-            crossagent.si
-          </Link>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-            <Link href="/install" style={{ color: '#555', textDecoration: 'none', fontSize: 14 }}>Install</Link>
-            <Link href="/changelog" style={{ color: '#555', textDecoration: 'none', fontSize: 14 }}>Changelog</Link>
-            <Link href="/pricing" style={{ color: '#555', textDecoration: 'none', fontSize: 14 }}>Pricing</Link>
-            <Link href="/docs" style={{ color: '#555', textDecoration: 'none', fontSize: 14 }}>Docs</Link>
-            <Link href="/dashboard" style={{ background: '#22c55e', color: '#000', padding: '8px 18px', borderRadius: 7, fontSize: 14, fontWeight: 600, textDecoration: 'none' }}>Dashboard</Link>
-          </div>
-        </div>
-      </nav>
-
+    <MarketingLayout>
       <div style={{ maxWidth: 820, margin: '0 auto', padding: '80px 32px' }}>
         <div style={{ marginBottom: 64 }}>
           <p style={{ fontFamily: MONO, fontSize: 11, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase', margin: '0 0 16px' }}>Blog</p>
@@ -89,13 +69,13 @@ export default function Blog() {
             <Link key={post.slug} href={`/blog/${post.slug}`} style={{ textDecoration: 'none', color: 'inherit' }}>
               <div style={{
                 padding: '32px 36px',
-                background: BG,
+                background: 'var(--bg)',
                 borderBottom: i < posts.length - 1 ? `1px solid ${BORDER}` : 'none',
                 cursor: 'pointer',
                 transition: 'background 0.1s',
               }}
                 onMouseEnter={e => (e.currentTarget as HTMLDivElement).style.background = '#111'}
-                onMouseLeave={e => (e.currentTarget as HTMLDivElement).style.background = BG}
+                onMouseLeave={e => (e.currentTarget as HTMLDivElement).style.background = 'var(--bg)'}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
                   <span style={{ fontSize: 10, padding: '2px 8px', borderRadius: 4, fontWeight: 600, fontFamily: MONO, background: post.tagBg, color: post.tagColor }}>
@@ -115,6 +95,6 @@ export default function Blog() {
           ))}
         </div>
       </div>
-    </div>
+    </MarketingLayout>
   )
 }

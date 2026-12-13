@@ -1,49 +1,148 @@
 import Link from 'next/link'
+import MarketingLayout from '@/components/MarketingLayout'
 
-const MONO = '"JetBrains Mono", "SF Mono", "Fira Code", ui-monospace, monospace'
+export const metadata = { title: 'Pricing — CrossAgent' }
 
-export default function Pricing() {
+const TIERS = [
+  {
+    name: 'Developer',
+    price: 'Free',
+    note: 'No credit card required',
+    features: [
+      '500 memory operations / month',
+      'Scanner — unlimited',
+      'MCP server access',
+      'Community support',
+      '1 seat',
+    ],
+    cta: 'Get API Key',
+    ctaHref: '/dashboard',
+  },
+  {
+    name: 'Pro',
+    price: '$29',
+    note: 'per month',
+    highlight: true,
+    features: [
+      '5,000 memory operations / month',
+      'Everything in Developer',
+      'Priority support',
+      'Team vault',
+      '3 seats',
+    ],
+    cta: 'Start Pro',
+    ctaHref: '/dashboard',
+  },
+  {
+    name: 'Team',
+    price: '$99',
+    note: 'per month',
+    features: [
+      '50,000 memory operations / month',
+      'Everything in Pro',
+      'SSO / SCIM provisioning',
+      'Audit log export',
+      '10 seats',
+    ],
+    cta: 'Start Team',
+    ctaHref: '/contact',
+  },
+  {
+    name: 'Enterprise',
+    price: 'Custom',
+    note: 'contact us',
+    features: [
+      'Unlimited operations',
+      'Air-gapped / VPC deployment',
+      'FedRAMP-aligned architecture',
+      'Dedicated Customer Success Engineer',
+      'Custom SLA',
+    ],
+    cta: 'Talk to us',
+    ctaHref: '/contact',
+  },
+]
+
+export default function PricingPage() {
   return (
-    <div style={{ minHeight: '100vh', background: '#0a0a0a', color: '#ffffff', fontFamily: 'system-ui,-apple-system,sans-serif' }}>
-      <nav style={{ position: 'sticky', top: 0, zIndex: 50, background: 'rgba(10,10,10,0.95)', backdropFilter: 'blur(12px)', borderBottom: '1px solid #1e1e1e' }}>
-        <div style={{ maxWidth: 1100, margin: '0 auto', padding: '14px 32px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none', color: '#fff', fontFamily: MONO, fontSize: 15, fontWeight: 500 }}>
-            <span style={{ color: '#22c55e', fontSize: 16 }}>◈</span>
-            crossagent.si
-          </Link>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-            <Link href="/install" style={{ color: '#555', textDecoration: 'none', fontSize: 14 }}>Install</Link>
-            <Link href="/changelog" style={{ color: '#555', textDecoration: 'none', fontSize: 14 }}>Changelog</Link>
-            <Link href="/docs" style={{ color: '#555', textDecoration: 'none', fontSize: 14 }}>Docs</Link>
-            <Link href="/dashboard" style={{ background: '#22c55e', color: '#000', padding: '8px 18px', borderRadius: 7, fontSize: 14, fontWeight: 600, textDecoration: 'none' }}>Dashboard</Link>
+    <MarketingLayout>
+
+      {/* ── HERO ── */}
+      <section style={{ padding: '100px 0 80px', borderBottom: '1px solid var(--border)' }}>
+        <div className="w">
+          <h1 className="h1">Simple,<br />transparent pricing.</h1>
+          <p className="lead">Start free. Scale when you need to.</p>
+        </div>
+      </section>
+
+      {/* ── TIERS ── */}
+      <section style={{ padding: '80px 0', borderBottom: '1px solid var(--border)' }}>
+        <div className="w">
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 1, background: 'var(--border)' }}>
+            {TIERS.map((tier) => (
+              <div key={tier.name} style={{
+                background: tier.highlight ? 'rgba(255,255,255,0.04)' : 'var(--bg)',
+                padding: '40px 32px',
+              }}>
+                <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--dim)', marginBottom: 12 }}>{tier.name}</div>
+                <div style={{ fontSize: 36, fontWeight: 500, letterSpacing: '-0.03em', marginBottom: 4 }}>{tier.price}</div>
+                <div style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--dim)', marginBottom: 32 }}>{tier.note}</div>
+                <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 40 }}>
+                  {tier.features.map(f => (
+                    <li key={f} style={{ fontSize: 14, color: 'var(--muted)', display: 'flex', gap: 8, alignItems: 'flex-start' }}>
+                      <span style={{ color: 'var(--dim)', flexShrink: 0, marginTop: 2 }}>—</span>{f}
+                    </li>
+                  ))}
+                </ul>
+                <Link href={tier.ctaHref} className={`btn btn-sm ${tier.highlight ? 'btn-primary' : 'btn-ghost'}`}>
+                  {tier.cta}
+                </Link>
+              </div>
+            ))}
           </div>
         </div>
-      </nav>
+      </section>
 
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: 'calc(100vh - 57px)', padding: '80px 24px', textAlign: 'center' }}>
-        <p style={{ fontFamily: MONO, fontSize: 11, color: '#555', letterSpacing: '0.12em', textTransform: 'uppercase', marginBottom: 24 }}>Pricing</p>
-
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '5px 14px', border: '1px solid #333', borderRadius: 999, marginBottom: 32 }}>
-          <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#f59e0b', display: 'inline-block' }} />
-          <span style={{ fontFamily: MONO, fontSize: 12, color: '#888' }}>Coming soon</span>
+      {/* ── USAGE RATES ── */}
+      <section style={{ padding: '80px 0', borderBottom: '1px solid var(--border)' }}>
+        <div className="w" style={{ maxWidth: 640 }}>
+          <div className="eyebrow">Usage Rates</div>
+          <h2 style={{ fontSize: 28, fontWeight: 500, letterSpacing: '-0.03em', marginBottom: 40 }}>Overage pricing</h2>
+          {[
+            ['Scanner scans', 'Free', 'Unlimited on all plans'],
+            ['Memory operations', 'Included', 'Per plan limit'],
+            ['Ask queries', 'Included', 'Per plan limit'],
+            ['Memory ops overage', '$5', 'per million operations'],
+          ].map(([label, price, note]) => (
+            <div key={label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '20px 0', borderBottom: '1px solid var(--border)' }}>
+              <div>
+                <div style={{ fontSize: 15, fontWeight: 500 }}>{label}</div>
+                <div style={{ fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--dim)', marginTop: 4 }}>{note}</div>
+              </div>
+              <div style={{ fontSize: 20, fontWeight: 500, letterSpacing: '-0.02em' }}>{price}</div>
+            </div>
+          ))}
         </div>
+      </section>
 
-        <h1 style={{ fontSize: 'clamp(36px,6vw,64px)', fontWeight: 800, letterSpacing: '-0.04em', lineHeight: 1.05, marginBottom: 20, maxWidth: 640 }}>
-          Pricing is being finalized.
-        </h1>
-        <p style={{ fontSize: 16, color: '#888', maxWidth: 440, margin: '0 auto 48px', lineHeight: 1.65 }}>
-          Crossagent is free while we&apos;re in early access. Paid plans are coming — when they ship, early users will get a discount.
-        </p>
-
-        <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', justifyContent: 'center' }}>
-          <Link href="/dashboard" style={{ background: '#22c55e', color: '#000', padding: '12px 24px', borderRadius: 8, fontSize: 14, fontWeight: 600, textDecoration: 'none' }}>
-            Use it free →
-          </Link>
-          <a href="mailto:sangam.d@northeastern.edu?subject=Crossagent Pricing" style={{ border: '1px solid #333', color: '#888', padding: '12px 24px', borderRadius: 8, fontSize: 14, textDecoration: 'none' }}>
-            Contact us
-          </a>
+      {/* ── FAQ ── */}
+      <section style={{ padding: '80px 0' }}>
+        <div className="w" style={{ maxWidth: 640 }}>
+          <div className="eyebrow">FAQ</div>
+          {[
+            { q: 'Is the scanner always free?', a: 'Yes. POST /memory/scan is free and requires no API key. Rate-limited at 100 requests/minute.' },
+            { q: 'What counts as a memory operation?', a: 'Each store, search, ask, or digest request counts as one operation. Reads are free.' },
+            { q: 'Can I self-host?', a: 'Enterprise plans support air-gapped and VPC deployments. Contact us for details.' },
+            { q: 'Is the SDK open source?', a: 'The SDK client is MIT. The scanner core (scanner.ts) is Business Source License 1.1 — it converts to MIT in 2030.' },
+          ].map(({ q, a }) => (
+            <div key={q} style={{ padding: '28px 0', borderBottom: '1px solid var(--border)' }}>
+              <div style={{ fontSize: 16, fontWeight: 500, marginBottom: 10 }}>{q}</div>
+              <div style={{ fontSize: 15, color: 'var(--muted)', lineHeight: 1.7 }}>{a}</div>
+            </div>
+          ))}
         </div>
-      </div>
-    </div>
+      </section>
+
+    </MarketingLayout>
   )
 }

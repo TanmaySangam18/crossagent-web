@@ -1,13 +1,7 @@
 import Link from 'next/link'
+import MarketingLayout from '@/components/MarketingLayout'
 
-const BG = '#0a0a0a'
-const TEXT = '#ffffff'
-const MUTED = '#888888'
-const SUBTLE = '#aaaaaa'
-const BORDER = '#1e1e1e'
 const ACCENT = '#22c55e'
-const MONO = '"JetBrains Mono", "SF Mono", "Fira Code", ui-monospace, monospace'
-const SANS = 'system-ui,-apple-system,sans-serif'
 const CWS_URL = '/install'
 
 const entries = [
@@ -290,115 +284,71 @@ const entries = [
 
 export default function Changelog() {
   return (
-    <div style={{ minHeight: '100vh', background: BG, fontFamily: SANS, color: TEXT }}>
-      <nav style={{ position: 'sticky', top: 0, zIndex: 50, background: 'rgba(10,10,10,0.95)', backdropFilter: 'blur(12px)', borderBottom: '1px solid #1e1e1e' }}>
-        <div style={{ maxWidth: 1100, margin: '0 auto', padding: '14px 32px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 8, textDecoration: 'none', color: '#fff', fontFamily: MONO, fontSize: 15, fontWeight: 600 }}>
-            <span style={{ color: '#22c55e', fontSize: 16 }}>◈</span>
-            crossagent.si
-          </Link>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-            <Link href="/install" style={{ color: '#555', textDecoration: 'none', fontSize: 14 }}>Install</Link>
-            <Link href="/changelog" style={{ color: '#555', textDecoration: 'none', fontSize: 14 }}>Changelog</Link>
-            <Link href="/pricing" style={{ color: '#555', textDecoration: 'none', fontSize: 14 }}>Pricing</Link>
-            <Link href="/docs" style={{ color: '#555', textDecoration: 'none', fontSize: 14 }}>Docs</Link>
-            <Link href="/dashboard" style={{ background: '#22c55e', color: '#000', padding: '8px 18px', borderRadius: 7, fontSize: 14, fontWeight: 600, textDecoration: 'none' }}>Dashboard</Link>
+    <MarketingLayout>
+      <section style={{ padding: '80px 0', borderBottom: '1px solid var(--border)' }}>
+        <div className="w" style={{ maxWidth: 820 }}>
+          <div className="eyebrow">Changelog</div>
+          <h1 className="h1" style={{ fontSize: 'clamp(40px,6vw,64px)' }}>What&apos;s new in CrossAgent.</h1>
+          <p className="lead">Every release, from the first @mention to today.</p>
+          <div className="badge" style={{ marginTop: 24 }}>
+            <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--muted)', display: 'inline-block' }} />
+            v2.9.0 · Active development · Launched Oct 5, 2026
           </div>
         </div>
-      </nav>
+      </section>
 
-      <div style={{ maxWidth: 820, margin: '0 auto', padding: '80px 32px' }}>
-        <div style={{ marginBottom: 64 }}>
-          <p style={{ fontFamily: MONO, fontSize: 11, color: MUTED, letterSpacing: '0.1em', textTransform: 'uppercase', margin: '0 0 16px' }}>
-            Changelog
-          </p>
-          <h1 style={{ fontSize: 48, fontWeight: 700, letterSpacing: '-0.028em', margin: '0 0 16px', lineHeight: 1.1 }}>
-            What&apos;s new in Crossagent.
-          </h1>
-          <p style={{ fontSize: 17, color: MUTED, lineHeight: 1.6, margin: '0 0 20px', maxWidth: 520 }}>
-            Every release, from the first @mention to today. Active development, fast releases, public history.
-          </p>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '6px 14px', background: '#0a0a0a', borderRadius: 999 }}>
-            <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#22c55e', display: 'inline-block' }} />
-            <span style={{ fontFamily: MONO, fontSize: 12, color: '#fff', letterSpacing: '0.04em' }}>v2.9.0 · Active development · Launched Oct 5, 2026</span>
-          </div>
-        </div>
-
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
-          {entries.map((entry, idx) => (
-            <div key={entry.version} style={{ display: 'grid', gridTemplateColumns: '180px 1fr', gap: 0 }}>
-              {/* Left: version + date */}
-              <div style={{ paddingTop: 2, paddingRight: 40, paddingBottom: idx < entries.length - 1 ? 64 : 0 }}>
-                <div style={{ fontFamily: MONO, fontSize: 14, fontWeight: 700, color: TEXT, marginBottom: 4 }}>
-                  {entry.version}
-                </div>
-                <div style={{ fontSize: 12, color: MUTED, fontFamily: MONO, marginBottom: 8 }}>{entry.date}</div>
-                <span style={{
-                  display: 'inline-block', fontSize: 10, padding: '2px 7px', borderRadius: 4,
-                  fontWeight: 600, fontFamily: MONO, letterSpacing: '0.04em',
-                  background: entry.labelBg, color: entry.labelColor,
-                }}>{entry.label}</span>
-              </div>
-
-              {/* Right: content */}
-              <div style={{
-                paddingLeft: 40, paddingBottom: idx < entries.length - 1 ? 64 : 0,
-                borderLeft: `1px solid ${BORDER}`,
-                position: 'relative',
-              }}>
-                {/* dot on the timeline */}
-                <div style={{
-                  position: 'absolute', left: -5, top: 6,
-                  width: 9, height: 9, borderRadius: '50%',
-                  background: idx === 0 ? ACCENT : BORDER,
-                  border: `2px solid ${BG}`,
-                  boxShadow: idx === 0 ? `0 0 0 2px ${ACCENT}` : `0 0 0 2px ${BORDER}`,
-                }} />
-
-                <p style={{ fontSize: 16, fontWeight: 500, color: TEXT, margin: '0 0 20px', lineHeight: 1.5 }}>
-                  {entry.summary}
-                </p>
-
-                {entry.groups.map(group => (
-                  <div key={group.title} style={{ marginBottom: 24 }}>
-                    <div style={{ fontSize: 11, fontFamily: MONO, color: MUTED, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 12 }}>
-                      {group.title}
-                    </div>
-                    <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
-                      {group.items.map((item, i) => (
-                        <li key={i} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 14, color: SUBTLE, lineHeight: 1.6 }}>
-                          <span style={{ color: BORDER, flexShrink: 0, marginTop: 2 }}>–</span>
-                          {item}
-                        </li>
-                      ))}
-                    </ul>
+      <section style={{ padding: '80px 0' }}>
+        <div className="w" style={{ maxWidth: 820 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
+            {entries.map((entry, idx) => (
+              <div key={entry.version} style={{ display: 'grid', gridTemplateColumns: '180px 1fr', gap: 0 }}>
+                <div style={{ paddingTop: 2, paddingRight: 40, paddingBottom: idx < entries.length - 1 ? 64 : 0 }}>
+                  <div style={{ fontFamily: 'var(--font-mono)', fontSize: 14, fontWeight: 500, color: 'var(--text)', marginBottom: 4 }}>
+                    {entry.version}
                   </div>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
+                  <div style={{ fontSize: 12, color: 'var(--dim)', fontFamily: 'var(--font-mono)', marginBottom: 8 }}>{entry.date}</div>
+                  <span style={{ display: 'inline-block', fontSize: 10, padding: '2px 8px', borderRadius: 4, fontFamily: 'var(--font-mono)', letterSpacing: '0.04em', background: 'var(--surface)', border: '1px solid var(--border)', color: 'var(--muted)' }}>
+                    {entry.label}
+                  </span>
+                </div>
 
-        {/* Bottom CTA */}
-        <div style={{ marginTop: 80, padding: '40px', border: `1px solid ${BORDER}`, borderRadius: 14, textAlign: 'center', background: '#111' }}>
-          <div style={{ fontSize: 22, fontWeight: 600, color: TEXT, marginBottom: 12, letterSpacing: '-0.02em' }}>
-            Always improving.
+                <div style={{ paddingLeft: 40, paddingBottom: idx < entries.length - 1 ? 64 : 0, borderLeft: '1px solid var(--border)', position: 'relative' }}>
+                  <div style={{ position: 'absolute', left: -5, top: 6, width: 9, height: 9, borderRadius: '50%', background: idx === 0 ? 'var(--text)' : 'var(--border)', border: '2px solid var(--bg)' }} />
+                  <p style={{ fontSize: 16, fontWeight: 500, color: 'var(--text)', margin: '0 0 20px', lineHeight: 1.5 }}>
+                    {entry.summary}
+                  </p>
+                  {entry.groups.map(group => (
+                    <div key={group.title} style={{ marginBottom: 24 }}>
+                      <div style={{ fontSize: 11, fontFamily: 'var(--font-mono)', color: 'var(--dim)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 12 }}>
+                        {group.title}
+                      </div>
+                      <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                        {group.items.map((item, i) => (
+                          <li key={i} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 14, color: 'var(--muted)', lineHeight: 1.6 }}>
+                            <span style={{ color: 'var(--dim)', flexShrink: 0, marginTop: 2 }}>–</span>
+                            {item}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
-          <p style={{ fontSize: 15, color: MUTED, lineHeight: 1.6, margin: '0 0 24px' }}>
-            v2.9.0 is live. Prompt injection scanner, npm SDK, admin dashboard, and Cognitive Firewall shipped Nov 19.
-          </p>
-          <div style={{ display: 'flex', justifyContent: 'center', gap: 16, flexWrap: 'wrap' }}>
-            <a href={CWS_URL} target="_blank" rel="noreferrer"
-              style={{ background: '#22c55e', color: '#000', padding: '11px 20px', borderRadius: 8, fontSize: 14, fontWeight: 500, textDecoration: 'none' }}>
-              Install extension →
-            </a>
-            <a href="https://x.com/SangamTanmay" target="_blank" rel="noreferrer"
-              style={{ border: '1px solid #333', color: '#888', padding: '11px 20px', borderRadius: 8, fontSize: 14, textDecoration: 'none', background: 'transparent' }}>
-              Follow updates ↗
-            </a>
+
+          <div className="card" style={{ marginTop: 80, textAlign: 'center' }}>
+            <div style={{ fontSize: 22, fontWeight: 500, marginBottom: 12, letterSpacing: '-0.02em' }}>Always improving.</div>
+            <p style={{ fontSize: 15, color: 'var(--muted)', lineHeight: 1.6, marginBottom: 24 }}>
+              v2.9.0 is live. Prompt injection scanner, npm SDK, admin dashboard, and Cognitive Firewall shipped Nov 19.
+            </p>
+            <div style={{ display: 'flex', justifyContent: 'center', gap: 16, flexWrap: 'wrap' }}>
+              <a href={CWS_URL} className="btn btn-primary btn-sm">Install extension →</a>
+              <a href="https://x.com/SangamTanmay" target="_blank" rel="noreferrer" className="btn btn-ghost btn-sm">Follow updates ↗</a>
+            </div>
           </div>
         </div>
-      </div>
-    </div>
+      </section>
+    </MarketingLayout>
   )
 }
