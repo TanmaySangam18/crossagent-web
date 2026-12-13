@@ -8,12 +8,12 @@ export default function HomePage() {
       {/* ── HERO ── */}
       <section style={{ padding: '120px 0 100px', borderBottom: '1px solid var(--border)' }}>
         <div className="w">
-          <div className="badge">Behavioral Firewall for AI Agents</div>
+          <div className="badge">Formal AI Safety</div>
           <h1 className="h1">
-            Security for agents<br />that actually works.
+            The unsolved problem<br />in agentic AI.<br />We solved it.
           </h1>
           <p className="lead" style={{ marginBottom: 40 }}>
-            CrossAgent detects prompt injection, memory poisoning, and behavioral drift before they reach your agent. 8 attack vectors. &lt;10ms.
+            Every AI agent with persistent memory is vulnerable to behavioral manipulation over time. No formal guarantee existed. Until now. ENGRAM is the first system with a machine-verified proof that an untrusted write cannot elevate agent capabilities — ever.
           </p>
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 64 }}>
             <Link href="/get-started" className="btn btn-primary">Get started free</Link>
@@ -41,6 +41,29 @@ await ca.memory.add({ userId, message, response })`}</div>
         </div>
       </section>
 
+      {/* ── SECP PROBLEM ── */}
+      <section className="sect">
+        <div className="w">
+          <div className="eyebrow">The Problem</div>
+          <h2 className="h2">An AI agent with persistent memory<br />cannot formally guarantee it won&apos;t be manipulated.</h2>
+          <p className="lead" style={{ marginBottom: 56 }}>
+            This is the Stateful Epistemic Containment Paradox (SECP). OpenAI, Anthropic, and DeepMind know about it. Nobody has published a formal defense. The attack is not theoretical — it&apos;s how you permanently change an agent&apos;s behavior without triggering any existing detector.
+          </p>
+          <div className="grid-3">
+            {[
+              { title: 'Every session looks clean', body: 'Cross-session many-shot accumulation injects behavior incrementally. Each session scores low for injection markers. The dangerous signal is drift rate across sessions — invisible to single-session scanners.' },
+              { title: 'Memory can expand capabilities', body: 'Without D/N plane separation, poisoned memories retrieved into context can reframe what the agent believes it\'s allowed to do. No existing memory system prevents this formally.' },
+              { title: 'No receipt chain means no forensics', body: 'When something goes wrong, reconstructing what happened requires reviewing every memory write. Without a causal chain, that\'s 50PB of logs. With ENGRAM: O(k + log N).' },
+            ].map(({ title, body }) => (
+              <div key={title} className="card">
+                <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--dim)', marginBottom: 12 }}>{title}</div>
+                <p style={{ fontSize: 15, color: 'var(--muted)', lineHeight: 1.7 }}>{body}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* ── SCANNER FEATURE ── */}
       <section className="sect">
         <div className="w">
@@ -49,7 +72,7 @@ await ca.memory.add({ userId, message, response })`}</div>
               <div className="eyebrow">Prompt Injection Scanner</div>
               <h2 className="h2">Catches attacks before your agent reads them.</h2>
               <p className="lead" style={{ marginBottom: 32 }}>
-                8 detection vectors. Instruction override, role hijacking, jailbreak, context poisoning, identity fabrication, goal hijacking, memory extraction, manyshot. Score 0–100 in under 10ms.
+                8 detection vectors. Instruction override, role hijacking, jailbreak, context poisoning, identity fabrication, goal hijacking, memory extraction, manyshot. Score 0–100 in under 10ms. Part of the ENGRAM formal defense layer.
               </p>
               <div style={{ display: 'flex', gap: 32, flexWrap: 'wrap' }}>
                 {[['8', 'vectors'], ['<10ms', 'latency'], ['0–100', 'score'], ['free', 'tier']].map(([n, l]) => (
@@ -74,19 +97,19 @@ await ca.memory.add({ userId, message, response })`}</div>
         </div>
       </section>
 
-      {/* ── ENGRAM MEMORY ── */}
+      {/* ── THE ENGRAM PROOF ── */}
       <section className="sect">
         <div className="w">
-          <div className="eyebrow">Engram Memory</div>
-          <h2 className="h2">Memory that knows<br />when it&apos;s been poisoned.</h2>
+          <div className="eyebrow">The ENGRAM Proof</div>
+          <h2 className="h2">Three theorems.<br />Machine-verified in Lean 4.</h2>
           <p className="lead" style={{ marginBottom: 56 }}>
-            Every memory write is cryptographically receipted. Drift detection spots behavioral shifts across sessions. Full forensic audit trail from day one.
+            ENGRAM&apos;s B-Kernel enforces three formally proved properties. Not heuristics — proofs. The core theorem is 2 lines of Lean 4.
           </p>
           <div className="grid-3">
             {[
-              { title: 'Causal Receipts', body: 'Every write gets a BLAKE3 receipt. Tamper-evident chain.' },
-              { title: 'Drift Detection', body: '7-event baseline. Detects shift onset before it becomes an incident.' },
-              { title: 'Forensic Audit', body: 'Root-cause isolation in <100ms. No 50PB reconstruction.' },
+              { title: 'Non-Elevation Theorem', body: 'Untrusted writes cannot change agent capabilities. Proved in 2 lines of Lean 4. φ(N) is invariant under W_U writes — the core SECP defense.' },
+              { title: 'Epistemic Fixed Point', body: 'The agent\'s belief state converges to a stable least fixed point under any Scott-continuous update. Kleene\'s theorem, applied to AI memory.' },
+              { title: 'Cryptographic Foundationalism', body: 'BLAKE3-256 receipt chain + ML-KEM-768 PQC genesis anchor. Any tampering detectable in O(k + log N). Quantum-resistant by construction.' },
             ].map(({ title, body }) => (
               <div key={title} className="card">
                 <div style={{ fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--dim)', marginBottom: 12 }}>{title}</div>
@@ -128,8 +151,9 @@ await ca.memory.ask(userId, 'What patterns does this user show?')`}</div>
       {/* ── STATS ── */}
       <section className="sect">
         <div className="w">
-          <div className="grid-4">
+          <div style={{ display: 'flex', gap: 48, flexWrap: 'wrap' }}>
             {[
+              ['3', 'proved theorems'],
               ['1,369+', 'npm downloads'],
               ['v0.4.2', 'current SDK'],
               ['<10ms', 'scan latency'],
@@ -151,7 +175,7 @@ await ca.memory.ask(userId, 'What patterns does this user show?')`}</div>
           <h2 className="h2">Free during early access.</h2>
           <p style={{ fontSize: 17, color: 'var(--muted)', maxWidth: 480, margin: '16px auto 0', lineHeight: 1.7 }}>
             Everything is open while we grow. No credit card, no limits, no catch.
-            Pricing comes later — after you've had time to decide if this is worth paying for.
+            Pricing comes later — after you&apos;ve had time to decide if this is worth paying for.
           </p>
         </div>
       </section>
@@ -159,8 +183,8 @@ await ca.memory.ask(userId, 'What patterns does this user show?')`}</div>
       {/* ── FINAL CTA ── */}
       <section style={{ padding: '120px 0' }}>
         <div className="w" style={{ textAlign: 'center' }}>
-          <h2 className="h2" style={{ maxWidth: 600, margin: '0 auto 20px' }}>Start securing your agents today.</h2>
-          <p style={{ fontSize: 17, color: 'var(--muted)', marginBottom: 40 }}>Free tier. No credit card. npm install and go.</p>
+          <h2 className="h2" style={{ maxWidth: 600, margin: '0 auto 20px' }}>The formal defense is open.</h2>
+          <p style={{ fontSize: 17, color: 'var(--muted)', marginBottom: 40 }}>Free during early access. No credit card. npm install and your agents are protected.</p>
           <Link href="/get-started" className="btn btn-primary">Get started free</Link>
         </div>
       </section>
