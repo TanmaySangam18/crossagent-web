@@ -14,7 +14,7 @@ const securityHeaders = [
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com",
       "img-src 'self' data: blob: https:",
-      "connect-src 'self' https://backend-wine-phi-85.vercel.app https://*.clerk.accounts.dev https://api.stripe.com wss:",
+      "connect-src 'self' https://backend-wine-phi-85.vercel.app https://*.clerk.accounts.dev https://crossagentsi.vercel.app/__clerk https://api.stripe.com wss:",
       "frame-src 'self' https://*.clerk.accounts.dev https://js.stripe.com",
       "worker-src 'self' blob:",
     ].join('; '),
