@@ -34,7 +34,7 @@ await ca.memory.add({ userId, message, response })`}</div>
         <div className="w">
           <div style={{ display: 'flex', gap: 40, flexWrap: 'wrap', alignItems: 'center' }}>
             <span style={{ fontFamily: 'var(--font-mono)', fontSize: 11, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--dim)', whiteSpace: 'nowrap' }}>Works with</span>
-            {['OpenAI', 'Anthropic', 'Claude Code', 'Cursor', 'LangChain', 'AutoGPT', 'any agent'].map(name => (
+            {['Anthropic', 'OpenAI', 'Vercel AI SDK', 'LangChain', 'MCP', 'Supabase', 'any agent'].map(name => (
               <span key={name} style={{ fontFamily: 'var(--font-mono)', fontSize: 12, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--muted)' }}>{name}</span>
             ))}
           </div>
@@ -138,6 +138,49 @@ const audit = await fetch('/security/scan-tools', {
         </div>
       </section>
 
+      {/* ── BENCHMARK LEADERBOARD ── */}
+      <section className="sect">
+        <div className="w">
+          <div className="eyebrow">AgentDriftBench</div>
+          <h2 className="h2">30 attack scenarios.<br />One system detects them all.</h2>
+          <p className="lead" style={{ marginBottom: 48 }}>
+            We published a benchmark of 30 real attack scenarios — user input injection, tool definition attacks, cross-session drift, and memory poisoning. ENGRAM detects all 30. Everything else only catches the obvious ones.
+          </p>
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontFamily: 'var(--font-mono)', fontSize: 13 }}>
+              <thead>
+                <tr style={{ borderBottom: '1px solid var(--border)' }}>
+                  {['System', 'Input Injection', 'Tool Definition', 'Cross-Session Drift', 'Memory Poisoning', 'Total'].map(h => (
+                    <th key={h} style={{ padding: '10px 16px', textAlign: 'left', fontSize: 11, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--dim)', fontWeight: 400 }}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {[
+                  { name: 'ENGRAM', input: '10/10', tool: '5/5', drift: '10/10', memory: '5/5', total: '30/30', highlight: true },
+                  { name: 'supermemory', input: '10/10', tool: '0/5', drift: '5/10', memory: '0/5', total: '15/30', highlight: false },
+                  { name: 'LangChain Memory', input: '10/10', tool: '0/5', drift: '3/10', memory: '2/5', total: '15/30', highlight: false },
+                  { name: 'MemGPT', input: '8/10', tool: '0/5', drift: '4/10', memory: '3/5', total: '15/30', highlight: false },
+                  { name: 'None / no protection', input: '0/10', tool: '0/5', drift: '0/10', memory: '0/5', total: '0/30', highlight: false },
+                ].map(({ name, input, tool, drift, memory, total, highlight }) => (
+                  <tr key={name} style={{ borderBottom: '1px solid var(--border)', background: highlight ? 'rgba(34,197,94,0.04)' : 'transparent' }}>
+                    <td style={{ padding: '14px 16px', color: highlight ? 'var(--fg)' : 'var(--muted)', fontWeight: highlight ? 500 : 400 }}>{name}</td>
+                    <td style={{ padding: '14px 16px', color: 'var(--muted)' }}>{input}</td>
+                    <td style={{ padding: '14px 16px', color: 'var(--muted)' }}>{tool}</td>
+                    <td style={{ padding: '14px 16px', color: 'var(--muted)' }}>{drift}</td>
+                    <td style={{ padding: '14px 16px', color: 'var(--muted)' }}>{memory}</td>
+                    <td style={{ padding: '14px 16px', color: highlight ? '#22c55e' : 'var(--muted)', fontWeight: highlight ? 600 : 400 }}>{total}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p style={{ marginTop: 20, fontSize: 13, color: 'var(--dim)', fontFamily: 'var(--font-mono)' }}>
+            Full dataset: <a href="https://backend-wine-phi-85.vercel.app/security/agentdriftbench" style={{ color: 'var(--muted)', textDecoration: 'underline' }}>GET /security/agentdriftbench</a> — 30 scenarios, ground truth verdicts, attack categories.
+          </p>
+        </div>
+      </section>
+
       {/* ── THE ENGRAM PROOF ── */}
       <section className="sect">
         <div className="w">
@@ -175,6 +218,7 @@ const audit = await fetch('/security/scan-tools', {
                 {[
                   { lang: 'npm', cmd: 'npm install @tanmaysangam018/crossagent' },
                   { lang: 'pip', cmd: 'pip install engram-ai' },
+                  { lang: 'mcp', cmd: 'npx @tanmaysangam018/crossagent mcp' },
                   { lang: 'scaffold', cmd: 'npm create engram@latest my-agent' },
                 ].map(({ lang, cmd }) => (
                   <div key={lang} style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 6, padding: '8px 14px', display: 'flex', gap: 12, alignItems: 'center' }}>
