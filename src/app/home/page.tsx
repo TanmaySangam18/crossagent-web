@@ -217,7 +217,7 @@ const audit = await fetch('/security/scan-tools', {
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 {[
                   { lang: 'npm', cmd: 'npm install @tanmaysangam018/crossagent' },
-                  { lang: 'pip', cmd: 'pip install engram-ai' },
+                  { lang: 'pip', cmd: 'pip install crossagent-sdk' },
                   { lang: 'mcp', cmd: 'npx @tanmaysangam018/crossagent mcp' },
                   { lang: 'scaffold', cmd: 'npm create engram@latest my-agent' },
                 ].map(({ lang, cmd }) => (
